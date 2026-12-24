@@ -263,6 +263,53 @@ class TestBlueprintListFilters(NoSocketsTestCase):
                 self.assertSetEqual({int(row[8]) for row in data}, want)
 
 
+class TestBlueprintListSorting(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory(corporation_name="Wayne Enterprises")
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                character_name="Bruce Wayne", corporation=corporation
+            ),
+            permissions__=[
+                "blueprints.basic_access",
+                "blueprints.view_blueprint_locations",
+            ],
+        )
+        # names are in the opposite order of the IDs
+        cls.last = BlueprintFactory(
+            owner=OwnerCorporationFactory(user=cls.user),
+            eve_type=FrigateBlueprintTypeFactory(id=1_000_001, name="Rifter Blueprint"),
+            location=LocationStationFactory(id=60_900_001, name="Jita"),
+        )
+        cls.first = BlueprintFactory(
+            owner=OwnerCharacterFactory(user=cls.user),
+            eve_type=FrigateBlueprintTypeFactory(id=1_000_002, name="Merlin Blueprint"),
+            location=LocationStationFactory(id=60_900_002, name="Amamake"),
+        )
+
+    def test_should_sort_by_name(self):
+        self.client.force_login(self.user)
+        for name, column in [("type", 1), ("owner", 3), ("location", 9)]:
+            for direction, want in [
+                ("asc", [self.first.pk, self.last.pk]),
+                ("desc", [self.last.pk, self.first.pk]),
+            ]:
+                with self.subTest(name, direction=direction):
+                    # when
+                    response = self.client.get(
+                        reverse("blueprints:list_blueprints"),
+                        data={
+                            "order[0][column]": column,
+                            "order[0][dir]": direction,
+                        },
+                    )
+                    # then
+                    data = json_response_to_python(response)["data"]
+                    self.assertEqual([int(row[8]) for row in data], want)
+
+
 class TestBlueprintDetailPermissions(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -378,13 +425,13 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
     def test_should_sort_by_location_with_permission_only(self):
         first_type = BlueprintFactory(
             owner=self.owner,
-            eve_type=FrigateBlueprintTypeFactory(id=1_000_001),
-            location=LocationStationFactory(id=60_900_002),
+            eve_type=FrigateBlueprintTypeFactory(name="Merlin Blueprint"),
+            location=LocationStationFactory(name="Jita"),
         )
         first_location = BlueprintFactory(
             owner=self.owner,
-            eve_type=FrigateBlueprintTypeFactory(id=1_000_002),
-            location=LocationStationFactory(id=60_900_001),
+            eve_type=FrigateBlueprintTypeFactory(name="Rifter Blueprint"),
+            location=LocationStationFactory(name="Amamake"),
         )
         cases = [
             ("with permission", self.user_full, [first_location.pk, first_type.pk]),

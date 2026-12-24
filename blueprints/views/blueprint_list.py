@@ -48,15 +48,15 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
     # value like ''
     order_columns = [
         "eve_type_icon",
-        "eve_type",
+        ["eve_type__name", "pk"],
         "",
-        "owner",
+        ["owner_name", "pk"],
         "material_efficiency",
         "time_efficiency",
         "is_original",
         "runs",
         "pk",
-        "location",
+        ["location_name", "pk"],
         "industryjob",
     ]
 
@@ -92,8 +92,9 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         if self._user_has_location_permission:
             return self.order_columns
         # The order would show which blueprints are stored together
+        by_type, by_location = self.order_columns[1], self.order_columns[9]
         return [
-            "eve_type" if column == "location" else column
+            by_type if column == by_location else column
             for column in self.order_columns
         ]
 
