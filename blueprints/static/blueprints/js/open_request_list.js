@@ -76,7 +76,7 @@ $(document).ready(function () {
 
                         if (row.status === "OP") {
                             buttons +=
-                                '<button class="btn btn-info btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalViewRequestContainer" data-ajax_url="' +
+                                '<button class="btn btn-secondary btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalViewRequestContainer" data-ajax_url="' +
                                 viewRequestModalUrl +
                                 "?request_id=" +
                                 data +
@@ -88,11 +88,11 @@ $(document).ready(function () {
                             buttons +=
                                 '<form class="inline" method="post" action="' + inProgressRequestUrl(data) + '">' +
                                 csrfToken +
-                                '<button type="submit" class="btn btn-primary btn-sm btn-square me-1" aria-label="' + markRequestInProgressText + '" title="' + markRequestInProgressText + '"><span class="fas fa-clipboard-check"></span></button></form>';
+                                '<button type="submit" class="btn btn-secondary btn-sm btn-square me-1" aria-label="' + markRequestInProgressText + '" title="' + markRequestInProgressText + '"><span class="fas fa-clipboard-check"></span></button></form>';
                             return buttons;
                         } else if (row.status === "IP") {
                             buttons +=
-                                '<button class="btn btn-info btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalViewRequestContainer" data-ajax_url="' +
+                                '<button class="btn btn-secondary btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalViewRequestContainer" data-ajax_url="' +
                                 viewRequestModalUrl +
                                 "?request_id=" +
                                 data +

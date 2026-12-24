@@ -13,14 +13,14 @@
 {% block header_nav_collapse_right %}
     {% if perms.blueprints.add_personal_blueprint_owner %}
         <li class="nav-item">
-            <a class="btn btn-success me-2" href="{% url 'blueprints:add_personal_blueprint_owner' %}">
+            <a class="btn btn-outline-light me-2" href="{% url 'blueprints:add_personal_blueprint_owner' %}">
                 <i class="fa-solid fa-plus"></i>&nbsp;{% translate "Add My Blueprints" %}
             </a>
         </li>
     {% endif %}
     {% if perms.blueprints.add_corporate_blueprint_owner %}
         <li class="nav-item">
-            <a class="btn btn-success me-2" href="{% url 'blueprints:add_corporate_blueprint_owner' %}">
+            <a class="btn btn-outline-light me-2" href="{% url 'blueprints:add_corporate_blueprint_owner' %}">
                 <i class="fa-solid fa-plus"></i>&nbsp;{% translate "Add Corporation Blueprints" %}
             </a>
         </li>

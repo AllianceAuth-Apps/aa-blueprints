@@ -100,7 +100,7 @@ $(document).ready(function () {
                 render: function (data, type, row) {
                     if (type === "display") {
                         return (
-                            '<button class="btn btn-sm btn-info btn-square" ' +
+                            '<button class="btn btn-sm btn-secondary btn-square" ' +
                             'data-bs-toggle="modal" ' +
                             'data-bs-target="#modalViewBlueprintContainer" ' +
                             'data-ajax_url="' + viewBlueprintModalUrl + "?blueprint_id=" + data + '" ' +
