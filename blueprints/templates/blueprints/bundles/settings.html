@@ -3,13 +3,8 @@
 {% load sri %}
 
 <script type="application/javascript">
-    let listDataUrl = '{% url "blueprints:list_blueprints" %}';
-    {% if active_tags %}
-        listDataUrl += '?tags={{ active_tags|join:"," }}'
-    {% endif %}
-
     let blueprintsSettings = {
-        listDataUrl: listDataUrl,
+        listDataUrl: '{% url "blueprints:list_blueprints" %}',
         listDataFddUrl: '{% url "blueprints:list_blueprints_ffd" %}',
         openRequestListUrl: '{% url "blueprints:list_open_requests" %}',
         userRequestListUrl: '{% url "blueprints:list_user_requests" %}',

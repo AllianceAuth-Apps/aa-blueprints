@@ -24,7 +24,7 @@
                 <a class="nav-link" aria-controls="tab-open-requests" role="tab" type="button" data-bs-toggle="tab" data-bs-target="#tab-open-requests">
                     {% translate "Open Requests" %}
                     {% if request_count %}
-                        <span class="badge text-bg-info badge-nav">{{ request_count }}</span>
+                        <span class="badge text-bg-info">{{ request_count }}</span>
                     {% endif %}
                 </a>
             </li>
@@ -38,7 +38,7 @@
         {% endif %}
     </ul>
 
-    <div class="card card-default card-tabs tab-content border-0">
+    <div class="card border-0">
         <div class="card-body">
             <div class="tab-content">
                 {% include 'blueprints/partials/tabs/libary.html' %}
@@ -70,7 +70,6 @@
 
 {% block extra_javascript %}
     {% include 'bundles/datatables-js-bs5.html' %}
-    {% include 'bundles/datatables-css-bs5.html' %}
     <script type="application/javascript" src="{% static 'blueprints/vendor/filterdropdown/filterDropDown.min.js' %}"></script>
     {% include "blueprints/bundles/settings.html" %}
 {% endblock %}
