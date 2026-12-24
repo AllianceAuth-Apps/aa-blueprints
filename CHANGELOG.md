@@ -26,17 +26,17 @@ This will help to reduce load peaks on FC's servers.
 The new configuration is:
 
 ```python
-CELERYBEAT_SCHEDULE['blueprints_update_all_blueprints'] = {
-    'task': 'blueprints.tasks.update_all_blueprints',
-    'schedule': 10800, # 3 hours
+CELERYBEAT_SCHEDULE["blueprints_update_all_blueprints"] = {
+    "task": "blueprints.tasks.update_all_blueprints",
+    "schedule": 10800,  # 3 hours
 }
-CELERYBEAT_SCHEDULE['blueprints_update_all_industry_jobs'] = {
-    'task': 'blueprints.tasks.update_all_industry_jobs',
-    'schedule': 3600, # 1 hour
+CELERYBEAT_SCHEDULE["blueprints_update_all_industry_jobs"] = {
+    "task": "blueprints.tasks.update_all_industry_jobs",
+    "schedule": 3600,  # 1 hour
 }
-CELERYBEAT_SCHEDULE['blueprints_update_all_locations'] = {
-    'task': 'blueprints.tasks.update_all_locations',
-    'schedule': 43200, # 12 hours
+CELERYBEAT_SCHEDULE["blueprints_update_all_locations"] = {
+    "task": "blueprints.tasks.update_all_locations",
+    "schedule": 43200,  # 12 hours
 }
 ```
 
@@ -69,17 +69,17 @@ Please update your configuration for the periodic tasks in your local settings f
 The new configuration is:
 
 ```python
-CELERYBEAT_SCHEDULE['blueprints_update_all_blueprints'] = {
-    'task': 'blueprints.tasks.update_all_blueprints',
-    'schedule': 10800, # 3 hours
+CELERYBEAT_SCHEDULE["blueprints_update_all_blueprints"] = {
+    "task": "blueprints.tasks.update_all_blueprints",
+    "schedule": 10800,  # 3 hours
 }
-CELERYBEAT_SCHEDULE['blueprints_update_all_industry_jobs'] = {
-    'task': 'blueprints.tasks.update_all_industry_jobs',
-    'schedule': 3600, # 1 hour
+CELERYBEAT_SCHEDULE["blueprints_update_all_industry_jobs"] = {
+    "task": "blueprints.tasks.update_all_industry_jobs",
+    "schedule": 3600,  # 1 hour
 }
-CELERYBEAT_SCHEDULE['blueprints_update_all_locations'] = {
-    'task': 'blueprints.tasks.update_all_locations',
-    'schedule': 43200, # 12 hours
+CELERYBEAT_SCHEDULE["blueprints_update_all_locations"] = {
+    "task": "blueprints.tasks.update_all_locations",
+    "schedule": 43200,  # 12 hours
 }
 ```
 

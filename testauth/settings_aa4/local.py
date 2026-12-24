@@ -84,6 +84,6 @@ DISCORD_BOT_TOKEN = "killtrackerdummytoken"
 DISCORD_SYNC_NAMES = False
 
 # Workaround for fixing the "Missing staticfiles manifest entry" bug in tests
-STORAGES["staticfiles"][
-    "BACKEND"
-] = "django.contrib.staticfiles.storage.StaticFilesStorage"
+STORAGES["staticfiles"]["BACKEND"] = (
+    "django.contrib.staticfiles.storage.StaticFilesStorage"
+)

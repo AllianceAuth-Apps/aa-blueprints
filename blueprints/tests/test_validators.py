@@ -12,9 +12,8 @@ class TestValidateMaterialEfficiencyValue(TestCase):
 
     def test_should_raise_error_when_invalid(self):
         for value in [-5, -0.1, 10.1, 20]:
-            with self.subTest(value=value):
-                with self.assertRaises(ValidationError):
-                    validate_material_efficiency(value)
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                validate_material_efficiency(value)
 
 
 class TestValidateTimeEfficiencyValue(TestCase):
@@ -25,6 +24,5 @@ class TestValidateTimeEfficiencyValue(TestCase):
 
     def test_should_raise_error_when_invalid(self):
         for value in [-5, -0.1, 3, 7, 20.1, 100]:
-            with self.subTest(value=value):
-                with self.assertRaises(ValidationError):
-                    validate_time_efficiency(value)
+            with self.subTest(value=value), self.assertRaises(ValidationError):
+                validate_time_efficiency(value)

@@ -1,7 +1,5 @@
 """Models for Blueprints."""
 
-from typing import List
-
 from django.contrib.auth.models import Permission, User
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
@@ -38,7 +36,7 @@ def get_or_create_location_async(location_id: int, token: Token) -> "Location":
     return obj
 
 
-class General(models.Model):
+class General(models.Model):  # noqa: DJ008
     """Meta model for app permissions"""
 
     class Meta:
@@ -287,14 +285,14 @@ class Owner(models.Model):
         if stale_jobs:
             self.jobs.filter(id__in=stale_jobs).delete()
 
-    def _fetch_corporate_assets(self, token: Token) -> List[dict]:
+    def _fetch_corporate_assets(self, token: Token) -> list[dict]:
         objs = esi.client.Assets.GetCorporationsCorporationIdAssets(
             corporation_id=self.corporation_strict.corporation_id,
             token=token,
         ).results(use_etag=False)
         return [o.model_dump() for o in objs]
 
-    def _fetch_personal_assets(self, token: Token) -> List[dict]:
+    def _fetch_personal_assets(self, token: Token) -> list[dict]:
         objs = esi.client.Assets.GetCharactersCharacterIdAssets(
             character_id=self.eve_character_strict.character_id,
             token=token,
@@ -393,11 +391,13 @@ class Blueprint(models.Model):
         HIDDEN_MODIFIERS = "HiddenModifiers", _("Hidden Modifiers")
         IMPLANT = "Implant", _("Implant")
         IMPOUNDED = "Impounded", _("Impounded")
-        JUNKYARD_REPROCESSED = "JunkyardReprocessed", _(
-            "This item was put into a junkyard through reprocessing."
+        JUNKYARD_REPROCESSED = (
+            "JunkyardReprocessed",
+            _("This item was put into a junkyard through reprocessing."),
         )
-        JUNKYARD_TRASHED = "JunkyardTrashed", _(
-            "This item was put into a junkyard through being trashed by its owner."
+        JUNKYARD_TRASHED = (
+            "JunkyardTrashed",
+            _("This item was put into a junkyard through being trashed by its owner."),
         )
         LO_SLOT_0 = "LoSlot0", _("Low power slot 1")
         LO_SLOT_1 = "LoSlot1", _("Low power slot 2")
@@ -444,37 +444,45 @@ class Blueprint(models.Model):
         SKILL = "Skill", _("Skill")
         SKILL_IN_TRAINING = "SkillInTraining", _("Skill In Training")
         SPECIALIZED_AMMO_HOLD = "SpecializedAmmoHold", _("Specialized Ammo Hold")
-        SPECIALIZED_COMMAND_CENTER_HOLD = "SpecializedCommandCenterHold", _(
-            "Specialized Command Center Hold"
+        SPECIALIZED_COMMAND_CENTER_HOLD = (
+            "SpecializedCommandCenterHold",
+            _("Specialized Command Center Hold"),
         )
         SPECIALIZED_FUEL_BAY = "SpecializedFuelBay", _("Specialized Fuel Bay")
         SPECIALIZED_GAS_HOLD = "SpecializedGasHold", _("Specialized Gas Hold")
-        SPECIALIZED_INDUSTRIAL_SHIP_HOLD = "SpecializedIndustrialShipHold", _(
-            "Specialized Industrial Ship Hold"
+        SPECIALIZED_INDUSTRIAL_SHIP_HOLD = (
+            "SpecializedIndustrialShipHold",
+            _("Specialized Industrial Ship Hold"),
         )
-        SPECIALIZED_LARGE_SHIP_HOLD = "SpecializedLargeShipHold", _(
-            "Specialized Large Ship Hold"
+        SPECIALIZED_LARGE_SHIP_HOLD = (
+            "SpecializedLargeShipHold",
+            _("Specialized Large Ship Hold"),
         )
-        SPECIALIZED_MATERIAL_BAY = "SpecializedMaterialBay", _(
-            "Specialized Material Bay"
+        SPECIALIZED_MATERIAL_BAY = (
+            "SpecializedMaterialBay",
+            _("Specialized Material Bay"),
         )
-        SPECIALIZED_MEDIUM_SHIP_HOLD = "SpecializedMediumShipHold", _(
-            "Specialized Medium Ship Hold"
+        SPECIALIZED_MEDIUM_SHIP_HOLD = (
+            "SpecializedMediumShipHold",
+            _("Specialized Medium Ship Hold"),
         )
-        SPECIALIZED_MINERAL_HOLD = "SpecializedMineralHold", _(
-            "Specialized Mineral Hold"
+        SPECIALIZED_MINERAL_HOLD = (
+            "SpecializedMineralHold",
+            _("Specialized Mineral Hold"),
         )
         SPECIALIZED_ORE_HOLD = "SpecializedOreHold", _("Specialized Ore Hold")
         SPECIALIZED_PLANETARY_COMMODITIES_HOLD = (
             "SpecializedPlanetaryCommoditiesHold",
             _("Specialized Planetary Commodities Hold"),
         )
-        SPECIALIZED_SALVAGE_HOLD = "SpecializedSalvageHold", _(
-            "Specialized Salvage Hold"
+        SPECIALIZED_SALVAGE_HOLD = (
+            "SpecializedSalvageHold",
+            _("Specialized Salvage Hold"),
         )
         SPECIALIZED_SHIP_HOLD = "SpecializedShipHold", _("Specialized Ship Hold")
-        SPECIALIZED_SMALL_SHIP_HOLD = "SpecializedSmallShipHold", _(
-            "Specialized Small Ship Hold"
+        SPECIALIZED_SMALL_SHIP_HOLD = (
+            "SpecializedSmallShipHold",
+            _("Specialized Small Ship Hold"),
         )
         STRUCTURE_ACTIVE = "StructureActive", _("Structure Active")
         STRUCTURE_FUEL = "StructureFuel", _("Structure Fuel")
@@ -542,6 +550,14 @@ class Blueprint(models.Model):
 
     objects = BlueprintManager()
 
+    class Meta:
+        default_permissions = ()
+
+    def __str__(self):
+        return (
+            self.eve_type.name + f" ({self.material_efficiency}/{self.time_efficiency})"
+        )
+
     @property
     def is_original(self):
         """Return True, when this is a BPO, else False"""
@@ -552,18 +568,10 @@ class Blueprint(models.Model):
         """Return the location flag object of this blueprint."""
         return self.LocationFlag(self.location_flag)
 
-    class Meta:
-        default_permissions = ()
-
-    def __str__(self):
-        return (
-            self.eve_type.name + f" ({self.material_efficiency}/{self.time_efficiency})"
-        )
-
     def has_industryjob(self):
         """Return True if this blueprint has an industry job, else False."""
         try:
-            return self.industryjob is not None  # pylint: disable = no-member
+            return self.industryjob is not None
         except ObjectDoesNotExist:
             return False
 
@@ -627,6 +635,9 @@ class IndustryJob(models.Model):
         ),
         max_length=10,
     )
+
+    def __str__(self) -> str:
+        return f"{self.get_activity_display()}: {self.blueprint}"
 
 
 class Location(models.Model):
@@ -736,7 +747,7 @@ class Location(models.Model):
     def full_qualified_name(self) -> str:
         """Return the full qualified name of this location."""
         if self.parent:
-            return f"{self.parent.full_qualified_name()} - {str(self)}"
+            return f"{self.parent.full_qualified_name()} - {self!s}"
         return str(self)
 
 

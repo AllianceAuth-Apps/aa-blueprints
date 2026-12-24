@@ -1,4 +1,4 @@
-# flake8: noqa
+# ruff: noqa: E402, F811, PLR1722
 """scripts generates large amount of blueprints for load testing
 
 This script can be executed directly from shell.
@@ -18,8 +18,6 @@ sys.path.insert(0, myauth_dir)
 
 import django
 from django.apps import apps
-from django.db import transaction
-from django.utils.timezone import now
 
 # init and setup django project
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "myauth.settings.local")
@@ -32,13 +30,12 @@ if not apps.is_installed("blueprints"):
 from random import randint
 
 from django.contrib.auth.models import User
-from eveuniverse.models import EveSolarSystem, EveType
+from eveuniverse.models import EveType
 
 from allianceauth.authentication.models import CharacterOwnership
-from allianceauth.eveonline.models import EveCharacter, EveCorporationInfo
-from allianceauth.tests.auth_utils import AuthUtils
+from allianceauth.eveonline.models import EveCorporationInfo
 
-from blueprints.models import Blueprint, EveSolarSystem, EveType, Location, Owner
+from blueprints.models import Blueprint, EveType, Location, Owner
 
 MAX_ITEMS = 10000
 OWNER_USER_ID = os.environ.get("BLUEPRINTS_USER_ID")

@@ -18,7 +18,6 @@ from blueprints.models import Blueprint
 logger = get_extension_logger(__name__)
 
 
-# pylint: disable = too-many-ancestors
 class BlueprintListJson(BaseDatatableView):
     """View for creating a list view of blueprints for datatables."""
 
@@ -63,10 +62,12 @@ class BlueprintListJson(BaseDatatableView):
     max_display_length = 500
 
     def __init__(self, **kwargs: Any) -> None:
+        """Initialize the view."""
         super().__init__(**kwargs)
         self._user_has_location_permission = None
 
     def initialize(self, *args, **kwargs):
+        """Remember whether the user may see locations."""
         super().initialize(*args, **kwargs)
         self._user_has_location_permission = self.request.user.has_perm(
             "blueprints.view_blueprint_locations"
@@ -84,6 +85,8 @@ class BlueprintListJson(BaseDatatableView):
         ).annotate_location_name()
 
     def filter_queryset(self, qs):
+        """Apply the column filters and the search."""
+
         def apply_search_filter(qs, column_num, field):
             my_filter = self.request.GET.get(
                 f"columns[{column_num}][search][value]", None
@@ -109,8 +112,8 @@ class BlueprintListJson(BaseDatatableView):
 
         return qs
 
-    # pylint: disable = too-many-return-statements
     def render_column(self, row, column):
+        """Return the rendered value of a column."""
         if column == "eve_type_icon":
             variant = EveType.IconVariant.BPC if row.runs else EveType.IconVariant.BPO
             return format_html(
@@ -177,13 +180,13 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
             case "owner":
                 options = blueprint_query.values_list("owner_name", flat=True)
             case "is_original":
-                options = map(
-                    lambda x: "yes" if x is None else "no",
-                    blueprint_query.values_list("runs", flat=True),
+                options = (
+                    "yes" if runs is None else "no"
+                    for runs in blueprint_query.values_list("runs", flat=True)
                 )
             case _:
                 options = [f"** ERROR: Invalid column name '{column}' **"]
 
-        result[column] = sorted(list(set(options)))
+        result[column] = sorted(set(options))
 
     return JsonResponse(result, safe=False)

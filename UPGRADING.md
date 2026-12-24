@@ -45,6 +45,7 @@ SET FOREIGN_KEY_CHECKS=1;
 Run the following in a django shell (`./manage.py shell`)
 ```python
 from django.contrib.auth.models import Permission
+
 Permission.objects.filter(content_type__app_label="blueprints").delete()
 exit()
 ```

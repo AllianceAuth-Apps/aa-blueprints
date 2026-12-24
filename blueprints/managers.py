@@ -1,10 +1,8 @@
 """Managers for Blueprints."""
 
-# pylint: disable = missing-class-docstring
-
 import datetime as dt
 from http import HTTPStatus
-from typing import Any, Tuple
+from typing import Any
 
 from django.contrib.auth.models import User
 from django.db import models
@@ -26,6 +24,8 @@ logger = get_extension_logger(__name__)
 
 
 class BlueprintQuerySet(models.QuerySet):
+    """Query set for blueprints."""
+
     def annotate_is_bpo(self) -> models.QuerySet:
         """Add is_bop Annotation to query."""
         return self.annotate(
@@ -84,6 +84,8 @@ class BlueprintQuerySet(models.QuerySet):
 
 
 class BlueprintManagerBase(models.Manager):
+    """Manager for blueprints."""
+
     def user_has_access(self, user: User) -> models.QuerySet:
         """Filter query to blueprints a given user has access to."""
         from blueprints.models import Owner
@@ -133,6 +135,8 @@ BlueprintManager = BlueprintManagerBase.from_queryset(BlueprintQuerySet)
 
 
 class LocationQuerySet(models.QuerySet):
+    """Query set for locations."""
+
     def annotate_blueprint_count(self) -> models.QuerySet:
         """Add annotate with count of blueprints."""
         return self.annotate(blueprint_count=Count("blueprints"))
@@ -156,7 +160,7 @@ class LocationManagerBase(models.Manager):
 
     _UPDATE_EMPTY_GRACE_MINUTES = 5
 
-    def get_or_create_esi(self, id: int, token: Token) -> Tuple[Any, bool]:
+    def get_or_create_esi(self, id: int, token: Token) -> tuple[Any, bool]:
         """Get or create location object with data fetched from ESI.
 
         Stale locations will always be updated.
@@ -164,13 +168,13 @@ class LocationManagerBase(models.Manager):
         """
         return self._get_or_create_esi(id=id, token=token, update_async=False)
 
-    def get_or_create_esi_async(self, id: int, token: Token) -> Tuple[Any, bool]:
+    def get_or_create_esi_async(self, id: int, token: Token) -> tuple[Any, bool]:
         """Get or create location object with data fetched from ESI asynchronous."""
         return self._get_or_create_esi(id=id, token=token, update_async=True)
 
     def _get_or_create_esi(
         self, id: int, token: Token, update_async: bool = True
-    ) -> Tuple[Any, bool]:
+    ) -> tuple[Any, bool]:
         id = int(id)
         empty_threshold = now() - dt.timedelta(minutes=self._UPDATE_EMPTY_GRACE_MINUTES)
         stale_threshold = now() - dt.timedelta(hours=BLUEPRINTS_LOCATION_STALE_HOURS)
@@ -193,11 +197,11 @@ class LocationManagerBase(models.Manager):
 
         return location, created
 
-    def update_or_create_esi_async(self, id: int, token: Token) -> Tuple[Any, bool]:
+    def update_or_create_esi_async(self, id: int, token: Token) -> tuple[Any, bool]:
         """Update or create location object with data fetched from ESI asynchronous."""
         return self._update_or_create_esi(id=id, token=token, update_async=True)
 
-    def update_or_create_esi(self, id: int, token: Token) -> Tuple[Any, bool]:
+    def update_or_create_esi(self, id: int, token: Token) -> tuple[Any, bool]:
         """Update or create location object with data fetched from ESI synchronous.
 
         The preferred method to use is: `update_or_create_esi_async()`,
@@ -208,7 +212,7 @@ class LocationManagerBase(models.Manager):
 
     def _update_or_create_esi(
         self, id: int, token: Token, update_async: bool = True
-    ) -> Tuple[Any, bool]:
+    ) -> tuple[Any, bool]:
         id = int(id)
         if self.model.is_solar_system_id(id):
             eve_solar_system, _ = EveSolarSystem.objects.get_or_create_esi(id=id)
@@ -230,21 +234,19 @@ class LocationManagerBase(models.Manager):
                 id=id, station=station.model_dump()
             )
 
-        else:  # structure or random asset
-            if update_async:
-                location, created = self._structure_update_or_create_esi_async(
-                    id=id, token=token
-                )
-            else:
-                location, created = self.structure_update_or_create_esi(
-                    id=id, token=token
-                )
+        # structure or random asset
+        elif update_async:
+            location, created = self._structure_update_or_create_esi_async(
+                id=id, token=token
+            )
+        else:
+            location, created = self.structure_update_or_create_esi(id=id, token=token)
 
         return location, created
 
     def _station_update_or_create_dict(
         self, id: int, station: dict
-    ) -> Tuple[Any, bool]:
+    ) -> tuple[Any, bool]:
         if station.get("system_id"):
             eve_solar_system, _ = EveSolarSystem.objects.get_or_create_esi(
                 id=station.get("system_id")
@@ -284,7 +286,7 @@ class LocationManagerBase(models.Manager):
         )
         return location, created
 
-    def structure_update_or_create_esi(self, id: int, token: Token) -> Tuple[Any, bool]:
+    def structure_update_or_create_esi(self, id: int, token: Token) -> tuple[Any, bool]:
         """Update or creates structure from ESI"""
         try:
             structure_data = esi.client.Universe.GetUniverseStructuresStructureId(
@@ -308,7 +310,7 @@ class LocationManagerBase(models.Manager):
 
     def _structure_update_or_create_dict(
         self, id: int, structure: dict
-    ) -> Tuple[Any, bool]:
+    ) -> tuple[Any, bool]:
         """creates a new Location object from a structure dict"""
         if structure.get("solar_system_id"):
             eve_solar_system, _ = EveSolarSystem.objects.get_or_create_esi(
@@ -342,19 +344,23 @@ LocationManager = LocationManagerBase.from_queryset(LocationQuerySet)
 
 
 class OwnerQuerySet(models.QuerySet):
+    """Query set for owners."""
+
     def annotate_blueprint_count(self) -> models.QuerySet:
         """Add annotate with count of blueprints."""
         return self.annotate(blueprint_count=Count("blueprints"))
 
 
 class OwnerManagerBase(models.Manager):
-    pass
+    """Manager for owners."""
 
 
 OwnerManager = OwnerManagerBase.from_queryset(OwnerQuerySet)
 
 
 class RequestQuerySet(models.QuerySet):
+    """Query set for blueprint requests."""
+
     def requests_fulfillable_by_user(
         self, user: User, character_ownerships=None
     ) -> models.QuerySet:
@@ -402,6 +408,8 @@ class RequestQuerySet(models.QuerySet):
 
 
 class RequestManagerBase(models.Manager):
+    """Manager for blueprint requests."""
+
     def select_related_default(self) -> models.QuerySet:
         """Add default select related to this query."""
         return self.select_related(
