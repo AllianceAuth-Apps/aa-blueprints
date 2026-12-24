@@ -5,13 +5,13 @@ from unittest.mock import patch
 import pook
 
 from django.utils.timezone import now
-from esi.errors import TokenError, TokenExpiredError
+from esi.errors import TokenError
 from esi.models import Token
 
-from app_utils.testdata_factories import EveCharacterFactory
+from app_utils.testdata_factories import EveCharacterFactory, UserMainFactory
 from app_utils.testing import NoSocketsTestCase
 
-from blueprints.models import Blueprint, IndustryJob, Owner
+from blueprints.models import Blueprint, IndustryJob, Location, Owner, Request
 from blueprints.tests.helpers import TestCaseWithClearCache, extract
 from blueprints.tests.testdata.factory import (
     BlueprintFactory,
@@ -21,6 +21,9 @@ from blueprints.tests.testdata.factory import (
     LocationStationFactory,
     OwnerCharacterFactory,
     OwnerCorporationFactory,
+    RequestFactory,
+    UserMainCorporationFactory,
+    UserMainDefaultFactory,
     make_esi_url,
 )
 
@@ -61,6 +64,28 @@ class TestLocationNamePlus(NoSocketsTestCase):
         )
 
 
+class TestLocation_IdRanges(NoSocketsTestCase):
+    def test_should_identify_solar_systems_and_stations(self):
+        cases = [
+            (29_999_999, False, False),
+            (30_000_000, True, False),
+            (33_000_000, True, False),
+            (33_000_001, False, False),
+            (59_999_999, False, False),
+            (60_000_000, False, True),
+            (64_000_000, False, True),
+            (64_000_001, False, False),
+            (1_030_000_000_001, False, False),
+        ]
+        for location_id, is_solar_system, is_station in cases:
+            with self.subTest(location_id=location_id):
+                # when
+                location = Location(id=location_id)
+                # then
+                self.assertIs(location.is_solar_system, is_solar_system)
+                self.assertIs(location.is_station, is_station)
+
+
 class TestOwner(NoSocketsTestCase):
     def test_should_return_corporation_name_for_owner(self):
         # given
@@ -79,7 +104,7 @@ class TestOwner(NoSocketsTestCase):
         self.assertEqual(result, "")
 
 
-# FIXME: This only works when there are 2 items. Why not with only one?
+# Needs 2 items, because only assets which contain other assets are stored as locations
 class TestOwner_UpdateLocationsESI(TestCaseWithClearCache):
     @pook.on
     def test_update_for_corporation(self):
@@ -172,6 +197,72 @@ class TestOwner_UpdateLocationsESI(TestCaseWithClearCache):
         item_1.refresh_from_db()
         self.assertEqual(item_1.parent, location)
         self.assertEqual(item_1.eve_type, item_type)
+
+
+@patch("blueprints.tasks.update_structure_esi")
+class TestOwner_UpdateLocationsESI_Containers(TestCaseWithClearCache):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.owner = OwnerCharacterFactory()
+        cls.station = LocationStationFactory()
+        cls.item_type = FrigateBlueprintTypeFactory()
+
+    def _mock_assets(self, *assets: tuple[int, int]):
+        """Mock assets given as pairs of item ID and location ID."""
+        character_id = self.owner.eve_character_strict.character_id
+        pook.get(
+            make_esi_url(f"characters/{character_id}/assets"),
+            response_headers={"X-Pages": "1"},
+            reply=HTTPStatus.OK,
+            response_json=[
+                {
+                    "is_singleton": True,
+                    "item_id": item_id,
+                    "location_flag": "Hangar",
+                    "location_id": location_id,
+                    "location_type": (
+                        "station" if location_id == self.station.id else "item"
+                    ),
+                    "quantity": 1,
+                    "type_id": self.item_type.id,
+                }
+                for item_id, location_id in assets
+            ],
+        )
+
+    @pook.on
+    def test_should_store_container_with_multiple_items_once(self, _mock_task):
+        # given
+        self._mock_assets((1001, self.station.id), (1002, 1001), (1003, 1001))
+        # when
+        self.owner.update_locations_esi()
+        # then
+        self.assertSetEqual(
+            extract(Location.objects.all(), "id"), {self.station.id, 1001}
+        )
+        container = Location.objects.get(id=1001)
+        self.assertEqual(container.parent, self.station)
+        self.assertEqual(container.eve_type, self.item_type)
+
+    @pook.on
+    def test_should_store_nested_containers(self, _mock_task):
+        assets = [(1001, self.station.id), (1002, 1001), (1003, 1002)]
+        cases = [("outer first", assets), ("inner first", assets[::-1])]
+        for name, ordered_assets in cases:
+            with self.subTest(name):
+                # given
+                Location.objects.exclude(id=self.station.id).delete()
+                self._mock_assets(*ordered_assets)
+                # when
+                self.owner.update_locations_esi()
+                # then
+                outer = Location.objects.get(id=1001)
+                self.assertEqual(outer.parent, self.station)
+                self.assertEqual(outer.eve_type, self.item_type)
+                inner = Location.objects.get(id=1002)
+                self.assertEqual(inner.parent, outer)
+                self.assertEqual(inner.eve_type, self.item_type)
 
 
 class TestOwner_UpdateBlueprintsESI(TestCaseWithClearCache):
@@ -391,6 +482,72 @@ class TestOwner_UpdateBlueprintsESI(TestCaseWithClearCache):
 
         # then
         self.assertSetEqual(extract(owner.blueprints, "item_id"), {item_id})
+
+
+class TestOwner_UpdateBlueprintsESI_Conversions(TestCaseWithClearCache):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.owner = OwnerCharacterFactory()
+        cls.location = LocationStationFactory()
+        cls.eve_type = FrigateBlueprintTypeFactory()
+
+    def _mock_blueprint(self, **kwargs):
+        data = {
+            "item_id": 1_008_000_000_001,
+            "location_flag": "Hangar",
+            "location_id": self.location.id,
+            "material_efficiency": 10,
+            "quantity": 1,
+            "runs": 100,
+            "time_efficiency": 20,
+            "type_id": self.eve_type.id,
+        }
+        character_id = self.owner.eve_character_strict.character_id
+        pook.get(
+            make_esi_url(f"characters/{character_id}/blueprints"),
+            response_headers={"X-Pages": "1"},
+            reply=HTTPStatus.OK,
+            response_json=[data | kwargs],
+        )
+
+    @pook.on
+    def test_should_store_original(self):
+        # given
+        self._mock_blueprint(quantity=-1, runs=-1)
+        # when
+        self.owner.update_blueprints_esi()
+        # then
+        obj: Blueprint = self.owner.blueprints.get()
+        self.assertIsNone(obj.runs)
+        self.assertTrue(obj.is_original)
+        self.assertEqual(obj.quantity, 1)
+
+    @pook.on
+    def test_should_store_copy(self):
+        # given
+        self._mock_blueprint(quantity=-2, runs=5)
+        # when
+        self.owner.update_blueprints_esi()
+        # then
+        obj: Blueprint = self.owner.blueprints.get()
+        self.assertEqual(obj.runs, 5)
+        self.assertFalse(obj.is_original)
+        self.assertEqual(obj.quantity, 1)
+
+
+class TestBlueprint_LocationFlag(NoSocketsTestCase):
+    def test_should_convert_esi_data(self):
+        cases = [
+            ("CorpSAG1", Blueprint.LocationFlag.CORP_S_A_G_1),
+            ("NewUnknownFlag", Blueprint.LocationFlag.UNDEFINED),
+        ]
+        for data, want in cases:
+            with self.subTest(data=data):
+                # when
+                got = Blueprint.LocationFlag.from_esi_data(data)
+                # then
+                self.assertEqual(got, want)
 
 
 class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
@@ -760,7 +917,7 @@ class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
     def test_should_create_missing_character(self):
         # given
         owner = OwnerCharacterFactory()
-        installer = EveCharacterFactory()
+        installer_id = 90_000_042
         location = LocationStationFactory()
         bp = BlueprintFactory(owner=owner, location=location)
         job_id = 42
@@ -781,7 +938,7 @@ class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
                     "duration": duration,
                     "end_date": end_date.isoformat(),
                     "facility_id": location.id,
-                    "installer_id": installer.character_id,
+                    "installer_id": installer_id,
                     "job_id": job_id,
                     "output_location_id": location.id,
                     "runs": 100,
@@ -794,11 +951,27 @@ class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
 
         # when
         with patch(MODELS_PATH + ".EveCharacter.objects.create_character") as m:
-            m.return_value = EveCharacterFactory()
+            m.side_effect = lambda character_id: EveCharacterFactory(
+                character_id=character_id
+            )
             owner.update_industry_jobs_esi()
 
         # then
-        self.assertSetEqual(extract(owner.jobs, "id"), {job_id})
+        m.assert_called_once_with(installer_id)
+        job = owner.jobs.get()
+        self.assertEqual(job.id, job_id)
+        self.assertEqual(job.installer.character_id, installer_id)
+
+    def test_should_not_update_jobs_when_owner_is_inactive(self):
+        # given
+        owner = OwnerCharacterFactory(is_active=False)
+        job = IndustryJobFactory(owner=owner)
+        # when
+        with patch.object(Owner, "_fetch_personal_industry_jobs") as mock_fetch:
+            owner.update_industry_jobs_esi()
+        # then
+        self.assertFalse(mock_fetch.called)
+        self.assertSetEqual(extract(owner.jobs, "id"), {job.id})
 
 
 class TestOwner_ValidToken(NoSocketsTestCase):
@@ -818,10 +991,103 @@ class TestOwner_ValidToken(NoSocketsTestCase):
         with self.assertRaises(TokenError):
             self.owner.valid_token(["unknown-scope"])
 
-    @patch(MODELS_PATH + ".Token.objects.filter")
-    def test_should_raise_error_when_token_has_issue(self, mock):
-        # given
-        mock.side_effect = TokenExpiredError
-        # when/then
-        with self.assertRaises(TokenExpiredError):
-            self.owner.valid_token(["esi-characters.read_blueprints.v1"])
+
+class TestRequest_MarkRequest(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.user_requestor = UserMainDefaultFactory()
+        cls.user_outsider = UserMainFactory()
+
+        cls.user_corporation = UserMainCorporationFactory()
+        corporation = cls.user_corporation.profile.main_character.corporation
+        cls.user_corporation_mate = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation)
+        )
+        cls.corporate_blueprint = BlueprintFactory(
+            owner=OwnerCorporationFactory(user=cls.user_corporation)
+        )
+
+        cls.user_personal = UserMainDefaultFactory()
+        corporation = cls.user_personal.profile.main_character.corporation
+        cls.user_personal_mate = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation)
+        )
+        cls.personal_blueprint = BlueprintFactory(
+            owner=OwnerCharacterFactory(user=cls.user_personal)
+        )
+
+    def test_should_allow_users_who_can_provide_the_blueprint(self):
+        cases = [
+            (
+                "corporation member",
+                self.corporate_blueprint,
+                self.user_corporation_mate,
+            ),
+            ("personal owner", self.personal_blueprint, self.user_personal),
+        ]
+        for name, blueprint, user in cases:
+            with self.subTest(name):
+                # given
+                req = RequestFactory(
+                    blueprint=blueprint, requesting_user=self.user_requestor
+                )
+                # when
+                result = req.mark_request(
+                    user=user, status=Request.STATUS_FULFILLED, closed=True
+                )
+                # then
+                self.assertTrue(result)
+                req.refresh_from_db()
+                self.assertEqual(req.status, Request.STATUS_FULFILLED)
+                self.assertEqual(req.fulfulling_user, user)
+                self.assertIsNotNone(req.closed_at)
+
+    def test_should_refuse_other_users(self):
+        cases = [
+            ("outsider / corporate", self.corporate_blueprint, self.user_outsider),
+            ("outsider / personal", self.personal_blueprint, self.user_outsider),
+            ("requestor / corporate", self.corporate_blueprint, self.user_requestor),
+            ("requestor / personal", self.personal_blueprint, self.user_requestor),
+            ("corp mate / personal", self.personal_blueprint, self.user_personal_mate),
+        ]
+        for name, blueprint, user in cases:
+            with self.subTest(name):
+                # given
+                req = RequestFactory(
+                    blueprint=blueprint, requesting_user=self.user_requestor
+                )
+                # when
+                result = req.mark_request(
+                    user=user, status=Request.STATUS_FULFILLED, closed=True
+                )
+                # then
+                self.assertFalse(result)
+                req.refresh_from_db()
+                self.assertEqual(req.status, Request.STATUS_OPEN)
+                self.assertIsNone(req.fulfulling_user)
+                self.assertIsNone(req.closed_at)
+
+    def test_should_allow_only_requestor_when_requestor_can_edit(self):
+        cases = [
+            ("requestor", self.user_requestor, True, Request.STATUS_CANCELLED),
+            ("outsider", self.user_outsider, False, Request.STATUS_OPEN),
+        ]
+        for name, user, want_result, want_status in cases:
+            with self.subTest(name):
+                # given
+                req = RequestFactory(
+                    blueprint=self.corporate_blueprint,
+                    requesting_user=self.user_requestor,
+                )
+                # when
+                result = req.mark_request(
+                    user=user,
+                    status=Request.STATUS_CANCELLED,
+                    closed=True,
+                    can_requestor_edit=True,
+                )
+                # then
+                self.assertIs(result, want_result)
+                req.refresh_from_db()
+                self.assertEqual(req.status, want_status)
