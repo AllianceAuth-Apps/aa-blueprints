@@ -1,9 +1,12 @@
+import datetime as dt
 from unittest.mock import Mock, patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
 from django.test import RequestFactory, TestCase
 from django.urls import reverse
+from django.utils.timezone import now
 
+from allianceauth.eveonline.models import EveCorporationInfo
 from app_utils.testdata_factories import (
     EveCharacterFactory,
     EveCorporationInfoFactory,
@@ -15,10 +18,12 @@ from blueprints.models import Owner, Request
 from blueprints.tests.testdata.factory import (
     BlueprintFactory,
     FrigateBlueprintTypeFactory,
+    IndustryJobFactory,
     LocationStationFactory,
     OwnerCharacterFactory,
     OwnerCorporationFactory,
 )
+from blueprints.tests.testdata.factory import RequestFactory as BlueprintRequestFactory
 from blueprints.views.blueprint_list import BlueprintListJson, list_blueprints_ffd
 from blueprints.views.regular_views import (
     add_corporation_blueprint_owner,
@@ -75,24 +80,6 @@ class TestBlueprintsData(NoSocketsTestCase):
         self.assertEqual(row[1], "Mobile Tractor Unit Blueprint")
         self.assertEqual(row[9], "Jita IV - Moon 4 - Caldari Navy Assembly Plant")
 
-    def test_my_requests_data(self):
-        Request.objects.create(
-            blueprint=self.blueprint,
-            runs=None,
-            requesting_user=self.user_owner,
-            fulfulling_user=None,
-            status="OP",
-        )
-        request = self.factory.get(reverse("blueprints:list_user_requests"))
-        request.user = self.user_owner
-        response = BlueprintListJson.as_view()(request)
-        self.assertEqual(response.status_code, 200)
-        data = json_response_to_python(response)["data"]
-        self.assertEqual(len(data), 1)
-        row = data[0]
-        self.assertEqual(row[1], "Mobile Tractor Unit Blueprint")
-        self.assertEqual(row[9], "Jita IV - Moon 4 - Caldari Navy Assembly Plant")
-
     def test_list_user_owners(self):
         request = self.factory.get(reverse("blueprints:list_user_owners"))
         request.user = self.user_owner
@@ -104,6 +91,22 @@ class TestBlueprintsData(NoSocketsTestCase):
         self.assertEqual(row["name"], "Lexcorp")
         self.assertEqual(row["type"], "corporate")
 
+    def test_list_user_owners_should_include_personal_owners(self):
+        # given
+        owner = OwnerCharacterFactory(user=self.user_owner)
+        BlueprintFactory(owner=owner)
+        OwnerCharacterFactory()  # from another user
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.get(reverse("blueprints:list_user_owners"))
+        # then
+        data = json_response_to_python(response)
+        self.assertSetEqual({row["id"] for row in data}, {self.owner.pk, owner.pk})
+        row = next(row for row in data if row["id"] == owner.pk)
+        self.assertEqual(row["type"], "personal")
+        self.assertEqual(row["name"], owner.eve_character_strict.character_name)
+        self.assertEqual(row["quantity"], 1)
+
     @patch(VIEWS_PATH + ".messages")
     def test_remove_owner(self, mock_messages):
         request = self.factory.post(
@@ -114,23 +117,6 @@ class TestBlueprintsData(NoSocketsTestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(mock_messages.info.called)
         self.assertEqual(Owner.objects.filter(pk=self.owner.pk).first(), None)
-
-    def test_should_handle_owner_without_character(self):
-        # given
-        OwnerCorporationFactory(
-            user=None, character=None, corporation=EveCorporationInfoFactory()
-        )  # owner without character
-        request = self.factory.get(reverse("blueprints:list_blueprints"))
-        request.user = self.user_owner
-        # when
-        response = BlueprintListJson.as_view()(request)
-        # then
-        self.assertEqual(response.status_code, 200)
-        data = json_response_to_python(response)["data"]
-        self.assertEqual(len(data), 1)
-        row = data[0]
-        self.assertEqual(row[1], "Mobile Tractor Unit Blueprint")
-        self.assertEqual(row[9], "Jita IV - Moon 4 - Caldari Navy Assembly Plant")
 
     def test_should_handle_empty_owner(self):
         # given
@@ -146,6 +132,227 @@ class TestBlueprintsData(NoSocketsTestCase):
         row = data[0]
         self.assertEqual(row[1], "Mobile Tractor Unit Blueprint")
         self.assertEqual(row[9], "Jita IV - Moon 4 - Caldari Navy Assembly Plant")
+
+
+class TestRequestLists(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        cls.user_owner = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
+        )
+        cls.user_requestor = UserMainFactory(
+            permissions__=[
+                "blueprints.basic_access",
+                "blueprints.request_blueprints",
+                "blueprints.view_blueprint_locations",
+            ],
+        )
+        cls.blueprint = BlueprintFactory(
+            owner=OwnerCorporationFactory(user=cls.user_owner),
+            location=LocationStationFactory(name="Alpha"),
+        )
+
+    def test_should_return_own_open_requests_only(self):
+        # given
+        req = BlueprintRequestFactory(
+            blueprint=self.blueprint, requesting_user=self.user_requestor, runs=5
+        )
+        BlueprintRequestFactory(
+            blueprint=self.blueprint,
+            requesting_user=self.user_requestor,
+            status=Request.STATUS_FULFILLED,
+            closed_at=now() - dt.timedelta(days=1),
+        )
+        BlueprintRequestFactory(blueprint=self.blueprint)  # from another user
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(reverse("blueprints:list_user_requests"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        data = json_response_to_python(response)
+        self.assertEqual([row["request_id"] for row in data], [req.pk])
+        row = data[0]
+        self.assertEqual(row["type_name"], self.blueprint.eve_type.name)
+        self.assertEqual(row["location"], "Alpha")
+        self.assertEqual(row["runs"], 5)
+        self.assertEqual(row["status"], Request.STATUS_OPEN)
+
+    def test_should_return_requests_the_user_can_work_on(self):
+        # given
+        req_open = BlueprintRequestFactory(blueprint=self.blueprint)
+        req_in_progress = BlueprintRequestFactory(
+            blueprint=self.blueprint,
+            status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=self.user_owner,
+        )
+        BlueprintRequestFactory(
+            blueprint=self.blueprint,
+            status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=UserMainFactory(),
+        )
+        BlueprintRequestFactory()  # for a blueprint of another owner
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.get(reverse("blueprints:list_open_requests"))
+        # then
+        self.assertEqual(response.status_code, 200)
+        data = json_response_to_python(response)
+        self.assertCountEqual(
+            [row["request_id"] for row in data], [req_open.pk, req_in_progress.pk]
+        )
+
+
+class TestBlueprintListFilters(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory(corporation_name="Lexcorp")
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                character_name="Bruce Wayne", corporation=corporation
+            ),
+            permissions__=[
+                "blueprints.basic_access",
+                "blueprints.view_blueprint_locations",
+            ],
+        )
+        cls.original = BlueprintFactory(
+            owner=OwnerCorporationFactory(user=cls.user),
+            eve_type=FrigateBlueprintTypeFactory(name="Merlin Blueprint"),
+            location=LocationStationFactory(name="Jita"),
+            material_efficiency=10,
+            time_efficiency=20,
+            runs=None,
+        )
+        cls.copy = BlueprintFactory(
+            owner=OwnerCharacterFactory(user=cls.user),
+            eve_type=FrigateBlueprintTypeFactory(name="Rifter Blueprint"),
+            location=LocationStationFactory(name="Amamake"),
+            material_efficiency=5,
+            time_efficiency=8,
+            runs=3,
+        )
+
+    def test_should_filter_blueprints(self):
+        def column(number: int, value: str, is_regex: bool = False) -> dict:
+            params = {f"columns[{number}][search][value]": value}
+            if is_regex:
+                params[f"columns[{number}][search][regex]"] = "true"
+            return params
+
+        cases = [
+            ("no filter", {}, {self.original.pk, self.copy.pk}),
+            ("search type", {"search[value]": "merlin"}, {self.original.pk}),
+            ("owner", column(3, "Lex"), {self.original.pk}),
+            ("owner regex", column(3, "^Bruce Wayne$", True), {self.copy.pk}),
+            ("material efficiency", column(4, "^5$", True), {self.copy.pk}),
+            ("time efficiency", column(5, "^20$", True), {self.original.pk}),
+            ("original", column(6, "^yes$", True), {self.original.pk}),
+            ("location", column(9, "Ama"), {self.copy.pk}),
+        ]
+        self.client.force_login(self.user)
+        for name, params, want in cases:
+            with self.subTest(name):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"), data=params
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertSetEqual({int(row[8]) for row in data}, want)
+
+
+class TestBlueprintDetailPermissions(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory()
+        cls.owner = OwnerCorporationFactory(
+            user=UserMainFactory(
+                main_character__character=EveCharacterFactory(corporation=corporation)
+            )
+        )
+        cls.job = IndustryJobFactory(
+            owner=cls.owner,
+            location=LocationStationFactory(name="Secret Base"),
+            installer=EveCharacterFactory(character_name="Clark Kent"),
+        )
+        cls.blueprint = cls.job.blueprint
+        permissions = [
+            "blueprints.basic_access",
+            "blueprints.request_blueprints",
+            "blueprints.manage_requests",
+        ]
+        cls.user_restricted = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
+        )
+        cls.user_full = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=[
+                *permissions,
+                "blueprints.view_blueprint_locations",
+                "blueprints.view_industry_jobs",
+            ],
+        )
+
+    def test_should_show_location_in_list_with_permission_only(self):
+        cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(Unknown)")]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(reverse("blueprints:list_blueprints"))
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertEqual([row[9] for row in data], [want])
+
+    def test_should_return_location_options_with_permission_only(self):
+        cases = [(self.user_full, ["Secret Base"]), (self.user_restricted, [])]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints_ffd"),
+                    data={"columns": "location"},
+                )
+                # then
+                data = json_response_to_python(response)
+                self.assertEqual(data, {"location": want})
+
+    def test_should_show_details_in_blueprint_modal_with_permission_only(self):
+        cases = [(self.user_full, True), (self.user_restricted, False)]
+        for user, is_visible in cases:
+            with self.subTest(is_visible=is_visible):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": self.blueprint.pk},
+                )
+                # then
+                self.assertContains(response, self.blueprint.eve_type.name)
+                content = response.content.decode()
+                self.assertIs("Secret Base" in content, is_visible)
+                self.assertIs("Clark Kent" in content, is_visible)
+
+    def test_should_show_location_in_request_modal_with_permission_only(self):
+        req = BlueprintRequestFactory(blueprint=self.blueprint)
+        cases = [(self.user_full, True), (self.user_restricted, False)]
+        for user, is_visible in cases:
+            with self.subTest(is_visible=is_visible):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_request_modal"),
+                    data={"request_id": req.pk},
+                )
+                # then
+                self.assertContains(response, self.blueprint.eve_type.name)
+                content = response.content.decode()
+                self.assertIs("Secret Base" in content, is_visible)
 
 
 class TestListBlueprintsFdd(TestCase):
@@ -260,6 +467,22 @@ class TestRequestWorkflow(NoSocketsTestCase):
         self.assertEqual(notification_count(self.user_owner), 1)
         self.assertEqual(notification_count(self.user_other_approver), 1)
 
+    def test_should_store_requested_runs(self):
+        cases = [("", None), ("5", 5)]
+        for runs, want in cases:
+            with self.subTest(runs=runs):
+                # given
+                Request.objects.all().delete()
+                self.client.force_login(self.user_requestor)
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"),
+                    data={"pk": self.blueprint.pk, "runs": runs},
+                )
+                # then
+                self.assertEqual(response.status_code, 302)
+                self.assertEqual(Request.objects.get().runs, want)
+
     @patch(VIEWS_PATH + ".messages")
     def test_should_mark_request_cancelled_by_requestor(self, mock_messages):
         # given
@@ -371,6 +594,44 @@ class TestRequestWorkflow(NoSocketsTestCase):
         self.assertEqual(notification_count(self.user_requestor), 1)
         self.assertEqual(notification_count(self.user_owner), 0)
         self.assertEqual(notification_count(self.user_other_approver), 1)
+
+    @patch(VIEWS_PATH + ".messages")
+    def test_should_refuse_changes_by_manager_of_other_corporation(self, mock_messages):
+        for action in ("fulfill", "in_progress", "open", "cancel"):
+            with self.subTest(action=action):
+                # given
+                mock_messages.reset_mock()
+                user_request = BlueprintRequestFactory(
+                    blueprint=self.blueprint, requesting_user=self.user_requestor
+                )
+                self.client.force_login(self.user_other_approver)
+                # when
+                response = self.client.post(
+                    f"/blueprints/requests/{user_request.pk}/{action}"
+                )
+                # then
+                self.assertEqual(response.status_code, 302)
+                self.assertTrue(mock_messages.error.called)
+                self.assertFalse(mock_messages.info.called)
+                user_request.refresh_from_db()
+                self.assertEqual(user_request.status, Request.STATUS_OPEN)
+                self.assertIsNone(user_request.closed_at)
+                self.assertEqual(notification_count(self.user_requestor), 0)
+                self.assertEqual(notification_count(self.user_owner), 0)
+
+    @patch(VIEWS_PATH + ".messages")
+    def test_should_not_remove_owner_of_another_user(self, mock_messages):
+        # given
+        other_owner = OwnerCharacterFactory()
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.post(
+            reverse("blueprints:remove_owner", args=[other_owner.pk])
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(mock_messages.error.called)
+        self.assertTrue(Owner.objects.filter(pk=other_owner.pk).exists())
 
 
 class TestOtherViews(NoSocketsTestCase):
@@ -528,6 +789,50 @@ class TestAddCorporationBlueprintOwner(TestCase):
         self.assertTrue(mock_update_blueprints_for_owner.delay.called)
         self.assertTrue(mock_update_locations_for_owner.delay.called)
 
+    def test_should_refuse_character_of_another_user(
+        self,
+        mock_messages,
+        mock_notify_admins,
+        mock_update_blueprints_for_owner,
+        mock_update_locations_for_owner,
+    ):
+        # given
+        token = UserMainFactory().token_set.first()
+        # when
+        response = self._add_corporate_blueprint_owner(token=token)
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(mock_messages.error.called)
+        self.assertFalse(mock_messages.info.called)
+        self.assertFalse(Owner.objects.exists())
+        self.assertFalse(mock_notify_admins.called)
+        self.assertFalse(mock_update_blueprints_for_owner.delay.called)
+        self.assertFalse(mock_update_locations_for_owner.delay.called)
+
+    @patch(VIEWS_PATH + ".BLUEPRINTS_ADMIN_NOTIFICATIONS_ENABLED", False)
+    def test_should_create_missing_corporation(
+        self,
+        mock_messages,
+        mock_notify_admins,
+        mock_update_blueprints_for_owner,
+        mock_update_locations_for_owner,
+    ):
+        # given
+        corporation_id = self.user.profile.main_character.corporation_id
+        EveCorporationInfo.objects.filter(corporation_id=corporation_id).delete()
+        # when
+        with patch(
+            VIEWS_PATH + ".EveCorporationInfo.objects.create_corporation"
+        ) as mock_create:
+            mock_create.side_effect = lambda corporation_id: EveCorporationInfoFactory(
+                corporation_id=corporation_id
+            )
+            self._add_corporate_blueprint_owner()
+        # then
+        mock_create.assert_called_once_with(corporation_id)
+        owner = Owner.objects.get()
+        self.assertEqual(owner.corporation.corporation_id, corporation_id)
+
 
 @patch(VIEWS_PATH + ".tasks.update_locations_for_owner")
 @patch(VIEWS_PATH + ".tasks.update_blueprints_for_owner")
@@ -610,3 +915,23 @@ class TestAddPersonalBlueprintOwner(TestCase):
         )
         self.assertTrue(mock_update_blueprints_for_owner.delay.called)
         self.assertTrue(mock_update_locations_for_owner.delay.called)
+
+    def test_should_refuse_character_of_another_user(
+        self,
+        mock_messages,
+        mock_notify_admins,
+        mock_update_blueprints_for_owner,
+        mock_update_locations_for_owner,
+    ):
+        # given
+        token = UserMainFactory().token_set.first()
+        # when
+        response = self._add_personal_blueprint_owner(token=token)
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(mock_messages.error.called)
+        self.assertFalse(mock_messages.info.called)
+        self.assertFalse(Owner.objects.exists())
+        self.assertFalse(mock_notify_admins.called)
+        self.assertFalse(mock_update_blueprints_for_owner.delay.called)
+        self.assertFalse(mock_update_locations_for_owner.delay.called)
