@@ -1,15 +1,16 @@
 [build-system]
-requires = ["flit_core >=3.2,<4"]
+requires = ["flit_core >=3.11,<4"]
 build-backend = "flit_core.buildapi"
 
 [project]
 name = "aa-blueprints"
 dynamic = ["version", "description"]
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "GPL-3.0-only"
+license-files = ["LICENSE*"]
 requires-python = ">=3.10"
 authors = [
-    { name = "Erik Kalkoken", email = "kalkoken87@gmail.com" },
+    { name = "Erik Kalkoken", email = "erik.kalkoken@gmail.com" },
     { name = "Rebecca Murphy", email = "rebecca@rcmurphy.me" },
 ]
 classifiers = [
