@@ -244,16 +244,6 @@ def _convert_blueprint_for_template(
     return summary
 
 
-# @login_required
-# @permissions_required("blueprints.basic_access")
-# def list_blueprints(request:  HttpRequest):
-#     blueprint_rows = [
-#         convert_blueprint(blueprint, request.user)
-#         for blueprint in Blueprint.objects.user_has_access(request.user)
-#     ]
-#     return JsonResponse(blueprint_rows, safe=False)
-
-
 @login_required
 @permissions_required(
     "blueprints.add_personal_blueprint_owner",
