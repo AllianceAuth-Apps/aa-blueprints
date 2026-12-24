@@ -7,7 +7,7 @@ from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
-from django.utils.html import format_html
+from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 from esi.decorators import token_required
@@ -42,6 +42,7 @@ def index(request: HttpRequest):
         request_count = None
     context = {
         "app_title": _(__title__),
+        "page_title": _("Blueprints"),
         "data_tables_page_length": BLUEPRINTS_DEFAULT_PAGE_LENGTH,
         "data_tables_paging": BLUEPRINTS_PAGING_ENABLED,
         "request_count": request_count,
@@ -269,7 +270,7 @@ def list_user_owners(request: HttpRequest) -> JsonResponse:
                 "id": owner.pk,
                 "type": owner_type,
                 "type_display": owner_type_display,
-                "name": owner_name,
+                "name": escape(owner_name),
                 "quantity": owner.blueprint_count,
             }
         )
@@ -348,9 +349,9 @@ def _convert_request_for_template(request: Request, user: User) -> dict:
         "request_id": request.pk,
         "type_icon": icon,
         "type_name": request.blueprint.eve_type.name,
-        "owner_name": request.blueprint.owner.name,
+        "owner_name": escape(request.blueprint.owner.name),
         "owner_type": owner_type,
-        "requestor": request.requesting_character_name(),
+        "requestor": escape(request.requesting_character_name()),
         "location": location,
         "material_efficiency": request.blueprint.material_efficiency,
         "time_efficiency": request.blueprint.time_efficiency,

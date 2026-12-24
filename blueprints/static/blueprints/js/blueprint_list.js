@@ -80,7 +80,7 @@ $(document).ready(function () {
             { name: "pk", target: [8], data: 'pk' },
             // hidden columns
             { name: "location", target: [9], data: 'location' },
-            { name: "industryjob", target: [10], data: 'industryjob' },
+            { name: "is_in_use", target: [10], data: 'is_in_use' },
         ],
 
         lengthMenu: [
@@ -100,7 +100,7 @@ $(document).ready(function () {
                 render: function (data, type, row) {
                     if (type === "display") {
                         return (
-                            '<button class="btn btn-sm btn-info btn-square" ' +
+                            '<button class="btn btn-sm btn-secondary btn-square" ' +
                             'data-bs-toggle="modal" ' +
                             'data-bs-target="#modalViewBlueprintContainer" ' +
                             'data-ajax_url="' + viewBlueprintModalUrl + "?blueprint_id=" + data + '" ' +
@@ -119,7 +119,7 @@ $(document).ready(function () {
         ],
 
         order: [
-            [9, "asc"],
+            [canViewLocations ? 9 : 1, "asc"],
         ],
 
         filterDropDown: filterDropDown,
@@ -147,8 +147,8 @@ $(document).ready(function () {
             }
         },
         createdRow: function (row, data, dataIndex) {
-            if (data.use === true) {
-                $(row).addClass('info');
+            if (data.is_in_use) {
+                $(row).addClass('table-info');
             }
         },
     });

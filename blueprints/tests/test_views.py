@@ -263,6 +263,53 @@ class TestBlueprintListFilters(NoSocketsTestCase):
                 self.assertSetEqual({int(row[8]) for row in data}, want)
 
 
+class TestBlueprintListSorting(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory(corporation_name="Wayne Enterprises")
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                character_name="Bruce Wayne", corporation=corporation
+            ),
+            permissions__=[
+                "blueprints.basic_access",
+                "blueprints.view_blueprint_locations",
+            ],
+        )
+        # names are in the opposite order of the IDs
+        cls.last = BlueprintFactory(
+            owner=OwnerCorporationFactory(user=cls.user),
+            eve_type=FrigateBlueprintTypeFactory(id=1_000_001, name="Rifter Blueprint"),
+            location=LocationStationFactory(id=60_900_001, name="Jita"),
+        )
+        cls.first = BlueprintFactory(
+            owner=OwnerCharacterFactory(user=cls.user),
+            eve_type=FrigateBlueprintTypeFactory(id=1_000_002, name="Merlin Blueprint"),
+            location=LocationStationFactory(id=60_900_002, name="Amamake"),
+        )
+
+    def test_should_sort_by_name(self):
+        self.client.force_login(self.user)
+        for name, column in [("type", 1), ("owner", 3), ("location", 9)]:
+            for direction, want in [
+                ("asc", [self.first.pk, self.last.pk]),
+                ("desc", [self.last.pk, self.first.pk]),
+            ]:
+                with self.subTest(name, direction=direction):
+                    # when
+                    response = self.client.get(
+                        reverse("blueprints:list_blueprints"),
+                        data={
+                            "order[0][column]": column,
+                            "order[0][dir]": direction,
+                        },
+                    )
+                    # then
+                    data = json_response_to_python(response)["data"]
+                    self.assertEqual([int(row[8]) for row in data], want)
+
+
 class TestBlueprintDetailPermissions(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -297,6 +344,18 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
             ],
         )
 
+    def test_should_refuse_library_data_without_basic_access(self):
+        user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            )
+        )
+        self.client.force_login(user)
+        # when
+        response = self.client.get(reverse("blueprints:list_blueprints"))
+        # then
+        self.assertEqual(response.status_code, 403)
+
     def test_should_show_location_in_list_with_permission_only(self):
         cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(Unknown)")]
         for user, want in cases:
@@ -307,6 +366,89 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
                 # then
                 data = json_response_to_python(response)["data"]
                 self.assertEqual([row[9] for row in data], [want])
+
+    def test_should_show_which_blueprints_are_in_use_without_job_details(self):
+        idle = BlueprintFactory(owner=self.owner)
+        self.client.force_login(self.user_restricted)
+        # when
+        response = self.client.get(
+            reverse("blueprints:list_blueprints"),
+            data=self._column_params("pk", "is_in_use"),
+        )
+        # then
+        data = json_response_to_python(response)["data"]
+        got = {int(row["pk"]): row["is_in_use"] for row in data}
+        self.assertEqual(got, {self.blueprint.pk: True, idle.pk: False})
+
+    def test_should_not_return_columns_which_are_not_part_of_the_list(self):
+        self.client.force_login(self.user_restricted)
+        for column in ["industryjob", "industryjob.installer", "location.name"]:
+            with self.subTest(column=column):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data=self._column_params(column),
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertEqual(data, [{column: ""}])
+
+    @staticmethod
+    def _column_params(*columns: str) -> dict:
+        """Return the parameters DataTables sends to request columns by name."""
+        params = {}
+        for number, column in enumerate(columns):
+            params[f"columns[{number}][name]"] = column
+            params[f"columns[{number}][data]"] = column
+        return params
+
+    def test_should_filter_by_location_with_permission_only(self):
+        other = BlueprintFactory(
+            owner=self.owner, location=LocationStationFactory(name="Jita")
+        )
+        cases = [
+            (self.user_full, {self.blueprint.pk}),
+            (self.user_restricted, {self.blueprint.pk, other.pk}),
+        ]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"columns[9][search][value]": "Secret"},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertSetEqual({int(row[8]) for row in data}, want)
+
+    def test_should_sort_by_location_with_permission_only(self):
+        first_type = BlueprintFactory(
+            owner=self.owner,
+            eve_type=FrigateBlueprintTypeFactory(name="Merlin Blueprint"),
+            location=LocationStationFactory(name="Jita"),
+        )
+        first_location = BlueprintFactory(
+            owner=self.owner,
+            eve_type=FrigateBlueprintTypeFactory(name="Rifter Blueprint"),
+            location=LocationStationFactory(name="Amamake"),
+        )
+        cases = [
+            ("with permission", self.user_full, [first_location.pk, first_type.pk]),
+            ("without", self.user_restricted, [first_type.pk, first_location.pk]),
+        ]
+        for name, user, want in cases:
+            with self.subTest(name):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"order[0][column]": 9, "order[0][dir]": "asc"},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = [int(row[8]) for row in data if int(row[8]) in want]
+                self.assertEqual(got, want)
 
     def test_should_return_location_options_with_permission_only(self):
         cases = [(self.user_full, ["Secret Base"]), (self.user_restricted, [])]
@@ -353,6 +495,90 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
                 self.assertContains(response, self.blueprint.eve_type.name)
                 content = response.content.decode()
                 self.assertIs("Secret Base" in content, is_visible)
+
+
+class TestNameEscaping(NoSocketsTestCase):
+    """The JavaScript inserts these names as HTML, so they must be escaped."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory(corporation_name="<b>Corp</b>")
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                character_name="<b>Char</b>", corporation=corporation
+            ),
+            permissions__=[
+                "blueprints.basic_access",
+                "blueprints.add_corporate_blueprint_owner",
+                "blueprints.add_personal_blueprint_owner",
+                "blueprints.manage_requests",
+                "blueprints.request_blueprints",
+                "blueprints.view_blueprint_locations",
+            ],
+        )
+        location = LocationStationFactory(name="<b>Base</b>")
+        for factory in (OwnerCharacterFactory, OwnerCorporationFactory):
+            blueprint = BlueprintFactory(
+                owner=factory(user=cls.user), location=location
+            )
+            BlueprintRequestFactory(blueprint=blueprint, requesting_user=cls.user)
+
+    CHARACTER = "&lt;b&gt;Char&lt;/b&gt;"
+    CORPORATION = "&lt;b&gt;Corp&lt;/b&gt;"
+    LOCATION = "&lt;b&gt;Base&lt;/b&gt;"
+
+    def _get(self, name: str, **params):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse(f"blueprints:{name}"), data=params)
+        return json_response_to_python(response)
+
+    def test_should_escape_names_in_library(self):
+        # when
+        data = self._get("list_blueprints")["data"]
+        # then
+        self.assertEqual([row[9] for row in data], [self.LOCATION] * 2)
+        self.assertCountEqual(
+            [row[3]["display"] for row in data],
+            [
+                f"<span class='fas fa-user'></span>&nbsp;{self.CHARACTER}",
+                f"<span class='fas fa-briefcase'></span>&nbsp;{self.CORPORATION}",
+            ],
+        )
+
+    def test_should_escape_names_in_filter_options(self):
+        # when
+        data = self._get("list_blueprints_ffd", columns="location,owner")
+        # then
+        self.assertEqual(
+            data,
+            {
+                "location": [self.LOCATION],
+                "owner": [self.CHARACTER, self.CORPORATION],
+            },
+        )
+
+    def test_should_escape_names_in_requests(self):
+        for name in ["list_user_requests", "list_open_requests"]:
+            with self.subTest(name=name):
+                # when
+                data = self._get(name)
+                # then
+                self.assertCountEqual(
+                    [row["owner_name"] for row in data],
+                    [self.CHARACTER, self.CORPORATION],
+                )
+                self.assertEqual(
+                    [row["requestor"] for row in data], [self.CHARACTER] * 2
+                )
+
+    def test_should_escape_names_in_owners(self):
+        # when
+        data = self._get("list_user_owners")
+        # then
+        self.assertCountEqual(
+            [row["name"] for row in data], [self.CHARACTER, self.CORPORATION]
+        )
 
 
 class TestListBlueprintsFdd(TestCase):

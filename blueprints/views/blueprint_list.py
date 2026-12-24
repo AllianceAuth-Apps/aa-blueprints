@@ -4,8 +4,9 @@ from typing import Any
 
 from dj_datatables_view.base_datatable_view import BaseDatatableView
 
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.http import HttpRequest, JsonResponse
-from django.utils.html import format_html
+from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy
 from eveuniverse.models import EveType
 
@@ -18,8 +19,10 @@ from blueprints.models import Blueprint
 logger = get_extension_logger(__name__)
 
 
-class BlueprintListJson(BaseDatatableView):
+class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatableView):
     """View for creating a list view of blueprints for datatables."""
+
+    permission_required = "blueprints.basic_access"
 
     # The model we're going to show
     model = Blueprint
@@ -36,7 +39,7 @@ class BlueprintListJson(BaseDatatableView):
         "runs",
         "pk",
         "location",
-        "industryjob",
+        "is_in_use",
     ]
 
     # define column names that will be used in sorting
@@ -45,15 +48,15 @@ class BlueprintListJson(BaseDatatableView):
     # value like ''
     order_columns = [
         "eve_type_icon",
-        "eve_type",
+        ["eve_type__name", "pk"],
         "",
-        "owner",
+        ["owner_name", "pk"],
         "material_efficiency",
         "time_efficiency",
         "is_original",
         "runs",
         "pk",
-        "location",
+        ["location_name", "pk"],
         "industryjob",
     ]
 
@@ -84,6 +87,17 @@ class BlueprintListJson(BaseDatatableView):
             self.request.user
         ).annotate_location_name()
 
+    def get_order_columns(self):
+        """Return the columns used for sorting."""
+        if self._user_has_location_permission:
+            return self.order_columns
+        # The order would show which blueprints are stored together
+        by_type, by_location = self.order_columns[1], self.order_columns[9]
+        return [
+            by_type if column == by_location else column
+            for column in self.order_columns
+        ]
+
     def filter_queryset(self, qs):
         """Apply the column filters and the search."""
 
@@ -100,7 +114,8 @@ class BlueprintListJson(BaseDatatableView):
             return qs
 
         qs = qs.annotate_is_bpo().annotate_owner_name()
-        qs = apply_search_filter(qs, 9, "location_name")
+        if self._user_has_location_permission:
+            qs = apply_search_filter(qs, 9, "location_name")
         qs = apply_search_filter(qs, 3, "owner_name")
         qs = apply_search_filter(qs, 4, "material_efficiency")
         qs = apply_search_filter(qs, 5, "time_efficiency")
@@ -114,6 +129,11 @@ class BlueprintListJson(BaseDatatableView):
 
     def render_column(self, row, column):
         """Return the rendered value of a column."""
+        # The browser sends the column names, so others must not be rendered,
+        # as they could expose data the user has no permission for
+        if column not in self.columns:
+            return ""
+
         if column == "eve_type_icon":
             variant = EveType.IconVariant.BPC if row.runs else EveType.IconVariant.BPO
             return format_html(
@@ -125,8 +145,11 @@ class BlueprintListJson(BaseDatatableView):
 
         if column == "location":
             if self._user_has_location_permission:
-                return row.location_name
+                return escape(row.location_name)
             return gettext_lazy("(Unknown)")
+
+        if column == "is_in_use":
+            return row.has_industryjob()
 
         if column == "is_original":
             return "Yes" if row.is_original else "No"
@@ -134,16 +157,16 @@ class BlueprintListJson(BaseDatatableView):
         if column == "owner":
             if row.owner.corporation:
                 return {
-                    "display": (
-                        "<span class='fas fa-briefcase'></span>&nbsp;"
-                        + row.owner.corporation.corporation_name
+                    "display": format_html(
+                        "<span class='fas fa-briefcase'></span>&nbsp;{}",
+                        row.owner.corporation.corporation_name,
                     ),
                     "sort": row.owner.corporation.corporation_name,
                 }
             return {
-                "display": (
-                    "<span class='fas fa-user'></span>&nbsp;"
-                    + row.owner.character.character.character_name
+                "display": format_html(
+                    "<span class='fas fa-user'></span>&nbsp;{}",
+                    row.owner.character.character.character_name,
                 ),
                 "sort": row.owner.character.character.character_name,
             }
@@ -187,6 +210,10 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
             case _:
                 options = [f"** ERROR: Invalid column name '{column}' **"]
 
-        result[column] = sorted(set(options))
+        # filterDropDown inserts the options as HTML
+        result[column] = [
+            escape(option) if isinstance(option, str) else option
+            for option in sorted(set(options))
+        ]
 
     return JsonResponse(result, safe=False)

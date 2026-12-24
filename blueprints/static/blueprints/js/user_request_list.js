@@ -61,7 +61,7 @@ $(document).ready(function () {
                 render: function (data, type, row) {
                     if (type === "display") {
                         var buttons =
-                            '<button class="btn btn-info btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalViewRequestContainer" data-ajax_url="' +
+                            '<button class="btn btn-secondary btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalViewRequestContainer" data-ajax_url="' +
                             viewRequestModalUrl +
                             "?request_id=" +
                             data +
