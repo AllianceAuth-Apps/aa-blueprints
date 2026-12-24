@@ -343,6 +343,26 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
             params[f"columns[{number}][data]"] = column
         return params
 
+    def test_should_filter_by_location_with_permission_only(self):
+        other = BlueprintFactory(
+            owner=self.owner, location=LocationStationFactory(name="Jita")
+        )
+        cases = [
+            (self.user_full, {self.blueprint.pk}),
+            (self.user_restricted, {self.blueprint.pk, other.pk}),
+        ]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"columns[9][search][value]": "Secret"},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertSetEqual({int(row[8]) for row in data}, want)
+
     def test_should_return_location_options_with_permission_only(self):
         cases = [(self.user_full, ["Secret Base"]), (self.user_restricted, [])]
         for user, want in cases:

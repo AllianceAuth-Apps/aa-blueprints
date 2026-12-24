@@ -100,7 +100,8 @@ class BlueprintListJson(BaseDatatableView):
             return qs
 
         qs = qs.annotate_is_bpo().annotate_owner_name()
-        qs = apply_search_filter(qs, 9, "location_name")
+        if self._user_has_location_permission:
+            qs = apply_search_filter(qs, 9, "location_name")
         qs = apply_search_filter(qs, 3, "owner_name")
         qs = apply_search_filter(qs, 4, "material_efficiency")
         qs = apply_search_filter(qs, 5, "time_efficiency")
