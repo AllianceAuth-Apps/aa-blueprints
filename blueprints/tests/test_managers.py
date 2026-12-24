@@ -1,6 +1,17 @@
 import datetime as dt
+from http import HTTPStatus
+from unittest.mock import patch
+
+import pook
 
 from django.utils.timezone import now
+from esi.exceptions import HTTPClientError
+from eveuniverse.tests.testdata.factories_2 import (
+    EveEntityCorporationFactory,
+    EveSolarSystemFactory,
+    EveTypeFactory,
+    StationTypeFactory,
+)
 
 from app_utils.testdata_factories import (
     EveAllianceInfoFactory,
@@ -10,17 +21,22 @@ from app_utils.testdata_factories import (
 )
 from app_utils.testing import NoSocketsTestCase, add_character_to_user
 
-from blueprints.models import Blueprint, Request
-from blueprints.tests.helpers import extract
+from blueprints.constants import EVE_TYPE_ID_SOLAR_SYSTEM
+from blueprints.models import Blueprint, Location, Request
+from blueprints.tests.helpers import TestCaseWithClearCache, extract
 from blueprints.tests.testdata.factory import (
     BlueprintFactory,
+    LocationItemFactory,
     LocationStationFactory,
     OwnerCharacterFactory,
     OwnerCorporationFactory,
     RequestFactory,
     UserMainCorporationFactory,
     UserMainDefaultFactory,
+    make_esi_url,
 )
+
+STRUCTURE_ID = 1_030_000_000_001
 
 
 class TestBlueprintQuerySet(NoSocketsTestCase):
@@ -152,18 +168,6 @@ class TestBlueprintManager_UserHasAccess(NoSocketsTestCase):
         want = {1, 2, 3, 5}
         self.assertSetEqual(got, want)
 
-    # def test_should_return_personal_and_corporation_and_alt_corporation_and_alliance_(
-    #     self,
-    # ):
-    #     # given
-    #     self.user = AuthUtils.add_permission_to_user_by_name(
-    #         "blueprints.view_alliance_blueprints", self.user
-    #     )
-    #     # when
-    #     qs = Blueprint.objects.user_has_access(self.user)
-    #     # then
-    #     self.assertSetEqual(set(qs.values_list("item_id", flat=True)), {1, 2, 3, 5, 6})
-
 
 class TestBlueprintManager_AnnotateLocationName(NoSocketsTestCase):
     @classmethod
@@ -255,6 +259,251 @@ class TestBlueprintManager_AnnotateLocationName(NoSocketsTestCase):
         # then
         obj = qs.first()
         self.assertEqual(obj.location_name, "Child")
+
+
+def set_location_age(location: Location, **kwargs) -> None:
+    """Set how long ago a location was last updated, bypassing auto_now."""
+    Location.objects.filter(pk=location.pk).update(
+        updated_at=now() - dt.timedelta(**kwargs)
+    )
+
+
+class TestLocationManager_StructureUpdateOrCreateEsi(TestCaseWithClearCache):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.token = UserMainDefaultFactory().token_set.first()
+        cls.eve_solar_system = EveSolarSystemFactory()
+        cls.eve_type = EveTypeFactory()
+        cls.corporation = EveEntityCorporationFactory()
+
+    def _mock_structure(self):
+        pook.get(
+            make_esi_url(f"universe/structures/{STRUCTURE_ID}"),
+            reply=HTTPStatus.OK,
+            response_json={
+                "name": "Alpha",
+                "owner_id": self.corporation.id,
+                "position": {"x": 1.0, "y": 2.0, "z": 3.0},
+                "solar_system_id": self.eve_solar_system.id,
+                "type_id": self.eve_type.id,
+            },
+        )
+
+    def _assert_is_updated_structure(self, location: Location):
+        location.refresh_from_db()
+        self.assertEqual(location.id, STRUCTURE_ID)
+        self.assertEqual(location.name, "Alpha")
+        self.assertEqual(location.eve_solar_system, self.eve_solar_system)
+        self.assertEqual(location.eve_type, self.eve_type)
+        self.assertEqual(location.owner, self.corporation)
+
+    @pook.on
+    def test_should_create_structure(self):
+        # given
+        self._mock_structure()
+        # when
+        location, created = Location.objects.structure_update_or_create_esi(
+            id=STRUCTURE_ID, token=self.token
+        )
+        # then
+        self.assertTrue(created)
+        self._assert_is_updated_structure(location)
+
+    @pook.on
+    def test_should_update_existing_structure(self):
+        # given
+        LocationItemFactory(id=STRUCTURE_ID, name="Old name")
+        self._mock_structure()
+        # when
+        location, created = Location.objects.structure_update_or_create_esi(
+            id=STRUCTURE_ID, token=self.token
+        )
+        # then
+        self.assertFalse(created)
+        self._assert_is_updated_structure(location)
+
+    @pook.on
+    def test_should_create_empty_location_when_access_denied(self):
+        for status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
+            with self.subTest(status=status):
+                # given
+                Location.objects.all().delete()
+                pook.get(
+                    make_esi_url(f"universe/structures/{STRUCTURE_ID}"),
+                    reply=status,
+                    response_json={"error": "denied"},
+                )
+                # when
+                location, created = Location.objects.structure_update_or_create_esi(
+                    id=STRUCTURE_ID, token=self.token
+                )
+                # then
+                self.assertTrue(created)
+                self.assertEqual(location.id, STRUCTURE_ID)
+                self.assertTrue(location.is_empty)
+
+    @pook.on
+    def test_should_keep_existing_data_when_access_denied(self):
+        # given
+        LocationItemFactory(id=STRUCTURE_ID, name="Alpha", eve_type=self.eve_type)
+        pook.get(
+            make_esi_url(f"universe/structures/{STRUCTURE_ID}"),
+            reply=HTTPStatus.FORBIDDEN,
+            response_json={"error": "denied"},
+        )
+        # when
+        location, created = Location.objects.structure_update_or_create_esi(
+            id=STRUCTURE_ID, token=self.token
+        )
+        # then
+        self.assertFalse(created)
+        location.refresh_from_db()
+        self.assertEqual(location.name, "Alpha")
+        self.assertEqual(location.eve_type, self.eve_type)
+
+    @pook.on
+    def test_should_raise_other_http_errors(self):
+        # given
+        pook.get(
+            make_esi_url(f"universe/structures/{STRUCTURE_ID}"),
+            reply=HTTPStatus.NOT_FOUND,
+            response_json={"error": "not found"},
+        )
+        # when/then
+        with self.assertRaises(HTTPClientError):
+            Location.objects.structure_update_or_create_esi(
+                id=STRUCTURE_ID, token=self.token
+            )
+        self.assertFalse(Location.objects.filter(id=STRUCTURE_ID).exists())
+
+
+@patch("blueprints.tasks.update_structure_esi")
+class TestLocationManager_GetOrCreateEsiAsync(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.token = UserMainDefaultFactory().token_set.first()
+
+    def test_should_create_empty_location_and_start_update_when_unknown(
+        self, mock_task
+    ):
+        # when
+        location, created = Location.objects.get_or_create_esi_async(
+            id=STRUCTURE_ID, token=self.token
+        )
+        # then
+        self.assertTrue(created)
+        self.assertEqual(location.id, STRUCTURE_ID)
+        self.assertTrue(location.is_empty)
+        self.assertEqual(mock_task.apply_async.call_count, 1)
+        self.assertEqual(
+            mock_task.apply_async.call_args.kwargs["kwargs"],
+            {"structure_id": STRUCTURE_ID, "token_pk": self.token.pk},
+        )
+
+    def test_should_only_update_existing_locations_when_outdated(self, mock_task):
+        cases = [
+            ("recent", False, {"hours": 23}, False),
+            ("stale", False, {"hours": 25}, True),
+            ("empty within grace period", True, {"minutes": 4}, False),
+            ("empty after grace period", True, {"minutes": 6}, True),
+        ]
+        for name, is_empty, age, want_update in cases:
+            with self.subTest(name):
+                # given
+                mock_task.reset_mock()
+                if is_empty:
+                    existing = LocationItemFactory()
+                else:
+                    existing = LocationItemFactory(
+                        name="Alpha",
+                        eve_solar_system=EveSolarSystemFactory(),
+                        eve_type=EveTypeFactory(),
+                    )
+                set_location_age(existing, **age)
+                # when
+                location, created = Location.objects.get_or_create_esi_async(
+                    id=existing.id, token=self.token
+                )
+                # then
+                self.assertFalse(created)
+                self.assertEqual(location, existing)
+                self.assertEqual(mock_task.apply_async.called, want_update)
+
+
+class TestLocationManager_UpdateOrCreateEsi(TestCaseWithClearCache):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.token = UserMainDefaultFactory().token_set.first()
+
+    def test_should_create_solar_system(self):
+        # given
+        eve_solar_system = EveSolarSystemFactory()
+        eve_type = EveTypeFactory(id=EVE_TYPE_ID_SOLAR_SYSTEM)
+        # when
+        location, created = Location.objects.update_or_create_esi(
+            id=eve_solar_system.id, token=self.token
+        )
+        # then
+        self.assertTrue(created)
+        self.assertEqual(location.id, eve_solar_system.id)
+        self.assertEqual(location.name, eve_solar_system.name)
+        self.assertEqual(location.eve_solar_system, eve_solar_system)
+        self.assertEqual(location.eve_type, eve_type)
+
+    @pook.on
+    def test_should_create_station(self):
+        # given
+        station_id = 60_003_760
+        eve_solar_system = EveSolarSystemFactory()
+        eve_type = StationTypeFactory()
+        corporation = EveEntityCorporationFactory()
+        pook.get(
+            make_esi_url(f"universe/stations/{station_id}"),
+            reply=HTTPStatus.OK,
+            response_json={
+                "max_dockable_ship_volume": 50_000_000,
+                "name": "Jita IV - Moon 4 - Caldari Navy Assembly Plant",
+                "office_rental_cost": 10_000,
+                "owner": corporation.id,
+                "position": {"x": 1.0, "y": 2.0, "z": 3.0},
+                "race_id": 1,
+                "reprocessing_efficiency": 0.5,
+                "reprocessing_stations_take": 0.05,
+                "services": ["market"],
+                "station_id": station_id,
+                "system_id": eve_solar_system.id,
+                "type_id": eve_type.id,
+            },
+        )
+        # when
+        location, created = Location.objects.update_or_create_esi(
+            id=station_id, token=self.token
+        )
+        # then
+        self.assertTrue(created)
+        self.assertEqual(location.id, station_id)
+        self.assertEqual(
+            location.name, "Jita IV - Moon 4 - Caldari Navy Assembly Plant"
+        )
+        self.assertEqual(location.eve_solar_system, eve_solar_system)
+        self.assertEqual(location.eve_type, eve_type)
+        self.assertEqual(location.owner, corporation)
+
+    @patch("blueprints.tasks.update_structure_esi")
+    def test_should_fetch_structure_directly_when_sync(self, mock_task):
+        # given
+        with patch.object(
+            Location.objects, "structure_update_or_create_esi"
+        ) as mock_update:
+            mock_update.return_value = (LocationItemFactory(id=STRUCTURE_ID), True)
+            # when
+            Location.objects.update_or_create_esi(id=STRUCTURE_ID, token=self.token)
+        # then
+        mock_update.assert_called_once_with(id=STRUCTURE_ID, token=self.token)
+        self.assertFalse(mock_task.apply_async.called)
 
 
 class TestRequestManager(NoSocketsTestCase):
@@ -367,3 +616,42 @@ class TestRequestManager(NoSocketsTestCase):
         result = Request.objects.open_requests_total_count(self.user_2)
         # then
         self.assertEqual(result, 2)
+
+
+class TestRequestManager_PersonalBlueprints(NoSocketsTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory()
+        cls.user_owner = UserMainDefaultFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation)
+        )
+        cls.user_corporation_mate = UserMainDefaultFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation)
+        )
+        cls.blueprint = BlueprintFactory(
+            owner=OwnerCharacterFactory(user=cls.user_owner)
+        )
+
+    def test_should_return_fulfillable_requests_for_blueprint_owner_only(self):
+        # given
+        req = RequestFactory(blueprint=self.blueprint, status=Request.STATUS_OPEN)
+        cases = [(self.user_owner, [req]), (self.user_corporation_mate, [])]
+        for user, want in cases:
+            with self.subTest(user=user):
+                # when
+                qs = Request.objects.all().requests_fulfillable_by_user(user)
+                # then
+                self.assertCountEqual(qs, want)
+
+    def test_should_return_requests_being_fulfilled_by_blueprint_owner(self):
+        # given
+        req = RequestFactory(
+            blueprint=self.blueprint,
+            status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=self.user_owner,
+        )
+        # when
+        qs = Request.objects.all().requests_being_fulfilled_by_user(self.user_owner)
+        # then
+        self.assertCountEqual(qs, [req])

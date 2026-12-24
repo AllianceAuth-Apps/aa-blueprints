@@ -21,19 +21,9 @@ class TestTasks(NoSocketsTestCase):
         cls.owner = OwnerCorporationFactory()
 
     @patch(TASKS_PATH + ".Owner.update_blueprints_esi")
-    def test_update_all_blueprints(self, mock_update_blueprints_esi):
-        tasks.update_all_blueprints()
-        self.assertTrue(mock_update_blueprints_esi.called)
-
-    @patch(TASKS_PATH + ".Owner.update_blueprints_esi")
     def test_update_blueprints_for_owner(self, mock_update_blueprints_esi):
         tasks.update_blueprints_for_owner(self.owner.pk)
         self.assertTrue(mock_update_blueprints_esi.called)
-
-    @patch(TASKS_PATH + ".Owner.update_industry_jobs_esi")
-    def test_update_all_industry_jobs(self, mock_update_industry_jobs_esi):
-        tasks.update_all_industry_jobs()
-        self.assertTrue(mock_update_industry_jobs_esi.called)
 
     @patch(TASKS_PATH + ".Owner.update_industry_jobs_esi")
     def test_update_industry_job_for_owner(self, mock_update_industry_jobs_esi):
@@ -41,14 +31,34 @@ class TestTasks(NoSocketsTestCase):
         self.assertTrue(mock_update_industry_jobs_esi.called)
 
     @patch(TASKS_PATH + ".Owner.update_locations_esi")
-    def test_update_all_locations(self, mock_update_locations_esi):
-        tasks.update_all_locations()
-        self.assertTrue(mock_update_locations_esi.called)
-
-    @patch(TASKS_PATH + ".Owner.update_locations_esi")
     def test_update_locations_for_owner(self, mock_update_locations_esi):
         tasks.update_locations_for_owner(self.owner.pk)
         self.assertTrue(mock_update_locations_esi.called)
+
+
+class TestUpdateAllTasks(NoSocketsTestCase):
+    def test_should_start_updates_for_active_owners_only(self):
+        # given
+        owner = OwnerCorporationFactory()
+        OwnerCorporationFactory(is_active=False)
+        cases = [
+            (tasks.update_all_blueprints, "update_blueprints_for_owner"),
+            (tasks.update_all_industry_jobs, "update_industry_jobs_for_owner"),
+            (tasks.update_all_locations, "update_locations_for_owner"),
+        ]
+        for task, subtask_name in cases:
+            with (
+                self.subTest(task=task.name),
+                patch(f"{TASKS_PATH}.{subtask_name}") as mock_subtask,
+            ):
+                # when
+                task()
+                # then
+                owner_pks = [
+                    call.kwargs["kwargs"]["owner_pk"]
+                    for call in mock_subtask.apply_async.call_args_list
+                ]
+                self.assertEqual(owner_pks, [owner.pk])
 
 
 @patch("celery.app.task.Context.called_directly", False)  # make retry work with eager
