@@ -42,6 +42,7 @@ def index(request: HttpRequest):
         request_count = None
     context = {
         "app_title": _(__title__),
+        "page_title": _("Blueprints"),
         "data_tables_page_length": BLUEPRINTS_DEFAULT_PAGE_LENGTH,
         "data_tables_paging": BLUEPRINTS_PAGING_ENABLED,
         "request_count": request_count,
