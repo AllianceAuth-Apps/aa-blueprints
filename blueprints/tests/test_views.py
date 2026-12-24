@@ -297,6 +297,18 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
             ],
         )
 
+    def test_should_refuse_library_data_without_basic_access(self):
+        user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            )
+        )
+        self.client.force_login(user)
+        # when
+        response = self.client.get(reverse("blueprints:list_blueprints"))
+        # then
+        self.assertEqual(response.status_code, 403)
+
     def test_should_show_location_in_list_with_permission_only(self):
         cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(Unknown)")]
         for user, want in cases:

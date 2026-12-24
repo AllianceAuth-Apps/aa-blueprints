@@ -4,6 +4,7 @@ from typing import Any
 
 from dj_datatables_view.base_datatable_view import BaseDatatableView
 
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.http import HttpRequest, JsonResponse
 from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy
@@ -18,8 +19,10 @@ from blueprints.models import Blueprint
 logger = get_extension_logger(__name__)
 
 
-class BlueprintListJson(BaseDatatableView):
+class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatableView):
     """View for creating a list view of blueprints for datatables."""
+
+    permission_required = "blueprints.basic_access"
 
     # The model we're going to show
     model = Blueprint
