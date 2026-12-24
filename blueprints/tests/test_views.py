@@ -375,6 +375,34 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
                 data = json_response_to_python(response)["data"]
                 self.assertSetEqual({int(row[8]) for row in data}, want)
 
+    def test_should_sort_by_location_with_permission_only(self):
+        first_type = BlueprintFactory(
+            owner=self.owner,
+            eve_type=FrigateBlueprintTypeFactory(id=1_000_001),
+            location=LocationStationFactory(id=60_900_002),
+        )
+        first_location = BlueprintFactory(
+            owner=self.owner,
+            eve_type=FrigateBlueprintTypeFactory(id=1_000_002),
+            location=LocationStationFactory(id=60_900_001),
+        )
+        cases = [
+            ("with permission", self.user_full, [first_location.pk, first_type.pk]),
+            ("without", self.user_restricted, [first_type.pk, first_location.pk]),
+        ]
+        for name, user, want in cases:
+            with self.subTest(name):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"order[0][column]": 9, "order[0][dir]": "asc"},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = [int(row[8]) for row in data if int(row[8]) in want]
+                self.assertEqual(got, want)
+
     def test_should_return_location_options_with_permission_only(self):
         cases = [(self.user_full, ["Secret Base"]), (self.user_restricted, [])]
         for user, want in cases:

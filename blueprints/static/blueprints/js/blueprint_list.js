@@ -119,7 +119,7 @@ $(document).ready(function () {
         ],
 
         order: [
-            [9, "asc"],
+            [canViewLocations ? 9 : 1, "asc"],
         ],
 
         filterDropDown: filterDropDown,

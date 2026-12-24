@@ -87,6 +87,16 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
             self.request.user
         ).annotate_location_name()
 
+    def get_order_columns(self):
+        """Return the columns used for sorting."""
+        if self._user_has_location_permission:
+            return self.order_columns
+        # The order would show which blueprints are stored together
+        return [
+            "eve_type" if column == "location" else column
+            for column in self.order_columns
+        ]
+
     def filter_queryset(self, qs):
         """Apply the column filters and the search."""
 
