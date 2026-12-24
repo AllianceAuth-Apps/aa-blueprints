@@ -5,7 +5,7 @@ from typing import Any
 from dj_datatables_view.base_datatable_view import BaseDatatableView
 
 from django.http import HttpRequest, JsonResponse
-from django.utils.html import format_html
+from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy
 from eveuniverse.models import EveType
 
@@ -131,7 +131,7 @@ class BlueprintListJson(BaseDatatableView):
 
         if column == "location":
             if self._user_has_location_permission:
-                return row.location_name
+                return escape(row.location_name)
             return gettext_lazy("(Unknown)")
 
         if column == "is_in_use":
@@ -143,16 +143,16 @@ class BlueprintListJson(BaseDatatableView):
         if column == "owner":
             if row.owner.corporation:
                 return {
-                    "display": (
-                        "<span class='fas fa-briefcase'></span>&nbsp;"
-                        + row.owner.corporation.corporation_name
+                    "display": format_html(
+                        "<span class='fas fa-briefcase'></span>&nbsp;{}",
+                        row.owner.corporation.corporation_name,
                     ),
                     "sort": row.owner.corporation.corporation_name,
                 }
             return {
-                "display": (
-                    "<span class='fas fa-user'></span>&nbsp;"
-                    + row.owner.character.character.character_name
+                "display": format_html(
+                    "<span class='fas fa-user'></span>&nbsp;{}",
+                    row.owner.character.character.character_name,
                 ),
                 "sort": row.owner.character.character.character_name,
             }
@@ -196,6 +196,10 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
             case _:
                 options = [f"** ERROR: Invalid column name '{column}' **"]
 
-        result[column] = sorted(set(options))
+        # filterDropDown inserts the options as HTML
+        result[column] = [
+            escape(option) if isinstance(option, str) else option
+            for option in sorted(set(options))
+        ]
 
     return JsonResponse(result, safe=False)

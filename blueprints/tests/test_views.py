@@ -410,6 +410,90 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
                 self.assertIs("Secret Base" in content, is_visible)
 
 
+class TestNameEscaping(NoSocketsTestCase):
+    """The JavaScript inserts these names as HTML, so they must be escaped."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        super().setUpClass()
+        corporation = EveCorporationInfoFactory(corporation_name="<b>Corp</b>")
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                character_name="<b>Char</b>", corporation=corporation
+            ),
+            permissions__=[
+                "blueprints.basic_access",
+                "blueprints.add_corporate_blueprint_owner",
+                "blueprints.add_personal_blueprint_owner",
+                "blueprints.manage_requests",
+                "blueprints.request_blueprints",
+                "blueprints.view_blueprint_locations",
+            ],
+        )
+        location = LocationStationFactory(name="<b>Base</b>")
+        for factory in (OwnerCharacterFactory, OwnerCorporationFactory):
+            blueprint = BlueprintFactory(
+                owner=factory(user=cls.user), location=location
+            )
+            BlueprintRequestFactory(blueprint=blueprint, requesting_user=cls.user)
+
+    CHARACTER = "&lt;b&gt;Char&lt;/b&gt;"
+    CORPORATION = "&lt;b&gt;Corp&lt;/b&gt;"
+    LOCATION = "&lt;b&gt;Base&lt;/b&gt;"
+
+    def _get(self, name: str, **params):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse(f"blueprints:{name}"), data=params)
+        return json_response_to_python(response)
+
+    def test_should_escape_names_in_library(self):
+        # when
+        data = self._get("list_blueprints")["data"]
+        # then
+        self.assertEqual([row[9] for row in data], [self.LOCATION] * 2)
+        self.assertCountEqual(
+            [row[3]["display"] for row in data],
+            [
+                f"<span class='fas fa-user'></span>&nbsp;{self.CHARACTER}",
+                f"<span class='fas fa-briefcase'></span>&nbsp;{self.CORPORATION}",
+            ],
+        )
+
+    def test_should_escape_names_in_filter_options(self):
+        # when
+        data = self._get("list_blueprints_ffd", columns="location,owner")
+        # then
+        self.assertEqual(
+            data,
+            {
+                "location": [self.LOCATION],
+                "owner": [self.CHARACTER, self.CORPORATION],
+            },
+        )
+
+    def test_should_escape_names_in_requests(self):
+        for name in ["list_user_requests", "list_open_requests"]:
+            with self.subTest(name=name):
+                # when
+                data = self._get(name)
+                # then
+                self.assertCountEqual(
+                    [row["owner_name"] for row in data],
+                    [self.CHARACTER, self.CORPORATION],
+                )
+                self.assertEqual(
+                    [row["requestor"] for row in data], [self.CHARACTER] * 2
+                )
+
+    def test_should_escape_names_in_owners(self):
+        # when
+        data = self._get("list_user_owners")
+        # then
+        self.assertCountEqual(
+            [row["name"] for row in data], [self.CHARACTER, self.CORPORATION]
+        )
+
+
 class TestListBlueprintsFdd(TestCase):
     @classmethod
     def setUpClass(cls) -> None:
