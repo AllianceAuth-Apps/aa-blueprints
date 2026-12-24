@@ -36,7 +36,7 @@ class BlueprintListJson(BaseDatatableView):
         "runs",
         "pk",
         "location",
-        "industryjob",
+        "is_in_use",
     ]
 
     # define column names that will be used in sorting
@@ -114,6 +114,11 @@ class BlueprintListJson(BaseDatatableView):
 
     def render_column(self, row, column):
         """Return the rendered value of a column."""
+        # The browser sends the column names, so others must not be rendered,
+        # as they could expose data the user has no permission for
+        if column not in self.columns:
+            return ""
+
         if column == "eve_type_icon":
             variant = EveType.IconVariant.BPC if row.runs else EveType.IconVariant.BPO
             return format_html(
@@ -127,6 +132,9 @@ class BlueprintListJson(BaseDatatableView):
             if self._user_has_location_permission:
                 return row.location_name
             return gettext_lazy("(Unknown)")
+
+        if column == "is_in_use":
+            return row.has_industryjob()
 
         if column == "is_original":
             return "Yes" if row.is_original else "No"

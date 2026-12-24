@@ -80,7 +80,7 @@ $(document).ready(function () {
             { name: "pk", target: [8], data: 'pk' },
             // hidden columns
             { name: "location", target: [9], data: 'location' },
-            { name: "industryjob", target: [10], data: 'industryjob' },
+            { name: "is_in_use", target: [10], data: 'is_in_use' },
         ],
 
         lengthMenu: [
@@ -147,8 +147,8 @@ $(document).ready(function () {
             }
         },
         createdRow: function (row, data, dataIndex) {
-            if (data.use === true) {
-                $(row).addClass('info');
+            if (data.is_in_use) {
+                $(row).addClass('table-info');
             }
         },
     });

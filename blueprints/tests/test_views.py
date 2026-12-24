@@ -308,6 +308,41 @@ class TestBlueprintDetailPermissions(NoSocketsTestCase):
                 data = json_response_to_python(response)["data"]
                 self.assertEqual([row[9] for row in data], [want])
 
+    def test_should_show_which_blueprints_are_in_use_without_job_details(self):
+        idle = BlueprintFactory(owner=self.owner)
+        self.client.force_login(self.user_restricted)
+        # when
+        response = self.client.get(
+            reverse("blueprints:list_blueprints"),
+            data=self._column_params("pk", "is_in_use"),
+        )
+        # then
+        data = json_response_to_python(response)["data"]
+        got = {int(row["pk"]): row["is_in_use"] for row in data}
+        self.assertEqual(got, {self.blueprint.pk: True, idle.pk: False})
+
+    def test_should_not_return_columns_which_are_not_part_of_the_list(self):
+        self.client.force_login(self.user_restricted)
+        for column in ["industryjob", "industryjob.installer", "location.name"]:
+            with self.subTest(column=column):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data=self._column_params(column),
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertEqual(data, [{column: ""}])
+
+    @staticmethod
+    def _column_params(*columns: str) -> dict:
+        """Return the parameters DataTables sends to request columns by name."""
+        params = {}
+        for number, column in enumerate(columns):
+            params[f"columns[{number}][name]"] = column
+            params[f"columns[{number}][data]"] = column
+        return params
+
     def test_should_return_location_options_with_permission_only(self):
         cases = [(self.user_full, ["Secret Base"]), (self.user_restricted, [])]
         for user, want in cases:
