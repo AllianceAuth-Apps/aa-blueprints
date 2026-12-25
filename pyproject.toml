@@ -25,14 +25,15 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Topic :: Internet :: WWW/HTTP",
     "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
 ]
 dependencies = [
-    "allianceauth-app-utils>=1.33",
+    "allianceauth-app-utils>=1.35",
     "allianceauth>=4.8,<6",
     "dj-datatables-view",
-    "django-eveuniverse>=2.2",
+    "django-eveuniverse>=2.3",
     "django-esi>=8,<11",
 ]
 
