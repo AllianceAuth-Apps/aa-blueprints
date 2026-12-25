@@ -1004,6 +1004,7 @@ class TestOtherViews(NoSocketsTestCase):
             runs=None,
             requesting_user=self.user_requestor,
             status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=self.user_owner,
         )
         self.client.force_login(self.user_owner)
         # when
@@ -1012,6 +1013,45 @@ class TestOtherViews(NoSocketsTestCase):
         )
         # then
         self.assertContains(response, self.blueprint.eve_type.name)
+
+    def test_can_open_own_request_modal(self):
+        # given
+        user_request = BlueprintRequestFactory(
+            blueprint=self.blueprint, requesting_user=self.user_requestor
+        )
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(
+            reverse("blueprints:view_request_modal"),
+            data={"request_id": user_request.pk},
+        )
+        # then
+        self.assertContains(response, self.blueprint.eve_type.name)
+
+    def test_should_not_open_request_modal_without_access_to_request(self):
+        user_request = BlueprintRequestFactory(
+            blueprint=self.blueprint, requesting_user=self.user_requestor
+        )
+        other_requestor = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            ),
+            permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
+        )
+        cases = [
+            ("requestor from same corporation", other_requestor),
+            ("approver from other corporation", self.user_other_approver),
+        ]
+        for name, user in cases:
+            with self.subTest(name):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_request_modal"),
+                    data={"request_id": user_request.pk},
+                )
+                # then
+                self.assertEqual(response.status_code, 404)
 
 
 @patch(VIEWS_PATH + ".tasks.update_locations_for_owner")

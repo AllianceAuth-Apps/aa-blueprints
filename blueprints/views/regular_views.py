@@ -301,7 +301,10 @@ def view_blueprint_modal(request: HttpRequest):
 @permissions_required(("blueprints.request_blueprints", "blueprints.manage_requests"))
 def view_request_modal(request: HttpRequest):
     """Render modal view for a blueprint request."""
-    user_request = get_object_or_404(Request, pk=request.GET.get("request_id"))
+    user_request = get_object_or_404(
+        Request.objects.user_has_access(request.user),
+        pk=request.GET.get("request_id"),
+    )
     context = {"request": _convert_request_for_template(user_request, request.user)}
     return render(request, "blueprints/modals/view_request_content.html", context)
 

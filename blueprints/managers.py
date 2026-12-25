@@ -361,6 +361,14 @@ OwnerManager = OwnerManagerBase.from_queryset(OwnerQuerySet)
 class RequestQuerySet(models.QuerySet):
     """Query set for blueprint requests."""
 
+    def user_has_access(self, user: User) -> models.QuerySet:
+        """Add filter to only include requests the given user may view."""
+        query = self.filter(requesting_user=user)
+        if user.has_perm("blueprints.manage_requests"):
+            query |= self.requests_fulfillable_by_user(user)
+            query |= self.requests_being_fulfilled_by_user(user)
+        return query
+
     def requests_fulfillable_by_user(
         self, user: User, character_ownerships=None
     ) -> models.QuerySet:
