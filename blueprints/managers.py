@@ -17,7 +17,7 @@ from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 from allianceauth.services.hooks import get_extension_logger
 
 from blueprints.app_settings import BLUEPRINTS_LOCATION_STALE_HOURS
-from blueprints.constants import EVE_TYPE_ID_SOLAR_SYSTEM
+from blueprints.constants import EveTypeId
 from blueprints.providers import esi
 
 logger = get_extension_logger(__name__)
@@ -219,7 +219,7 @@ class LocationManagerBase(models.Manager):
         id = int(id)
         if self.model.is_solar_system_id(id):
             eve_solar_system, _ = EveSolarSystem.objects.get_or_create_esi(id=id)
-            eve_type, _ = EveType.objects.get_or_create_esi(id=EVE_TYPE_ID_SOLAR_SYSTEM)
+            eve_type, _ = EveType.objects.get_or_create_esi(id=EveTypeId.SOLAR_SYSTEM)
             location, created = self.update_or_create(
                 id=id,
                 defaults={

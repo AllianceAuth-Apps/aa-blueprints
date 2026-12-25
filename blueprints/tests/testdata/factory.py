@@ -15,7 +15,7 @@ from eveuniverse.tests.testdata.factories_2 import (
 
 from app_utils.testdata_factories import EveCharacterFactory, UserMainFactory
 
-from blueprints.constants import EVE_CATEGORY_ID_BLUEPRINT
+from blueprints.constants import EveCategoryId
 from blueprints.models import Blueprint, IndustryJob, Location, Owner, Request
 
 T = TypeVar("T")
@@ -68,7 +68,7 @@ class UserMainCorporationFactory(UserMainFactory):
 class FrigateBlueprintTypeFactory(EveTypeFactory):
     eve_group = factory.SubFactory(
         EveGroupFactory,
-        eve_category__id=EVE_CATEGORY_ID_BLUEPRINT,
+        eve_category__id=EveCategoryId.BLUEPRINT,
         eve_category__name="Blueprint",
         id=105,
         name="Frigate Blueprint",

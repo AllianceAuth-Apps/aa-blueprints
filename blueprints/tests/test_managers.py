@@ -21,7 +21,7 @@ from app_utils.testdata_factories import (
 )
 from app_utils.testing import NoSocketsTestCase, add_character_to_user
 
-from blueprints.constants import EVE_TYPE_ID_SOLAR_SYSTEM
+from blueprints.constants import EveTypeId
 from blueprints.models import Blueprint, Location, Request
 from blueprints.tests.helpers import TestCaseWithClearCache, extract
 from blueprints.tests.testdata.factory import (
@@ -441,7 +441,7 @@ class TestLocationManager_UpdateOrCreateEsi(TestCaseWithClearCache):
     def test_should_create_solar_system(self):
         # given
         eve_solar_system = EveSolarSystemFactory()
-        eve_type = EveTypeFactory(id=EVE_TYPE_ID_SOLAR_SYSTEM)
+        eve_type = EveTypeFactory(id=EveTypeId.SOLAR_SYSTEM)
         # when
         location, created = Location.objects.update_or_create_esi(
             id=eve_solar_system.id, token=self.token
