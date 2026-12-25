@@ -9,6 +9,7 @@ $(document).ready(function () {
     var dataTablesPageLength = blueprintsSettings.dataTablesPageLength;
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
     var viewBlueprintText = blueprintsSettings.translation.viewBlueprint;
+    var yesText = blueprintsSettings.translation.yes;
     var inUseText = blueprintsSettings.translation.inUse;
     var canViewLocations = blueprintsSettings.canViewLocations;
 
@@ -85,11 +86,43 @@ $(document).ready(function () {
                     sort: 'sort'
                 }
             },
-            { name: "material_efficiency", target: [4], data: 'material_efficiency' },
-            { name: "time_efficiency", target: [5], data: 'time_efficiency' },
-            { name: "is_original", target: [6], data: 'is_original' },
-            { name: "runs", target: [7], data: 'runs' },
-            { name: "pk", target: [8], data: 'pk' },
+            {
+                className: "text-end",
+                name: "material_efficiency",
+                target: [4],
+                data: 'material_efficiency'
+            },
+            {
+                className: "text-end",
+                name: "time_efficiency",
+                target: [5],
+                data: 'time_efficiency'
+            },
+            {
+                className: "text-center",
+                name: "is_original",
+                target: [6],
+                data: 'is_original',
+                render: function (data, type) {
+                    if (type !== "display") {
+                        return data;
+                    }
+                    if (data !== "Yes") {
+                        return "";
+                    }
+                    return (
+                        '<span class="fas fa-check" aria-hidden="true"></span>' +
+                        '<span class="visually-hidden">' + yesText + '</span>'
+                    );
+                }
+            },
+            {
+                className: "text-end",
+                name: "runs",
+                target: [7],
+                data: 'runs'
+            },
+            { className: "text-end", name: "pk", target: [8], data: 'pk' },
             // hidden columns
             { name: "location", target: [9], data: 'location' },
             { name: "is_in_use", target: [10], data: 'is_in_use' },
