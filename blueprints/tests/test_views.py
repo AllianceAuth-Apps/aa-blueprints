@@ -14,6 +14,7 @@ from app_utils.testdata_factories import (
 )
 from app_utils.testing import NoSocketsTestCase, json_response_to_python
 
+from blueprints.constants import EveGroupId
 from blueprints.models import Owner, Request
 from blueprints.tests.testdata.factory import (
     BlueprintFactory,
@@ -750,7 +751,11 @@ class TestRequestWorkflow(NoSocketsTestCase):
 
     def _create_copy_and_formula(self) -> list:
         """Return blueprints which can not be requested."""
-        formula_type = FrigateBlueprintTypeFactory(name="Fullerides Reaction Formula")
+        formula_type = FrigateBlueprintTypeFactory(
+            name="Fullerides Reaction Formula",
+            eve_group__id=EveGroupId.COMPOSITE_REACTION_FORMULAS,
+            eve_group__name="Composite Reaction Formulas",
+        )
         return [
             ("copy", BlueprintFactory(owner=self.owner, runs=5)),
             (

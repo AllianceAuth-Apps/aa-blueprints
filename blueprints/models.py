@@ -16,6 +16,7 @@ from allianceauth.notifications import notify
 from allianceauth.services.hooks import get_extension_logger
 from app_utils.django import users_with_permission
 
+from blueprints.constants import EveGroupId
 from blueprints.managers import (
     BlueprintManager,
     LocationManager,
@@ -569,9 +570,15 @@ class Blueprint(models.Model):
     @property
     def is_requestable(self) -> bool:
         """Return True if copies of this blueprint can be requested, else False."""
+        formula_group_ids = {
+            EveGroupId.BIOCHEMICAL_REACTION_FORMULAS,
+            EveGroupId.COMPOSITE_REACTION_FORMULAS,
+            EveGroupId.MOLECULAR_FORGED_REACTION_FORMULAS,
+            EveGroupId.POLYMER_REACTION_FORMULAS,
+        }
         return (
             self.is_original
-            and not self.eve_type.name.endswith(" Formula")
+            and self.eve_type.eve_group_id not in formula_group_ids
             and Request(blueprint=self).approvers().exists()
         )
 
