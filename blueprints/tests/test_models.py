@@ -1070,28 +1070,31 @@ class TestRequest_MarkRequest(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        permissions = ["blueprints.basic_access", "blueprints.manage_requests"]
         cls.user_requestor = UserMainDefaultFactory()
-        cls.user_outsider = UserMainFactory()
+        cls.user_outsider = UserMainFactory(permissions__=permissions)
 
         cls.user_corporation = UserMainCorporationFactory()
         corporation = cls.user_corporation.profile.main_character.corporation
         cls.user_corporation_mate = UserMainFactory(
-            main_character__character=EveCharacterFactory(corporation=corporation)
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
         )
         cls.corporate_blueprint = BlueprintFactory(
             owner=OwnerCorporationFactory(user=cls.user_corporation)
         )
 
-        cls.user_personal = UserMainDefaultFactory()
+        cls.user_personal = UserMainDefaultFactory(permissions__=permissions)
         corporation = cls.user_personal.profile.main_character.corporation
         cls.user_personal_mate = UserMainFactory(
-            main_character__character=EveCharacterFactory(corporation=corporation)
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
         )
         cls.personal_blueprint = BlueprintFactory(
             owner=OwnerCharacterFactory(user=cls.user_personal)
         )
 
-    def test_should_allow_users_who_can_provide_the_blueprint(self):
+    def test_should_allow_approvers(self):
         cases = [
             (
                 "corporation member",
@@ -1124,6 +1127,11 @@ class TestRequest_MarkRequest(NoSocketsTestCase):
             ("requestor / corporate", self.corporate_blueprint, self.user_requestor),
             ("requestor / personal", self.personal_blueprint, self.user_requestor),
             ("corp mate / personal", self.personal_blueprint, self.user_personal_mate),
+            (
+                "member without permission / corporate",
+                self.corporate_blueprint,
+                self.user_corporation,
+            ),
         ]
         for name, blueprint, user in cases:
             with self.subTest(name):

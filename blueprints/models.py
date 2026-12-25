@@ -861,8 +861,8 @@ class Request(models.Model):
         if self.closed_at:
             return False
 
-        is_provider = self.providers().filter(pk=user.pk).exists()
-        if is_provider or (can_requestor_edit and self.requesting_user == user):
+        is_approver = self.approvers().filter(pk=user.pk).exists()
+        if is_approver or (can_requestor_edit and self.requesting_user == user):
             if closed:
                 self.closed_at = now()
             else:

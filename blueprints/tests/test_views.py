@@ -830,6 +830,31 @@ class TestRequestWorkflow(NoSocketsTestCase):
         self.assertEqual(notification_count(self.user_owner), 1)
         self.assertEqual(notification_count(self.user_other_approver), 1)
 
+    def test_should_not_cancel_request_of_others_without_permission(self):
+        # given
+        user_request = Request.objects.create(
+            blueprint=self.blueprint,
+            runs=None,
+            requesting_user=self.user_requestor,
+            status=Request.STATUS_OPEN,
+        )
+        member = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            ),
+            permissions__=["blueprints.basic_access"],
+        )
+        self.client.force_login(member)
+        # when
+        response = self.client.post(
+            reverse("blueprints:request_cancelled", args=[user_request.pk])
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+        user_request.refresh_from_db()
+        self.assertEqual(user_request.status, Request.STATUS_OPEN)
+        self.assertIsNone(user_request.closed_at)
+
     @patch(VIEWS_PATH + ".messages")
     def test_should_mark_request_as_in_progress(self, mock_messages):
         # given
