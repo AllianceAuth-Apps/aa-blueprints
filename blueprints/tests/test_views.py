@@ -309,6 +309,26 @@ class TestBlueprintListSorting(NoSocketsTestCase):
                     data = json_response_to_python(response)["data"]
                     self.assertEqual([int(row[8]) for row in data], want)
 
+    def test_should_sort_by_original(self):
+        # given
+        original = BlueprintFactory(owner=self.first.owner, runs=None)
+        copy = BlueprintFactory(owner=self.first.owner, runs=5)
+        self.client.force_login(self.user)
+        for direction, want in [
+            ("asc", [copy.pk, original.pk]),
+            ("desc", [original.pk, copy.pk]),
+        ]:
+            with self.subTest(direction=direction):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"order[0][column]": 6, "order[0][dir]": direction},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = [int(row[8]) for row in data if int(row[8]) in want]
+                self.assertEqual(got, want)
+
 
 class TestBlueprintDetailPermissions(NoSocketsTestCase):
     @classmethod
