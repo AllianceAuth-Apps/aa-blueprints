@@ -1075,6 +1075,35 @@ class TestRequest_MarkRequest(NoSocketsTestCase):
                 self.assertIsNone(req.fulfulling_user)
                 self.assertIsNone(req.closed_at)
 
+    def test_should_refuse_changes_to_closed_requests(self):
+        cases = [
+            (Request.STATUS_OPEN, False),
+            (Request.STATUS_IN_PROGRESS, False),
+            (Request.STATUS_FULFILLED, True),
+            (Request.STATUS_CANCELLED, True),
+        ]
+        for status, closed in cases:
+            with self.subTest(status=status):
+                # given
+                closed_at = now() - dt.timedelta(days=1)
+                req = RequestFactory(
+                    blueprint=self.corporate_blueprint,
+                    requesting_user=self.user_requestor,
+                    status=Request.STATUS_FULFILLED,
+                    fulfulling_user=self.user_corporation,
+                    closed_at=closed_at,
+                )
+                # when
+                result = req.mark_request(
+                    user=self.user_corporation_mate, status=status, closed=closed
+                )
+                # then
+                self.assertFalse(result)
+                req.refresh_from_db()
+                self.assertEqual(req.status, Request.STATUS_FULFILLED)
+                self.assertEqual(req.fulfulling_user, self.user_corporation)
+                self.assertEqual(req.closed_at, closed_at)
+
     def test_should_allow_only_requestor_when_requestor_can_edit(self):
         cases = [
             ("requestor", self.user_requestor, True, Request.STATUS_CANCELLED),

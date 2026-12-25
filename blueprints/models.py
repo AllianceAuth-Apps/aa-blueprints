@@ -829,6 +829,9 @@ class Request(models.Model):
         self, user: User, status: str, closed: bool, can_requestor_edit: bool = False
     ) -> bool:
         """Change the status of a blueprint request."""
+        if self.closed_at:
+            return False
+
         character_ownerships = user.character_ownerships.select_related(
             "character"
         ).all()
