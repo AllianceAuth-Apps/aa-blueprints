@@ -905,8 +905,8 @@ class Request(models.Model):
                 ),
                 message=(
                     f"{self.fulfulling_user} has started producing copies for "
-                    f"{self.blueprint.eve_type.name} as requested by"
-                    f"{self.requesting_user} "
+                    f"{self.blueprint.eve_type.name} as requested by "
+                    f"{self.requesting_user}."
                 ),
                 user=approver,
                 level="info",
@@ -919,8 +919,8 @@ class Request(models.Model):
                 title=(f"Blueprints: {self.blueprint.eve_type.name} request re-opened"),
                 message=(
                     f"{reopened_by} has re-opened the request for "
-                    f"{self.blueprint.eve_type.name} by"
-                    f"{self.requesting_user}"
+                    f"{self.blueprint.eve_type.name} by "
+                    f"{self.requesting_user}."
                 ),
                 user=user,
                 level="warning",
