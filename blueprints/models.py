@@ -1,6 +1,6 @@
 """Models for Blueprints."""
 
-from django.contrib.auth.models import Permission, User
+from django.contrib.auth.models import User
 from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.utils.timezone import now
@@ -14,14 +14,14 @@ from allianceauth.eveonline.evelinks import dotlan
 from allianceauth.eveonline.models import EveCharacter, EveCorporationInfo
 from allianceauth.notifications import notify
 from allianceauth.services.hooks import get_extension_logger
-from app_utils.django import users_with_permission
 
-from blueprints.constants import EveGroupId
+from blueprints.constants import REACTION_FORMULA_GROUP_IDS
 from blueprints.managers import (
     BlueprintManager,
     LocationManager,
     OwnerManager,
     RequestManager,
+    request_managers,
 )
 from blueprints.providers import esi
 from blueprints.validators import validate_material_efficiency, validate_time_efficiency
@@ -570,15 +570,9 @@ class Blueprint(models.Model):
     @property
     def is_requestable(self) -> bool:
         """Return True if copies of this blueprint can be requested, else False."""
-        formula_group_ids = {
-            EveGroupId.BIOCHEMICAL_REACTION_FORMULAS,
-            EveGroupId.COMPOSITE_REACTION_FORMULAS,
-            EveGroupId.MOLECULAR_FORGED_REACTION_FORMULAS,
-            EveGroupId.POLYMER_REACTION_FORMULAS,
-        }
         return (
             self.is_original
-            and self.eve_type.eve_group_id not in formula_group_ids
+            and self.eve_type.eve_group_id not in REACTION_FORMULA_GROUP_IDS
             and Request(blueprint=self).approvers().exists()
         )
 
@@ -976,7 +970,4 @@ class Request(models.Model):
 
     def approvers(self) -> models.QuerySet[User]:
         """Return approvers who can provide the requested blueprint."""
-        permission = Permission.objects.select_related("content_type").get(
-            content_type__app_label=self._meta.app_label, codename="manage_requests"
-        )
-        return users_with_permission(permission).filter(pk__in=self.providers())
+        return request_managers().filter(pk__in=self.providers())

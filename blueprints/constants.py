@@ -18,6 +18,16 @@ class EveGroupId(IntEnum):
     POLYMER_REACTION_FORMULAS = 1889
 
 
+REACTION_FORMULA_GROUP_IDS = frozenset(
+    {
+        EveGroupId.BIOCHEMICAL_REACTION_FORMULAS,
+        EveGroupId.COMPOSITE_REACTION_FORMULAS,
+        EveGroupId.MOLECULAR_FORGED_REACTION_FORMULAS,
+        EveGroupId.POLYMER_REACTION_FORMULAS,
+    }
+)
+
+
 class EveTypeId(IntEnum):
     """Eve Online named type IDs"""
 

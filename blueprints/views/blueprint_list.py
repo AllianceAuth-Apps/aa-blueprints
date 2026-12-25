@@ -40,6 +40,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         "pk",
         "location",
         "is_in_use",
+        "can_be_requested",
     ]
 
     # define column names that will be used in sorting
@@ -58,6 +59,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         "pk",
         ["location_name", "pk"],
         "industryjob",
+        "",
     ]
 
     # set max limit of records returned, this is used to protect our site if someone tries to attack our site
@@ -68,12 +70,16 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         """Initialize the view."""
         super().__init__(**kwargs)
         self._user_has_location_permission = None
+        self._user_has_request_permission = None
 
     def initialize(self, *args, **kwargs):
-        """Remember whether the user may see locations."""
+        """Remember the permissions of the user."""
         super().initialize(*args, **kwargs)
         self._user_has_location_permission = self.request.user.has_perm(
             "blueprints.view_blueprint_locations"
+        )
+        self._user_has_request_permission = self.request.user.has_perm(
+            "blueprints.request_blueprints"
         )
 
     def get_initial_queryset(self):
@@ -116,6 +122,9 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         qs = qs.annotate_is_bpo().annotate_owner_name()
         if self._user_has_location_permission:
             qs = apply_search_filter(qs, 9, "location_name")
+        if self._user_has_request_permission:
+            qs = qs.annotate_can_be_requested()
+            qs = apply_search_filter(qs, 11, "can_be_requested")
         qs = apply_search_filter(qs, 3, "owner_name")
         qs = apply_search_filter(qs, 4, "material_efficiency")
         qs = apply_search_filter(qs, 5, "time_efficiency")
@@ -150,6 +159,9 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
 
         if column == "is_in_use":
             return row.has_industryjob()
+
+        if column == "can_be_requested":
+            return row.can_be_requested if self._user_has_request_permission else ""
 
         if column == "is_original":
             return "Yes" if row.is_original else "No"
@@ -196,10 +208,8 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
                     )
                 else:
                     options = []
-            case "material_efficiency":
-                options = blueprint_query.values_list("material_efficiency", flat=True)
-            case "time_efficiency":
-                options = blueprint_query.values_list("time_efficiency", flat=True)
+            case "material_efficiency" | "time_efficiency":
+                options = blueprint_query.values_list(column, flat=True)
             case "owner":
                 options = blueprint_query.values_list("owner_name", flat=True)
             case "is_original":
@@ -207,6 +217,13 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
                     "yes" if runs is None else "no"
                     for runs in blueprint_query.values_list("runs", flat=True)
                 )
+            case "can_be_requested":
+                if request.user.has_perm("blueprints.request_blueprints"):
+                    options = blueprint_query.annotate_can_be_requested().values_list(
+                        "can_be_requested", flat=True
+                    )
+                else:
+                    options = []
             case _:
                 options = [f"** ERROR: Invalid column name '{column}' **"]
 
