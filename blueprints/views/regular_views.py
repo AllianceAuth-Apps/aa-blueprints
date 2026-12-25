@@ -1,11 +1,13 @@
 """Regular views for Blueprints."""
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import QuerySet
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy as _
@@ -306,26 +308,32 @@ def view_request_modal(request: HttpRequest):
 
 @login_required
 @permissions_required("blueprints.request_blueprints")
+@require_POST
 def create_request(request: HttpRequest):
     """Render view to create a blueprint request."""
-    if request.method == "POST":
-        requested = get_object_or_404(Blueprint, pk=request.POST.get("pk"))
-        runs = request.POST.get("runs")
-        if runs == "":
-            runs = None
-        user = request.user
-        user_request = Request.objects.create(
-            blueprint=requested,
-            requesting_user=user,
-            status=Request.STATUS_OPEN,
-            runs=runs,
-        )
-        user_request.notify_new_request()
-        messages.info(
-            request,
-            _("A copy of %(blueprint)s has been requested.")
-            % {"blueprint": requested.eve_type.name},
-        )
+    requested = get_object_or_404(
+        Blueprint.objects.user_has_access(request.user), pk=request.POST.get("pk")
+    )
+    runs_field = forms.IntegerField(
+        required=False, min_value=1, max_value=2_147_483_647
+    )
+    try:
+        runs = runs_field.clean(request.POST.get("runs"))
+    except ValidationError:
+        return HttpResponseBadRequest("Invalid runs")
+    user = request.user
+    user_request = Request.objects.create(
+        blueprint=requested,
+        requesting_user=user,
+        status=Request.STATUS_OPEN,
+        runs=runs,
+    )
+    user_request.notify_new_request()
+    messages.info(
+        request,
+        _("A copy of %(blueprint)s has been requested.")
+        % {"blueprint": requested.eve_type.name},
+    )
     return redirect("blueprints:index")
 
 

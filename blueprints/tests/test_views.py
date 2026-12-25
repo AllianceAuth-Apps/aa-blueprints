@@ -689,6 +689,9 @@ class TestRequestWorkflow(NoSocketsTestCase):
         cls.owner = OwnerCorporationFactory(user=cls.user_owner)
         cls.blueprint = BlueprintFactory(owner=cls.owner, runs=None)
         cls.user_requestor = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=cls.owner.corporation
+            ),
             permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
         )
         cls.user_other_approver = UserMainFactory(
@@ -728,6 +731,33 @@ class TestRequestWorkflow(NoSocketsTestCase):
                 # then
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(Request.objects.get().runs, want)
+
+    def test_should_not_create_request_with_invalid_runs(self):
+        self.client.force_login(self.user_requestor)
+        for runs in ["abc", "-1", "0", "99999999999999999999"]:
+            with self.subTest(runs=runs):
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"),
+                    data={"pk": self.blueprint.pk, "runs": runs},
+                )
+                # then
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(Request.objects.exists())
+
+    def test_should_not_create_request_without_access_to_blueprint(self):
+        # given a user from another corporation
+        user = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
+        )
+        self.client.force_login(user)
+        # when
+        response = self.client.post(
+            reverse("blueprints:create_request"), data={"pk": self.blueprint.pk}
+        )
+        # then
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Request.objects.exists())
 
     @patch(VIEWS_PATH + ".messages")
     def test_should_mark_request_cancelled_by_requestor(self, mock_messages):
