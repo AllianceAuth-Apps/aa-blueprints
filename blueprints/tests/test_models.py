@@ -999,6 +999,33 @@ class TestOwner_ValidToken(NoSocketsTestCase):
             owner.valid_token(["esi-characters.read_blueprints.v1"])
 
 
+class TestRequest_Providers(NoSocketsTestCase):
+    def test_should_return_users_who_can_provide_the_blueprint(self):
+        # given
+        user = UserMainCorporationFactory()
+        corporation = user.profile.main_character.corporation
+        corporation_mate = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation)
+        )
+        UserMainFactory()  # outsider
+        cases = [
+            (
+                "corporate",
+                OwnerCorporationFactory(user=user),
+                [user, corporation_mate],
+            ),
+            ("personal", OwnerCharacterFactory(user=user), [user]),
+            ("no character", OwnerCharacterFactory(character=None), []),
+        ]
+        for name, owner, want in cases:
+            with self.subTest(name):
+                req = RequestFactory(blueprint=BlueprintFactory(owner=owner))
+                # when
+                got = req.providers()
+                # then
+                self.assertCountEqual(got, want)
+
+
 class TestRequest_MarkRequest(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls):

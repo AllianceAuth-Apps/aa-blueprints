@@ -825,6 +825,19 @@ class Request(models.Model):
         except AttributeError:
             return "?"
 
+    def providers(self) -> models.QuerySet[User]:
+        """Return users who can provide the requested blueprint."""
+        owner = self.blueprint.owner
+        if owner.corporation:
+            return User.objects.filter(
+                character_ownerships__character__corporation_id=(
+                    owner.corporation.corporation_id
+                )
+            ).distinct()
+        if owner.character:
+            return User.objects.filter(pk=owner.character.user_id)
+        return User.objects.none()
+
     def mark_request(
         self, user: User, status: str, closed: bool, can_requestor_edit: bool = False
     ) -> bool:
@@ -832,28 +845,8 @@ class Request(models.Model):
         if self.closed_at:
             return False
 
-        character_ownerships = user.character_ownerships.select_related(
-            "character"
-        ).all()
-        corporation_ids = {
-            character.character.corporation_id for character in character_ownerships
-        }
-        character_ownership_ids = {character.pk for character in character_ownerships}
-        has_requestor_character_in_owner_corporation = (
-            self.blueprint.owner.corporation
-            and self.blueprint.owner.corporation.corporation_id in corporation_ids
-        )
-        is_requestor_owner_of_blueprint = (
-            not self.blueprint.owner.corporation
-            and self.blueprint.owner.character
-            and self.blueprint.owner.character.pk in character_ownership_ids
-        )
-
-        if (
-            has_requestor_character_in_owner_corporation
-            or is_requestor_owner_of_blueprint
-            or (can_requestor_edit and self.requesting_user == user)
-        ):
+        is_provider = self.providers().filter(pk=user.pk).exists()
+        if is_provider or (can_requestor_edit and self.requesting_user == user):
             if closed:
                 self.closed_at = now()
             else:
