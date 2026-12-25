@@ -17,6 +17,8 @@ $(document).ready(function () {
         return blueprintsSettings.inProgressRequestUrl.replace("12345", id);
     }
     var viewRequestModalUrl = blueprintsSettings.viewRequestModalUrl;
+    var maxRunsText = blueprintsSettings.translation.maxRuns;
+    var requestInfoText = blueprintsSettings.translation.requestInfo;
     var dataTablesPageLength = blueprintsSettings.dataTablesPageLength;
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
     var csrfToken = blueprintsSettings.csrfToken;
@@ -32,10 +34,25 @@ $(document).ready(function () {
             cache: false,
         },
 
+        // the widths can't be calculated while the tab is hidden
+        autoWidth: false,
+
         columns: [
             { data: "type_icon" },
             { data: "type_name" },
-            { data: "runs" },
+            {
+                className: "text-end",
+                data: "runs",
+                render: function (data, type) {
+                    if (data !== "") {
+                        return data;
+                    }
+                    // no runs given means as many as possible
+                    return type === "sort" || type === "type"
+                        ? Number.MAX_SAFE_INTEGER
+                        : maxRunsText;
+                },
+            },
             { data: "requestor" },
             { data: "owner_name" },
             {
@@ -80,15 +97,15 @@ $(document).ready(function () {
                                 viewRequestModalUrl +
                                 "?request_id=" +
                                 data +
-                                '" aria-label="Request Info"><span class="fas fa-info-circle"></span></button>';
+                                '" aria-label="' + requestInfoText + '" title="' + requestInfoText + '"><span class="fas fa-info"></span></button>';
                             buttons +=
                                 '<form class="inline" method="post" action="' + cancelRequestUrl(data) + '">' +
                                 csrfToken +
-                                '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-trash"></span></button></form>';
+                                '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button></form>';
                             buttons +=
                                 '<form class="inline" method="post" action="' + inProgressRequestUrl(data) + '">' +
                                 csrfToken +
-                                '<button type="submit" class="btn btn-secondary btn-sm btn-square me-1" aria-label="' + markRequestInProgressText + '" title="' + markRequestInProgressText + '"><span class="fas fa-clipboard-check"></span></button></form>';
+                                '<button type="submit" class="btn btn-secondary btn-sm btn-square" aria-label="' + markRequestInProgressText + '" title="' + markRequestInProgressText + '"><span class="fas fa-play"></span></button></form>';
                             return buttons;
                         } else if (row.status === "IP") {
                             buttons +=
@@ -96,19 +113,19 @@ $(document).ready(function () {
                                 viewRequestModalUrl +
                                 "?request_id=" +
                                 data +
-                                '" aria-label="Request Info"><span class="fas fa-info-circle"></span></button>';
+                                '" aria-label="' + requestInfoText + '" title="' + requestInfoText + '"><span class="fas fa-info"></span></button>';
                             buttons +=
                                 '<form class="inline" method="post" action="' + openRequestUrl(data) + '">' +
                                 csrfToken +
-                                '<button type="submit" class="btn btn-warning btn-sm btn-square me-1" aria-label="' + markRequestOpenText + '" title="' + markRequestOpenText + '"><span class="fas fa-undo"></span></button></form>';
+                                '<button type="submit" class="btn btn-secondary btn-sm btn-square me-1" aria-label="' + markRequestOpenText + '" title="' + markRequestOpenText + '"><span class="fas fa-undo"></span></button></form>';
                             buttons +=
                                 '<form class="inline" method="post" action="' + cancelRequestUrl(data) + '">' +
                                 csrfToken +
-                                '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-trash"></span></button></form>';
+                                '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button></form>';
                             buttons +=
                                 '<form class="inline" method="post" action="' +fulfillRequestUrl(data) +'">' +
                                 csrfToken +
-                                '<button type="submit" class="btn btn-success btn-sm btn-square me-1"  aria-label="' + markRequestFulfilledText + '" title="' + markRequestFulfilledText + '"><span class="fas fa-clipboard-check"></span></button></form>';
+                                '<button type="submit" class="btn btn-success btn-sm btn-square" aria-label="' + markRequestFulfilledText + '" title="' + markRequestFulfilledText + '"><span class="fas fa-check"></span></button></form>';
                             return buttons;
                         } else {
                             return "";

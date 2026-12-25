@@ -5,6 +5,8 @@ from typing import Any
 from dj_datatables_view.base_datatable_view import BaseDatatableView
 
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
+from django.contrib.auth.models import User
+from django.db.models import QuerySet
 from django.http import HttpRequest, JsonResponse
 from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy
@@ -119,7 +121,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
                 return qs.filter(**kwargs)
             return qs
 
-        qs = qs.annotate_is_bpo().annotate_owner_name()
+        qs = qs.annotate_is_bpo().annotate_in_use().annotate_owner_name()
         if self._user_has_location_permission:
             qs = apply_search_filter(qs, 9, "location_name")
         if self._user_has_request_permission:
@@ -129,6 +131,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         qs = apply_search_filter(qs, 4, "material_efficiency")
         qs = apply_search_filter(qs, 5, "time_efficiency")
         qs = apply_search_filter(qs, 6, "is_bpo")
+        qs = apply_search_filter(qs, 10, "in_use")
 
         search = self.request.GET.get("search[value]", None)
         if search:
@@ -186,6 +189,31 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         return super().render_column(row, column)
 
 
+def _filter_options(user: User, blueprints: QuerySet[Blueprint], column: str):
+    """Return the options for filtering blueprints by the given column."""
+    match column:
+        case "location" if user.has_perm("blueprints.view_blueprint_locations"):
+            return blueprints.annotate_location_name().values_list(
+                "location_name", flat=True
+            )
+        case "can_be_requested" if user.has_perm("blueprints.request_blueprints"):
+            return blueprints.annotate_can_be_requested().values_list(
+                "can_be_requested", flat=True
+            )
+        case "location" | "can_be_requested":
+            return []
+        case "material_efficiency" | "time_efficiency":
+            return blueprints.values_list(column, flat=True)
+        case "owner":
+            return blueprints.annotate_owner_name().values_list("owner_name", flat=True)
+        case "is_original":
+            return blueprints.annotate_is_bpo().values_list("is_bpo", flat=True)
+        case "is_in_use":
+            return blueprints.annotate_in_use().values_list("in_use", flat=True)
+        case _:
+            return [f"** ERROR: Invalid column name '{column}' **"]
+
+
 @permissions_required("blueprints.basic_access")
 def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
     """Render view for filterDropDown endpoint to enable
@@ -195,42 +223,13 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
     if not columns:
         return JsonResponse({}, safe=False)
 
-    blueprint_query = Blueprint.objects.user_has_access(
-        request.user
-    ).annotate_owner_name()
-    result = {}
-    for column in columns.split(","):
-        match column:
-            case "location":
-                if request.user.has_perm("blueprints.view_blueprint_locations"):
-                    options = blueprint_query.annotate_location_name().values_list(
-                        "location_name", flat=True
-                    )
-                else:
-                    options = []
-            case "material_efficiency" | "time_efficiency":
-                options = blueprint_query.values_list(column, flat=True)
-            case "owner":
-                options = blueprint_query.values_list("owner_name", flat=True)
-            case "is_original":
-                options = (
-                    "yes" if runs is None else "no"
-                    for runs in blueprint_query.values_list("runs", flat=True)
-                )
-            case "can_be_requested":
-                if request.user.has_perm("blueprints.request_blueprints"):
-                    options = blueprint_query.annotate_can_be_requested().values_list(
-                        "can_be_requested", flat=True
-                    )
-                else:
-                    options = []
-            case _:
-                options = [f"** ERROR: Invalid column name '{column}' **"]
-
-        # filterDropDown inserts the options as HTML
-        result[column] = [
+    blueprints = Blueprint.objects.user_has_access(request.user)
+    # filterDropDown inserts the options as HTML
+    result = {
+        column: [
             escape(option) if isinstance(option, str) else option
-            for option in sorted(set(options))
+            for option in sorted(set(_filter_options(request.user, blueprints, column)))
         ]
-
+        for column in columns.split(",")
+    }
     return JsonResponse(result, safe=False)

@@ -11,6 +11,8 @@ $(document).ready(function () {
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
     var csrfToken = blueprintsSettings.csrfToken;
     var viewRequestModalUrl = blueprintsSettings.viewRequestModalUrl;
+    var maxRunsText = blueprintsSettings.translation.maxRuns;
+    var requestInfoText = blueprintsSettings.translation.requestInfo;
     var markRequestCancelledText = blueprintsSettings.translation.markRequestCancelled;
 
     /* dataTable def */
@@ -21,10 +23,25 @@ $(document).ready(function () {
             cache: false,
         },
 
+        // the widths can't be calculated while the tab is hidden
+        autoWidth: false,
+
         columns: [
             { data: "type_icon" },
             { data: "type_name" },
-            { data: "runs" },
+            {
+                className: "text-end",
+                data: "runs",
+                render: function (data, type) {
+                    if (data !== "") {
+                        return data;
+                    }
+                    // no runs given means as many as possible
+                    return type === "sort" || type === "type"
+                        ? Number.MAX_SAFE_INTEGER
+                        : maxRunsText;
+                },
+            },
             { data: "owner_name" },
             {
                 className: "text-end",
@@ -65,11 +82,11 @@ $(document).ready(function () {
                             viewRequestModalUrl +
                             "?request_id=" +
                             data +
-                            '" aria-label="Request Info"><span class="fas fa-info-circle"></span></button>';
+                            '" aria-label="' + requestInfoText + '" title="' + requestInfoText + '"><span class="fas fa-info"></span></button>';
                         buttons +=
                             '<form method="post" class="inline" action="' + cancelRequestUrl(data) + '">' +
                             csrfToken +
-                            '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-trash"></span></button></form>';
+                            '<button type="submit" class="btn btn-danger btn-sm btn-square" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button></form>';
                             return buttons;
                     }
 

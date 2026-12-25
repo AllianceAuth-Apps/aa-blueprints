@@ -58,6 +58,16 @@ class BlueprintQuerySet(models.QuerySet):
             )
         )
 
+    def annotate_in_use(self) -> models.QuerySet:
+        """Add annotation whether an industry job is using the blueprint."""
+        return self.annotate(
+            in_use=Case(
+                When(industryjob=None, then=Value("no")),
+                default=Value("yes"),
+                output_field=models.CharField(),
+            )
+        )
+
     def annotate_can_be_requested(self) -> models.QuerySet:
         """Same rules as Blueprint.is_requestable, but without a lookup per blueprint."""
         ownerships = CharacterOwnership.objects.filter(
