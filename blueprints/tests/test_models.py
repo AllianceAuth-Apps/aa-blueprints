@@ -550,6 +550,26 @@ class TestBlueprint_LocationFlag(NoSocketsTestCase):
                 self.assertEqual(got, want)
 
 
+class TestBlueprint_IsRequestable(NoSocketsTestCase):
+    def test_should_be_requestable_only_when_someone_can_handle_requests(self):
+        manager = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"]
+        )
+        member = UserMainDefaultFactory()
+        cases = [
+            ("personal with approver", OwnerCharacterFactory(user=manager), True),
+            ("personal without approver", OwnerCharacterFactory(user=member), False),
+            ("corporate with approver", OwnerCorporationFactory(user=manager), True),
+            ("corporate without approver", OwnerCorporationFactory(user=member), False),
+        ]
+        for name, owner, want in cases:
+            with self.subTest(name):
+                # given
+                blueprint = BlueprintFactory(owner=owner, runs=None)
+                # when/then
+                self.assertIs(blueprint.is_requestable, want)
+
+
 class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_create_new_for_corporations(self):

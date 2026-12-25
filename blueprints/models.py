@@ -569,7 +569,11 @@ class Blueprint(models.Model):
     @property
     def is_requestable(self) -> bool:
         """Return True if copies of this blueprint can be requested, else False."""
-        return self.is_original and not self.eve_type.name.endswith(" Formula")
+        return (
+            self.is_original
+            and not self.eve_type.name.endswith(" Formula")
+            and Request(blueprint=self).approvers().exists()
+        )
 
     @property
     def location_flag_obj(self) -> "Blueprint.LocationFlag":
