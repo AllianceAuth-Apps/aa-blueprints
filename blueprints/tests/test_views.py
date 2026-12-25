@@ -748,6 +748,47 @@ class TestRequestWorkflow(NoSocketsTestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertFalse(Request.objects.exists())
 
+    def _create_copy_and_formula(self) -> list:
+        """Return blueprints which can not be requested."""
+        formula_type = FrigateBlueprintTypeFactory(name="Fullerides Reaction Formula")
+        return [
+            ("copy", BlueprintFactory(owner=self.owner, runs=5)),
+            (
+                "formula",
+                BlueprintFactory(owner=self.owner, runs=None, eve_type=formula_type),
+            ),
+        ]
+
+    def test_should_not_create_request_for_copies_and_formulas(self):
+        self.client.force_login(self.user_requestor)
+        for name, blueprint in self._create_copy_and_formula():
+            with self.subTest(name):
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"), data={"pk": blueprint.pk}
+                )
+                # then
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(Request.objects.exists())
+
+    def test_should_show_request_form_for_originals_only(self):
+        cases = [("original", self.blueprint, True)] + [
+            (name, blueprint, False)
+            for name, blueprint in self._create_copy_and_formula()
+        ]
+        self.client.force_login(self.user_requestor)
+        for name, blueprint, want in cases:
+            with self.subTest(name):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk},
+                )
+                # then
+                self.assertEqual(response.status_code, 200)
+                content = response.content.decode()
+                self.assertIs(reverse("blueprints:create_request") in content, want)
+
     def test_should_not_create_request_without_access_to_blueprint(self):
         # given a user from another corporation
         user = UserMainFactory(

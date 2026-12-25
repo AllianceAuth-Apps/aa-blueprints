@@ -241,7 +241,7 @@ def _convert_blueprint_for_template(
                 "end_date": blueprint.industryjob.end_date,
             }
             summary.update({"job": job})
-        summary.update({"frm": blueprint.eve_type.name.endswith(" Formula")})
+        summary.update({"is_requestable": blueprint.is_requestable})
     return summary
 
 
@@ -315,6 +315,8 @@ def create_request(request: HttpRequest):
     requested = get_object_or_404(
         Blueprint.objects.user_has_access(request.user), pk=request.POST.get("pk")
     )
+    if not requested.is_requestable:
+        return HttpResponseBadRequest("Blueprint can not be requested")
     runs_field = forms.IntegerField(
         required=False, min_value=1, max_value=2_147_483_647
     )
