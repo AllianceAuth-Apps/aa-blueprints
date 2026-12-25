@@ -9,8 +9,7 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 1. Update the README.md with details of changes to installation instructions or the feature set;
    this includes screenshots if applicable.
-2. Add an appropriate entry in CHANGELOG.md.
-3. You may merge the Pull Request in once you have the sign-off of another developer, or if you
+2. You may merge the Pull Request in once you have the sign-off of another developer, or if you
    do not have permission to do that, you may request the reviewer to merge it for you.
 
 ## Code of Conduct
