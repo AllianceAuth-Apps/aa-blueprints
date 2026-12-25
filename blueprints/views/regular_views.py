@@ -280,9 +280,13 @@ def list_user_owners(request: HttpRequest) -> JsonResponse:
 
 
 @login_required
+@permissions_required("blueprints.basic_access")
 def view_blueprint_modal(request: HttpRequest):
     """Render modal view for a blueprint."""
-    blueprint = get_object_or_404(Blueprint, pk=request.GET.get("blueprint_id"))
+    blueprint = get_object_or_404(
+        Blueprint.objects.user_has_access(request.user),
+        pk=request.GET.get("blueprint_id"),
+    )
     context = {
         "blueprint": _convert_blueprint_for_template(
             blueprint, request.user, include_details=True

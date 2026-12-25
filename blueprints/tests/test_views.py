@@ -921,6 +921,32 @@ class TestOtherViews(NoSocketsTestCase):
         # then
         self.assertContains(response, self.blueprint.eve_type.name)
 
+    def test_should_not_open_blueprint_modal_without_access_to_blueprint(self):
+        # given a user from another corporation
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(
+            f"/blueprints/modals/view_blueprint?blueprint_id={self.blueprint.pk}"
+        )
+        # then
+        self.assertEqual(response.status_code, 404)
+
+    def test_should_not_open_blueprint_modal_without_basic_access(self):
+        # given a user from the same corporation
+        user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            ),
+            permissions__=["blueprints.view_blueprint_locations"],
+        )
+        self.client.force_login(user)
+        # when
+        response = self.client.get(
+            f"/blueprints/modals/view_blueprint?blueprint_id={self.blueprint.pk}"
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+
     def test_can_open_request_modal(self):
         # given
         user_request = Request.objects.create(
