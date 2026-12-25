@@ -1,8 +1,13 @@
+from itertools import product
 from unittest.mock import patch
 
 from django.urls import reverse
 
-from app_utils.testdata_factories import UserMainFactory
+from app_utils.testdata_factories import (
+    EveCharacterFactory,
+    EveCorporationInfoFactory,
+    UserMainFactory,
+)
 from app_utils.testing import NoSocketsTestCase
 
 from blueprints.models import Blueprint, Location
@@ -63,6 +68,23 @@ class TestBlueprintAdmin(AdminTestCase):
                 # then
                 self.assertCountEqual(got, want)
 
+    def test_should_sort_blueprints_by_owner(self):
+        # given
+        character = EveCharacterFactory(
+            character_name="Bruce Wayne",
+            corporation=EveCorporationInfoFactory(corporation_name="Wayne Enterprises"),
+        )
+        user = UserMainDefaultFactory(main_character__character=character)
+        corporate = BlueprintFactory(owner=OwnerCorporationFactory(user=user))
+        personal = BlueprintFactory(owner=OwnerCharacterFactory(user=user))
+        cases = [("2", [personal, corporate]), ("-2", [corporate, personal])]
+        for order, want in cases:
+            with self.subTest(order=order):
+                # when
+                got = self.get_results("blueprint", o=order)
+                # then
+                self.assertEqual(got, want)
+
 
 class TestLocationAdmin(AdminTestCase):
     def test_should_filter_locations(self):
@@ -87,9 +109,9 @@ class TestLocationAdmin(AdminTestCase):
 
 
 class TestOwnerAdmin(AdminTestCase):
-    def _run_action(self, action: str, *owners):
+    def _run_action(self, action: str, *owners, order: str = ""):
         response = self.client.post(
-            reverse("admin:blueprints_owner_changelist"),
+            reverse("admin:blueprints_owner_changelist") + f"?o={order}",
             data={"action": action, "_selected_action": [obj.pk for obj in owners]},
         )
         self.assertEqual(response.status_code, 302)
@@ -101,6 +123,23 @@ class TestOwnerAdmin(AdminTestCase):
         got = self.get_results("owner")
         # then
         self.assertCountEqual(got, owners)
+
+    def test_should_sort_owners_by_name(self):
+        # given
+        character = EveCharacterFactory(
+            character_name="Bruce Wayne",
+            corporation=EveCorporationInfoFactory(corporation_name="Wayne Enterprises"),
+        )
+        user = UserMainDefaultFactory(main_character__character=character)
+        personal = OwnerCharacterFactory(user=user)
+        corporate = OwnerCorporationFactory(user=user)
+        cases = [("1", [personal, corporate]), ("-1", [corporate, personal])]
+        for order, want in cases:
+            with self.subTest(order=order):
+                # when
+                got = self.get_results("owner", o=order)
+                # then
+                self.assertEqual(got, want)
 
     def test_should_change_active_state_of_selected_owners_only(self):
         cases = [("activate_owners", True), ("deactivate_owners", False)]
@@ -116,6 +155,19 @@ class TestOwnerAdmin(AdminTestCase):
                 other.refresh_from_db()
                 self.assertIs(selected.is_active, want)
                 self.assertIs(other.is_active, not want)
+
+    def test_should_change_active_state_when_list_is_sorted(self):
+        actions = [("activate_owners", True), ("deactivate_owners", False)]
+        columns = [("name", "1"), ("blueprint count", "5")]
+        for (action, want), (column, order) in product(actions, columns):
+            with self.subTest(action=action, column=column):
+                # given
+                owner = OwnerCharacterFactory(is_active=not want)
+                # when
+                self._run_action(action, owner, order=order)
+                # then
+                owner.refresh_from_db()
+                self.assertIs(owner.is_active, want)
 
     @patch("blueprints.admin.tasks.update_locations_for_owner")
     def test_should_start_location_update_for_selected_owners_only(self, mock_task):
@@ -139,6 +191,19 @@ class TestOtherAdmins(AdminTestCase):
         got = self.get_results("request")
         # then
         self.assertCountEqual(got, requests)
+
+    def test_should_show_requests_of_users_without_main_character(self):
+        # given
+        requestor, approver = UserMainDefaultFactory(), UserMainDefaultFactory()
+        for user in (requestor, approver):
+            user.profile.main_character = None
+            user.profile.save()
+        RequestFactory(requesting_user=requestor, fulfulling_user=approver)
+        # when
+        response = self.client.get(reverse("admin:blueprints_request_changelist"))
+        # then
+        self.assertContains(response, requestor.username)
+        self.assertContains(response, approver.username)
 
     def test_should_show_industry_jobs(self):
         # given

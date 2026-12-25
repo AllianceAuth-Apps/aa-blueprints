@@ -21,7 +21,7 @@ from app_utils.testdata_factories import (
 )
 from app_utils.testing import NoSocketsTestCase, add_character_to_user
 
-from blueprints.constants import EVE_TYPE_ID_SOLAR_SYSTEM
+from blueprints.constants import EveTypeId
 from blueprints.models import Blueprint, Location, Request
 from blueprints.tests.helpers import TestCaseWithClearCache, extract
 from blueprints.tests.testdata.factory import (
@@ -441,7 +441,7 @@ class TestLocationManager_UpdateOrCreateEsi(TestCaseWithClearCache):
     def test_should_create_solar_system(self):
         # given
         eve_solar_system = EveSolarSystemFactory()
-        eve_type = EveTypeFactory(id=EVE_TYPE_ID_SOLAR_SYSTEM)
+        eve_type = EveTypeFactory(id=EveTypeId.SOLAR_SYSTEM)
         # when
         location, created = Location.objects.update_or_create_esi(
             id=eve_solar_system.id, token=self.token
@@ -616,6 +616,29 @@ class TestRequestManager(NoSocketsTestCase):
         result = Request.objects.open_requests_total_count(self.user_2)
         # then
         self.assertEqual(result, 2)
+
+    def test_should_not_return_requests_when_sync_character_left_corporation(self):
+        # given
+        user = UserMainDefaultFactory()
+        blueprint = BlueprintFactory(owner=OwnerCorporationFactory(user=user))
+        RequestFactory(blueprint=blueprint, status=Request.STATUS_OPEN)
+        RequestFactory(
+            blueprint=blueprint,
+            status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=user,
+        )
+        character = user.profile.main_character
+        character.corporation_id = EveCorporationInfoFactory().corporation_id
+        character.save()
+        for name in [
+            "requests_fulfillable_by_user",
+            "requests_being_fulfilled_by_user",
+        ]:
+            with self.subTest(name):
+                # when
+                qs = getattr(Request.objects.all(), name)(user)
+                # then
+                self.assertCountEqual(qs, [])
 
 
 class TestRequestManager_PersonalBlueprints(NoSocketsTestCase):

@@ -6,7 +6,6 @@ from django.core.management import call_command
 from app_utils.testing import NoSocketsTestCase
 
 from blueprints import __title__
-from blueprints.constants import EVE_CATEGORY_ID_BLUEPRINT
 
 COMMANDS_PATH = "blueprints.management.commands"
 
@@ -30,5 +29,5 @@ class TestCommands(NoSocketsTestCase):
             "eveuniverse_load_types",
             __title__,
             "--category_id",
-            str(EVE_CATEGORY_ID_BLUEPRINT),
+            "9",
         )

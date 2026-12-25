@@ -53,7 +53,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         ["owner_name", "pk"],
         "material_efficiency",
         "time_efficiency",
-        "is_original",
+        ["is_bpo", "pk"],
         "runs",
         "pk",
         ["location_name", "pk"],

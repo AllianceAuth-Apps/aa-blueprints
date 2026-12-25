@@ -33,22 +33,24 @@
             markRequestOpen: "{% translate 'Mark Request as Open' %}",
             createRequest: "{% translate 'Create Request' %}",
             requestInfo: "{% translate 'Request Information' %}",
-            removeBlueprints: "{% translate 'Remove Blueprints' %}"
+            removeBlueprints: "{% translate 'Remove Blueprints' %}",
+            error: "{% translate 'Error' %}",
+            loadingFailed: "{% translate 'The details could not be loaded. Please reload the page and try again.' %}"
         }
     };
 
-    $('#modalViewBlueprintContainer').on('show.bs.modal', function (event) {
-        let button = $(event.relatedTarget)
-        let ajax_url = button.data('ajax_url');
+    $('#modalViewBlueprintContainer, #modalViewRequestContainer').on('show.bs.modal', function (event) {
+        const content = $(this).find('.modal-dialog');
+        const ajaxUrl = $(event.relatedTarget).data('ajax_url');
 
-        $("#modalViewBlueprintContent").load(ajax_url)
-    });
-
-    $('#modalViewRequestContainer').on('show.bs.modal', function (event) {
-        let button = $(event.relatedTarget)
-        let ajax_url = button.data('ajax_url');
-
-        $("#modalViewRequestContent").load(ajax_url)
+        $.get(ajaxUrl)
+            .done(function (html) {
+                content.html(html);
+            })
+            .fail(function () {
+                content.find('.modal-title').text(blueprintsSettings.translation.error);
+                content.find('.modal-body').text(blueprintsSettings.translation.loadingFailed);
+            });
     });
 </script>
 

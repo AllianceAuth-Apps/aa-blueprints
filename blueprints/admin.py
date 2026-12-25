@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.contrib import admin
+from django.contrib.auth.models import User
 from django.db.models import QuerySet
 from django.http.request import HttpRequest
 from django.urls import reverse
@@ -11,6 +12,12 @@ from django.utils.translation import gettext_lazy as _
 
 from blueprints import tasks
 from blueprints.models import Blueprint, IndustryJob, Location, Owner, Request
+
+
+def _main_character_name(user: User) -> str:
+    """Return the name of the user's main character or else the username."""
+    main_character = user.profile.main_character
+    return main_character.character_name if main_character else user.username
 
 
 class LocationNameListFilter(admin.SimpleListFilter):
@@ -92,6 +99,7 @@ class BlueprintAdmin(admin.ModelAdmin):
             super()
             .get_queryset(request)
             .annotate_is_bpo()
+            .annotate_owner_name()
             .select_related("eve_type", "owner", "owner__corporation")
         )
         return qs.annotate_location_name()
@@ -100,7 +108,7 @@ class BlueprintAdmin(admin.ModelAdmin):
     def _type(self, obj):
         return obj.eve_type.name if obj.eve_type else None
 
-    @admin.display(ordering="owner__name")
+    @admin.display(ordering="owner_name")
     def _owner(self, obj):
         return obj.owner.name
 
@@ -225,7 +233,7 @@ class LocationAdmin(admin.ModelAdmin):
 
 @admin.register(Owner)
 class OwnerAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "is_active", "_type", "character", "_blueprint_count")
+    list_display = ("_name", "is_active", "_type", "character", "_blueprint_count")
     actions = ["activate_owners", "deactivate_owners", "update_locations"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
@@ -234,6 +242,7 @@ class OwnerAdmin(admin.ModelAdmin):
             .get_queryset(request)
             .select_related("character__character", "corporation", "character__user")
             .annotate_blueprint_count()
+            .annotate_owner_name()
         )
         return qs
 
@@ -243,11 +252,15 @@ class OwnerAdmin(admin.ModelAdmin):
     def has_change_permission(self, request, obj=None):
         return False
 
+    @admin.display(ordering="owner_name")
+    def _name(self, obj: Owner):
+        return obj.name
+
     @admin.display(ordering="blueprint_count")
     def _blueprint_count(self, obj: Owner):
         return obj.blueprint_count
 
-    def _type(self, obj):
+    def _type(self, obj: Owner):
         return "Corporate" if obj.corporation else "Personal"
 
     @admin.action(description="Update locations for selected owners")
@@ -259,11 +272,11 @@ class OwnerAdmin(admin.ModelAdmin):
 
     @admin.action(description="Activate selected owners")
     def activate_owners(self, request, queryset):
-        queryset.update(is_active=True)
+        queryset.order_by().update(is_active=True)  # can't update when sorted
 
     @admin.action(description="Deactivate selected owners")
     def deactivate_owners(self, request, queryset):
-        queryset.update(is_active=False)
+        queryset.order_by().update(is_active=False)  # can't update when sorted
 
 
 @admin.register(Request)
@@ -280,16 +293,14 @@ class RequestAdmin(admin.ModelAdmin):
         return obj.blueprint.eve_type.name if obj.blueprint.eve_type else None
 
     def _requestor(self, obj):
-        return obj.requesting_user.profile.main_character.character_name
+        return _main_character_name(obj.requesting_user)
 
     def _owner(self, obj):
         return obj.blueprint.owner.name
 
     def _fulfilled_by(self, obj):
         return (
-            obj.fulfulling_user.profile.main_character.character_name
-            if obj.fulfulling_user
-            else None
+            _main_character_name(obj.fulfulling_user) if obj.fulfulling_user else None
         )
 
     def has_add_permission(self, request):

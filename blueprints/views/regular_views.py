@@ -1,11 +1,13 @@
 """Regular views for Blueprints."""
 
+from django import forms
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import QuerySet
-from django.http import HttpRequest, JsonResponse
+from django.db.models import Q, QuerySet
+from django.http import HttpRequest, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy as _
@@ -103,8 +105,7 @@ def add_corporation_blueprint_owner(request: HttpRequest, token: Token):
             _(
                 "%(corporation)s has been added with %(character)s "
                 "as sync character. We have started fetching blueprints "
-                "for this corporation. You will receive a report once "
-                "the process is finished."
+                "for this corporation."
             )
             % {
                 "corporation": owner,
@@ -166,8 +167,7 @@ def add_personal_blueprint_owner(request: HttpRequest, token: Token):
             request,
             _(
                 "%(character)s has been added. We have started fetching blueprints "
-                "for this character. You will receive a report once "
-                "the process is finished."
+                "for this character."
             )
             % {
                 "character": owner.eve_character_strict.character_name,
@@ -241,14 +241,16 @@ def _convert_blueprint_for_template(
                 "end_date": blueprint.industryjob.end_date,
             }
             summary.update({"job": job})
-        summary.update({"frm": blueprint.eve_type.name.endswith(" Formula")})
+        summary.update({"is_requestable": blueprint.is_requestable})
     return summary
 
 
 @login_required
 @permissions_required(
-    "blueprints.add_personal_blueprint_owner",
-    "blueprints.add_corporate_blueprint_owner",
+    (
+        "blueprints.add_personal_blueprint_owner",
+        "blueprints.add_corporate_blueprint_owner",
+    )
 )
 def list_user_owners(request: HttpRequest) -> JsonResponse:
     """Return list of owners"""
@@ -278,9 +280,13 @@ def list_user_owners(request: HttpRequest) -> JsonResponse:
 
 
 @login_required
+@permissions_required("blueprints.basic_access")
 def view_blueprint_modal(request: HttpRequest):
     """Render modal view for a blueprint."""
-    blueprint = get_object_or_404(Blueprint, pk=request.GET.get("blueprint_id"))
+    blueprint = get_object_or_404(
+        Blueprint.objects.user_has_access(request.user),
+        pk=request.GET.get("blueprint_id"),
+    )
     context = {
         "blueprint": _convert_blueprint_for_template(
             blueprint, request.user, include_details=True
@@ -293,33 +299,44 @@ def view_blueprint_modal(request: HttpRequest):
 @permissions_required(("blueprints.request_blueprints", "blueprints.manage_requests"))
 def view_request_modal(request: HttpRequest):
     """Render modal view for a blueprint request."""
-    user_request = get_object_or_404(Request, pk=request.GET.get("request_id"))
+    user_request = get_object_or_404(
+        Request.objects.user_has_access(request.user),
+        pk=request.GET.get("request_id"),
+    )
     context = {"request": _convert_request_for_template(user_request, request.user)}
     return render(request, "blueprints/modals/view_request_content.html", context)
 
 
 @login_required
 @permissions_required("blueprints.request_blueprints")
+@require_POST
 def create_request(request: HttpRequest):
     """Render view to create a blueprint request."""
-    if request.method == "POST":
-        requested = get_object_or_404(Blueprint, pk=request.POST.get("pk"))
-        runs = request.POST.get("runs")
-        if runs == "":
-            runs = None
-        user = request.user
-        user_request = Request.objects.create(
-            blueprint=requested,
-            requesting_user=user,
-            status=Request.STATUS_OPEN,
-            runs=runs,
-        )
-        user_request.notify_new_request()
-        messages.info(
-            request,
-            _("A copy of %(blueprint)s has been requested.")
-            % {"blueprint": requested.eve_type.name},
-        )
+    requested = get_object_or_404(
+        Blueprint.objects.user_has_access(request.user), pk=request.POST.get("pk")
+    )
+    if not requested.is_requestable:
+        return HttpResponseBadRequest("Blueprint can not be requested")
+    runs_field = forms.IntegerField(
+        required=False, min_value=1, max_value=2_147_483_647
+    )
+    try:
+        runs = runs_field.clean(request.POST.get("runs"))
+    except ValidationError:
+        return HttpResponseBadRequest("Invalid runs")
+    user = request.user
+    user_request = Request.objects.create(
+        blueprint=requested,
+        requesting_user=user,
+        status=Request.STATUS_OPEN,
+        runs=runs,
+    )
+    user_request.notify_new_request()
+    messages.info(
+        request,
+        _("A copy of %(blueprint)s has been requested.")
+        % {"blueprint": requested.eve_type.name},
+    )
     return redirect("blueprints:index")
 
 
@@ -393,12 +410,23 @@ def list_open_requests(request: HttpRequest):
     return JsonResponse(request_rows, safe=False)
 
 
+def _get_request_or_404(user: User, request_id: int) -> Request:
+    """Return own request or request for a blueprint the user has access to."""
+    return get_object_or_404(
+        Request.objects.filter(
+            Q(requesting_user=user)
+            | Q(blueprint__in=Blueprint.objects.user_has_access(user))
+        ),
+        pk=request_id,
+    )
+
+
 @login_required
 @permissions_required("blueprints.manage_requests")
 @require_POST
 def mark_request_fulfilled(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request as fulfilled."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user, status=Request.STATUS_FULFILLED, closed=True
     )
@@ -423,7 +451,7 @@ def mark_request_fulfilled(request: HttpRequest, request_id: int):
 @require_POST
 def mark_request_in_progress(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request as in progress."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user, status=Request.STATUS_IN_PROGRESS, closed=False
     )
@@ -448,7 +476,7 @@ def mark_request_in_progress(request: HttpRequest, request_id: int):
 @require_POST
 def mark_request_open(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request as open."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user, status=Request.STATUS_OPEN, closed=False
     )
@@ -473,7 +501,7 @@ def mark_request_open(request: HttpRequest, request_id: int):
 @require_POST
 def mark_request_cancelled(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request a canceled."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user,
         status=Request.STATUS_CANCELLED,
@@ -501,32 +529,19 @@ def mark_request_cancelled(request: HttpRequest, request_id: int):
 
 @login_required
 @permissions_required(
-    "blueprints.add_personal_blueprint_owner",
-    "blueprints.add_corporate_blueprint_owner",
+    (
+        "blueprints.add_personal_blueprint_owner",
+        "blueprints.add_corporate_blueprint_owner",
+    )
 )
 @require_POST
 def remove_owner(request: HttpRequest, owner_id: int):
     """Render view for removing a given owner."""
-    owner = Owner.objects.filter(pk=owner_id, character__user=request.user).first()
-    completed = False
-    owner_name = None
-
-    if owner:
-        owner_name = (
-            owner.corporation.corporation_name
-            if owner.corporation
-            else owner.eve_character_strict.character_name
-        )
-        owner.delete()
-        completed = True
-
-    if completed:
-        messages.info(
-            request,
-            _("%(owner)s has been removed as a blueprint owner.")
-            % {"owner": owner_name},
-        )
-    else:
-        messages.error(request, _("Removing the blueprint owner has failed."))
-
+    owner = get_object_or_404(Owner, pk=owner_id, character__user=request.user)
+    owner_name = owner.name
+    owner.delete()
+    messages.info(
+        request,
+        _("%(owner)s has been removed as a blueprint owner.") % {"owner": owner_name},
+    )
     return redirect("blueprints:index")

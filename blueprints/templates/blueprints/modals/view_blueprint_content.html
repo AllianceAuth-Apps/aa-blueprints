@@ -24,7 +24,7 @@
                 </button>
             </li>
             {% endif %}
-            {% if perms.blueprints.request_blueprints and blueprint.rns == "" and not blueprint.frm %}
+            {% if perms.blueprints.request_blueprints and blueprint.is_requestable %}
             <li class="nav-item" role="presentation">
                 <button class="nav-link" aria-controls="tab-create-request" role="tab" data-bs-toggle="tab" data-bs-target="#tab-create-request">
                     {% translate "Create Request" %}
@@ -85,7 +85,7 @@
                 </div>
             </div>
             {% endif %}
-            {% if perms.blueprints.request_blueprints and blueprint.rns == "" and not blueprint.frm %}
+            {% if perms.blueprints.request_blueprints and blueprint.is_requestable %}
 
             <div class="tab-pane card border-top-0 rounded-top-0" id="tab-create-request">
                 <div class="card-body modal-tab">
@@ -96,7 +96,7 @@
                         {% csrf_token %}
                         <div class="mb-3">
                             <label for="runs" class="form-label">Runs</label>
-                            <input type="number" class="form-control" id="runs" name="runs" aria-describedby="runs-help">
+                            <input type="number" min="1" max="2147483647" class="form-control" id="runs" name="runs" aria-describedby="runs-help">
                             <div class="form-text" id="runs-help">Leave blank for maximum runs.</div>
                         </div>
                         <div class="text-end">

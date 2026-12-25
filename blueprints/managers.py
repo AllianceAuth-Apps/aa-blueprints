@@ -17,10 +17,22 @@ from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 from allianceauth.services.hooks import get_extension_logger
 
 from blueprints.app_settings import BLUEPRINTS_LOCATION_STALE_HOURS
-from blueprints.constants import EVE_TYPE_ID_SOLAR_SYSTEM
+from blueprints.constants import EveTypeId
 from blueprints.providers import esi
 
 logger = get_extension_logger(__name__)
+
+
+def _owner_name_expression(prefix: str = "") -> Case:
+    """Return expression for the name of an owner."""
+    return Case(
+        When(
+            **{f"{prefix}corporation": None},
+            then=F(f"{prefix}character__character__character_name"),
+        ),
+        default=F(f"{prefix}corporation__corporation_name"),
+        output_field=models.CharField(),
+    )
 
 
 class BlueprintQuerySet(models.QuerySet):
@@ -40,16 +52,7 @@ class BlueprintQuerySet(models.QuerySet):
         """Add owner_name Annotation to query."""
         return self.select_related(
             "owner__character__character", "owner__corporation"
-        ).annotate(
-            owner_name=Case(
-                When(
-                    owner__corporation=None,
-                    then=F("owner__character__character__character_name"),
-                ),
-                default=F("owner__corporation__corporation_name"),
-                output_field=models.CharField(),
-            )
-        )
+        ).annotate(owner_name=_owner_name_expression("owner__"))
 
     def annotate_location_name(self) -> models.QuerySet:
         """Annotate calculated location name field
@@ -216,7 +219,7 @@ class LocationManagerBase(models.Manager):
         id = int(id)
         if self.model.is_solar_system_id(id):
             eve_solar_system, _ = EveSolarSystem.objects.get_or_create_esi(id=id)
-            eve_type, _ = EveType.objects.get_or_create_esi(id=EVE_TYPE_ID_SOLAR_SYSTEM)
+            eve_type, _ = EveType.objects.get_or_create_esi(id=EveTypeId.SOLAR_SYSTEM)
             location, created = self.update_or_create(
                 id=id,
                 defaults={
@@ -350,6 +353,10 @@ class OwnerQuerySet(models.QuerySet):
         """Add annotate with count of blueprints."""
         return self.annotate(blueprint_count=Count("blueprints"))
 
+    def annotate_owner_name(self) -> models.QuerySet:
+        """Add annotation with the name of the owner."""
+        return self.annotate(owner_name=_owner_name_expression())
+
 
 class OwnerManagerBase(models.Manager):
     """Manager for owners."""
@@ -360,6 +367,14 @@ OwnerManager = OwnerManagerBase.from_queryset(OwnerQuerySet)
 
 class RequestQuerySet(models.QuerySet):
     """Query set for blueprint requests."""
+
+    def user_has_access(self, user: User) -> models.QuerySet:
+        """Add filter to only include requests the given user may view."""
+        query = self.filter(requesting_user=user)
+        if user.has_perm("blueprints.manage_requests"):
+            query |= self.requests_fulfillable_by_user(user)
+            query |= self.requests_being_fulfilled_by_user(user)
+        return query
 
     def requests_fulfillable_by_user(
         self, user: User, character_ownerships=None
@@ -376,7 +391,10 @@ class RequestQuerySet(models.QuerySet):
         ).filter(
             (
                 Q(blueprint__owner__corporation__corporation_id__in=corporation_ids)
-                | Q(blueprint__owner__character__pk__in=character_ownership_pks)
+                | Q(
+                    blueprint__owner__corporation=None,
+                    blueprint__owner__character__pk__in=character_ownership_pks,
+                )
             )
             & Q(closed_at=None)
             & Q(status=self.model.STATUS_OPEN)
@@ -398,7 +416,10 @@ class RequestQuerySet(models.QuerySet):
         ).filter(
             (
                 Q(blueprint__owner__corporation__corporation_id__in=corporation_ids)
-                | Q(blueprint__owner__character__pk__in=character_ownership_pks)
+                | Q(
+                    blueprint__owner__corporation=None,
+                    blueprint__owner__character__pk__in=character_ownership_pks,
+                )
             )
             & Q(closed_at=None)
             & Q(status=self.model.STATUS_IN_PROGRESS)

@@ -16,6 +16,7 @@ from allianceauth.notifications import notify
 from allianceauth.services.hooks import get_extension_logger
 from app_utils.django import users_with_permission
 
+from blueprints.constants import EveGroupId
 from blueprints.managers import (
     BlueprintManager,
     LocationManager,
@@ -329,6 +330,9 @@ class Owner(models.Model):
 
     def valid_token(self, scopes) -> Token:
         """Return a valid token for the owner or raise exception."""
+        if not self.character:
+            raise TokenError(f"Owner #{self.pk}: No character for syncing")
+
         token = (
             Token.objects.filter(
                 user=self.character.user,
@@ -562,6 +566,21 @@ class Blueprint(models.Model):
     def is_original(self):
         """Return True, when this is a BPO, else False"""
         return not self.runs
+
+    @property
+    def is_requestable(self) -> bool:
+        """Return True if copies of this blueprint can be requested, else False."""
+        formula_group_ids = {
+            EveGroupId.BIOCHEMICAL_REACTION_FORMULAS,
+            EveGroupId.COMPOSITE_REACTION_FORMULAS,
+            EveGroupId.MOLECULAR_FORGED_REACTION_FORMULAS,
+            EveGroupId.POLYMER_REACTION_FORMULAS,
+        }
+        return (
+            self.is_original
+            and self.eve_type.eve_group_id not in formula_group_ids
+            and Request(blueprint=self).approvers().exists()
+        )
 
     @property
     def location_flag_obj(self) -> "Blueprint.LocationFlag":
@@ -822,32 +841,28 @@ class Request(models.Model):
         except AttributeError:
             return "?"
 
+    def providers(self) -> models.QuerySet[User]:
+        """Return users who can provide the requested blueprint."""
+        owner = self.blueprint.owner
+        if owner.corporation:
+            return User.objects.filter(
+                character_ownerships__character__corporation_id=(
+                    owner.corporation.corporation_id
+                )
+            ).distinct()
+        if owner.character:
+            return User.objects.filter(pk=owner.character.user_id)
+        return User.objects.none()
+
     def mark_request(
         self, user: User, status: str, closed: bool, can_requestor_edit: bool = False
     ) -> bool:
         """Change the status of a blueprint request."""
-        character_ownerships = user.character_ownerships.select_related(
-            "character"
-        ).all()
-        corporation_ids = {
-            character.character.corporation_id for character in character_ownerships
-        }
-        character_ownership_ids = {character.pk for character in character_ownerships}
-        has_requestor_character_in_owner_corporation = (
-            self.blueprint.owner.corporation
-            and self.blueprint.owner.corporation.corporation_id in corporation_ids
-        )
-        is_requestor_owner_of_blueprint = (
-            not self.blueprint.owner.corporation
-            and self.blueprint.owner.character
-            and self.blueprint.owner.character.pk in character_ownership_ids
-        )
+        if self.closed_at:
+            return False
 
-        if (
-            has_requestor_character_in_owner_corporation
-            or is_requestor_owner_of_blueprint
-            or (can_requestor_edit and self.requesting_user == user)
-        ):
+        is_approver = self.approvers().filter(pk=user.pk).exists()
+        if is_approver or (can_requestor_edit and self.requesting_user == user):
             if closed:
                 self.closed_at = now()
             else:
@@ -899,8 +914,8 @@ class Request(models.Model):
                 ),
                 message=(
                     f"{self.fulfulling_user} has started producing copies for "
-                    f"{self.blueprint.eve_type.name} as requested by"
-                    f"{self.requesting_user} "
+                    f"{self.blueprint.eve_type.name} as requested by "
+                    f"{self.requesting_user}."
                 ),
                 user=approver,
                 level="info",
@@ -913,8 +928,8 @@ class Request(models.Model):
                 title=(f"Blueprints: {self.blueprint.eve_type.name} request re-opened"),
                 message=(
                     f"{reopened_by} has re-opened the request for "
-                    f"{self.blueprint.eve_type.name} by"
-                    f"{self.requesting_user}"
+                    f"{self.blueprint.eve_type.name} by "
+                    f"{self.requesting_user}."
                 ),
                 user=user,
                 level="warning",
@@ -959,10 +974,9 @@ class Request(models.Model):
                 level="danger",
             )
 
-    @classmethod
-    def approvers(cls) -> models.QuerySet[User]:
-        """Return queryset of all approvers."""
+    def approvers(self) -> models.QuerySet[User]:
+        """Return approvers who can provide the requested blueprint."""
         permission = Permission.objects.select_related("content_type").get(
-            content_type__app_label=cls._meta.app_label, codename="manage_requests"
+            content_type__app_label=self._meta.app_label, codename="manage_requests"
         )
-        return users_with_permission(permission)
+        return users_with_permission(permission).filter(pk__in=self.providers())

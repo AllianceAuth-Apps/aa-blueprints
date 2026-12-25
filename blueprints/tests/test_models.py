@@ -550,6 +550,26 @@ class TestBlueprint_LocationFlag(NoSocketsTestCase):
                 self.assertEqual(got, want)
 
 
+class TestBlueprint_IsRequestable(NoSocketsTestCase):
+    def test_should_be_requestable_only_when_someone_can_handle_requests(self):
+        manager = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"]
+        )
+        member = UserMainDefaultFactory()
+        cases = [
+            ("personal with approver", OwnerCharacterFactory(user=manager), True),
+            ("personal without approver", OwnerCharacterFactory(user=member), False),
+            ("corporate with approver", OwnerCorporationFactory(user=manager), True),
+            ("corporate without approver", OwnerCorporationFactory(user=member), False),
+        ]
+        for name, owner, want in cases:
+            with self.subTest(name):
+                # given
+                blueprint = BlueprintFactory(owner=owner, runs=None)
+                # when/then
+                self.assertIs(blueprint.is_requestable, want)
+
+
 class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
     @pook.on
     def test_should_create_new_for_corporations(self):
@@ -991,33 +1011,90 @@ class TestOwner_ValidToken(NoSocketsTestCase):
         with self.assertRaises(TokenError):
             self.owner.valid_token(["unknown-scope"])
 
+    def test_should_raise_error_when_owner_has_no_character(self):
+        # given
+        owner = OwnerCharacterFactory(character=None)
+        # when/then
+        with self.assertRaises(TokenError):
+            owner.valid_token(["esi-characters.read_blueprints.v1"])
+
+
+class TestRequest_Providers(NoSocketsTestCase):
+    def test_should_return_users_who_can_provide_the_blueprint(self):
+        # given
+        user = UserMainCorporationFactory()
+        corporation = user.profile.main_character.corporation
+        corporation_mate = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation)
+        )
+        UserMainFactory()  # outsider
+        cases = [
+            (
+                "corporate",
+                OwnerCorporationFactory(user=user),
+                [user, corporation_mate],
+            ),
+            ("personal", OwnerCharacterFactory(user=user), [user]),
+            ("no character", OwnerCharacterFactory(character=None), []),
+        ]
+        for name, owner, want in cases:
+            with self.subTest(name):
+                req = RequestFactory(blueprint=BlueprintFactory(owner=owner))
+                # when
+                got = req.providers()
+                # then
+                self.assertCountEqual(got, want)
+
+
+class TestRequest_Approvers(NoSocketsTestCase):
+    def test_should_return_approvers_who_can_provide_the_blueprint_only(self):
+        # given
+        permissions = ["blueprints.basic_access", "blueprints.manage_requests"]
+        owner = OwnerCorporationFactory()
+        approver = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=owner.corporation
+            ),
+            permissions__=permissions,
+        )
+        UserMainFactory(permissions__=permissions)  # approver of other corporation
+        UserMainFactory(is_superuser=True)
+        req = RequestFactory(blueprint=BlueprintFactory(owner=owner))
+        # when
+        got = req.approvers()
+        # then
+        self.assertCountEqual(got, [approver])
+
 
 class TestRequest_MarkRequest(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        permissions = ["blueprints.basic_access", "blueprints.manage_requests"]
         cls.user_requestor = UserMainDefaultFactory()
-        cls.user_outsider = UserMainFactory()
+        cls.user_outsider = UserMainFactory(permissions__=permissions)
 
         cls.user_corporation = UserMainCorporationFactory()
         corporation = cls.user_corporation.profile.main_character.corporation
         cls.user_corporation_mate = UserMainFactory(
-            main_character__character=EveCharacterFactory(corporation=corporation)
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
         )
         cls.corporate_blueprint = BlueprintFactory(
             owner=OwnerCorporationFactory(user=cls.user_corporation)
         )
 
-        cls.user_personal = UserMainDefaultFactory()
+        cls.user_personal = UserMainDefaultFactory(permissions__=permissions)
         corporation = cls.user_personal.profile.main_character.corporation
         cls.user_personal_mate = UserMainFactory(
-            main_character__character=EveCharacterFactory(corporation=corporation)
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
         )
         cls.personal_blueprint = BlueprintFactory(
             owner=OwnerCharacterFactory(user=cls.user_personal)
         )
 
-    def test_should_allow_users_who_can_provide_the_blueprint(self):
+    def test_should_allow_approvers(self):
         cases = [
             (
                 "corporation member",
@@ -1050,6 +1127,11 @@ class TestRequest_MarkRequest(NoSocketsTestCase):
             ("requestor / corporate", self.corporate_blueprint, self.user_requestor),
             ("requestor / personal", self.personal_blueprint, self.user_requestor),
             ("corp mate / personal", self.personal_blueprint, self.user_personal_mate),
+            (
+                "member without permission / corporate",
+                self.corporate_blueprint,
+                self.user_corporation,
+            ),
         ]
         for name, blueprint, user in cases:
             with self.subTest(name):
@@ -1067,6 +1149,35 @@ class TestRequest_MarkRequest(NoSocketsTestCase):
                 self.assertEqual(req.status, Request.STATUS_OPEN)
                 self.assertIsNone(req.fulfulling_user)
                 self.assertIsNone(req.closed_at)
+
+    def test_should_refuse_changes_to_closed_requests(self):
+        cases = [
+            (Request.STATUS_OPEN, False),
+            (Request.STATUS_IN_PROGRESS, False),
+            (Request.STATUS_FULFILLED, True),
+            (Request.STATUS_CANCELLED, True),
+        ]
+        for status, closed in cases:
+            with self.subTest(status=status):
+                # given
+                closed_at = now() - dt.timedelta(days=1)
+                req = RequestFactory(
+                    blueprint=self.corporate_blueprint,
+                    requesting_user=self.user_requestor,
+                    status=Request.STATUS_FULFILLED,
+                    fulfulling_user=self.user_corporation,
+                    closed_at=closed_at,
+                )
+                # when
+                result = req.mark_request(
+                    user=self.user_corporation_mate, status=status, closed=closed
+                )
+                # then
+                self.assertFalse(result)
+                req.refresh_from_db()
+                self.assertEqual(req.status, Request.STATUS_FULFILLED)
+                self.assertEqual(req.fulfulling_user, self.user_corporation)
+                self.assertEqual(req.closed_at, closed_at)
 
     def test_should_allow_only_requestor_when_requestor_can_edit(self):
         cases = [

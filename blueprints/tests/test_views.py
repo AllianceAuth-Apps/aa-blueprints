@@ -14,6 +14,7 @@ from app_utils.testdata_factories import (
 )
 from app_utils.testing import NoSocketsTestCase, json_response_to_python
 
+from blueprints.constants import EveGroupId
 from blueprints.models import Owner, Request
 from blueprints.tests.testdata.factory import (
     BlueprintFactory,
@@ -308,6 +309,26 @@ class TestBlueprintListSorting(NoSocketsTestCase):
                     # then
                     data = json_response_to_python(response)["data"]
                     self.assertEqual([int(row[8]) for row in data], want)
+
+    def test_should_sort_by_original(self):
+        # given
+        original = BlueprintFactory(owner=self.first.owner, runs=None)
+        copy = BlueprintFactory(owner=self.first.owner, runs=5)
+        self.client.force_login(self.user)
+        for direction, want in [
+            ("asc", [copy.pk, original.pk]),
+            ("desc", [original.pk, copy.pk]),
+        ]:
+            with self.subTest(direction=direction):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"order[0][column]": 6, "order[0][dir]": direction},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = [int(row[8]) for row in data if int(row[8]) in want]
+                self.assertEqual(got, want)
 
 
 class TestBlueprintDetailPermissions(NoSocketsTestCase):
@@ -669,9 +690,15 @@ class TestRequestWorkflow(NoSocketsTestCase):
         cls.owner = OwnerCorporationFactory(user=cls.user_owner)
         cls.blueprint = BlueprintFactory(owner=cls.owner, runs=None)
         cls.user_requestor = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=cls.owner.corporation
+            ),
             permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
         )
         cls.user_other_approver = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=cls.owner.corporation
+            ),
             permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
         )
 
@@ -709,6 +736,78 @@ class TestRequestWorkflow(NoSocketsTestCase):
                 self.assertEqual(response.status_code, 302)
                 self.assertEqual(Request.objects.get().runs, want)
 
+    def test_should_not_create_request_with_invalid_runs(self):
+        self.client.force_login(self.user_requestor)
+        for runs in ["abc", "-1", "0", "99999999999999999999"]:
+            with self.subTest(runs=runs):
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"),
+                    data={"pk": self.blueprint.pk, "runs": runs},
+                )
+                # then
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(Request.objects.exists())
+
+    def _create_copy_and_formula(self) -> list:
+        """Return blueprints which can not be requested."""
+        formula_type = FrigateBlueprintTypeFactory(
+            name="Fullerides Reaction Formula",
+            eve_group__id=EveGroupId.COMPOSITE_REACTION_FORMULAS,
+            eve_group__name="Composite Reaction Formulas",
+        )
+        return [
+            ("copy", BlueprintFactory(owner=self.owner, runs=5)),
+            (
+                "formula",
+                BlueprintFactory(owner=self.owner, runs=None, eve_type=formula_type),
+            ),
+        ]
+
+    def test_should_not_create_request_for_copies_and_formulas(self):
+        self.client.force_login(self.user_requestor)
+        for name, blueprint in self._create_copy_and_formula():
+            with self.subTest(name):
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"), data={"pk": blueprint.pk}
+                )
+                # then
+                self.assertEqual(response.status_code, 400)
+                self.assertFalse(Request.objects.exists())
+
+    def test_should_show_request_form_for_originals_only(self):
+        cases = [("original", self.blueprint, True)] + [
+            (name, blueprint, False)
+            for name, blueprint in self._create_copy_and_formula()
+        ]
+        self.client.force_login(self.user_requestor)
+        for name, blueprint, want in cases:
+            with self.subTest(name):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk},
+                )
+                # then
+                self.assertEqual(response.status_code, 200)
+                content = response.content.decode()
+                self.assertIs(reverse("blueprints:create_request") in content, want)
+
+    def test_should_not_create_request_without_access_to_blueprint(self):
+        # given a user from another corporation
+        user = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
+        )
+        self.client.force_login(user)
+        # when
+        response = self.client.post(
+            reverse("blueprints:create_request"), data={"pk": self.blueprint.pk}
+        )
+        # then
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(Request.objects.exists())
+
     @patch(VIEWS_PATH + ".messages")
     def test_should_mark_request_cancelled_by_requestor(self, mock_messages):
         # given
@@ -730,6 +829,31 @@ class TestRequestWorkflow(NoSocketsTestCase):
         self.assertEqual(notification_count(self.user_requestor), 0)
         self.assertEqual(notification_count(self.user_owner), 1)
         self.assertEqual(notification_count(self.user_other_approver), 1)
+
+    def test_should_not_cancel_request_of_others_without_permission(self):
+        # given
+        user_request = Request.objects.create(
+            blueprint=self.blueprint,
+            runs=None,
+            requesting_user=self.user_requestor,
+            status=Request.STATUS_OPEN,
+        )
+        member = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            ),
+            permissions__=["blueprints.basic_access"],
+        )
+        self.client.force_login(member)
+        # when
+        response = self.client.post(
+            reverse("blueprints:request_cancelled", args=[user_request.pk])
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+        user_request.refresh_from_db()
+        self.assertEqual(user_request.status, Request.STATUS_OPEN)
+        self.assertIsNone(user_request.closed_at)
 
     @patch(VIEWS_PATH + ".messages")
     def test_should_mark_request_as_in_progress(self, mock_messages):
@@ -823,6 +947,9 @@ class TestRequestWorkflow(NoSocketsTestCase):
 
     @patch(VIEWS_PATH + ".messages")
     def test_should_refuse_changes_by_manager_of_other_corporation(self, mock_messages):
+        user = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
+        )
         for action in ("fulfill", "in_progress", "open", "cancel"):
             with self.subTest(action=action):
                 # given
@@ -830,14 +957,14 @@ class TestRequestWorkflow(NoSocketsTestCase):
                 user_request = BlueprintRequestFactory(
                     blueprint=self.blueprint, requesting_user=self.user_requestor
                 )
-                self.client.force_login(self.user_other_approver)
+                self.client.force_login(user)
                 # when
                 response = self.client.post(
                     f"/blueprints/requests/{user_request.pk}/{action}"
                 )
                 # then
-                self.assertEqual(response.status_code, 302)
-                self.assertTrue(mock_messages.error.called)
+                self.assertEqual(response.status_code, 404)
+                self.assertFalse(mock_messages.error.called)
                 self.assertFalse(mock_messages.info.called)
                 user_request.refresh_from_db()
                 self.assertEqual(user_request.status, Request.STATUS_OPEN)
@@ -855,8 +982,8 @@ class TestRequestWorkflow(NoSocketsTestCase):
             reverse("blueprints:remove_owner", args=[other_owner.pk])
         )
         # then
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(mock_messages.error.called)
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(mock_messages.info.called)
         self.assertTrue(Owner.objects.filter(pk=other_owner.pk).exists())
 
 
@@ -921,6 +1048,32 @@ class TestOtherViews(NoSocketsTestCase):
         # then
         self.assertContains(response, self.blueprint.eve_type.name)
 
+    def test_should_not_open_blueprint_modal_without_access_to_blueprint(self):
+        # given a user from another corporation
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(
+            f"/blueprints/modals/view_blueprint?blueprint_id={self.blueprint.pk}"
+        )
+        # then
+        self.assertEqual(response.status_code, 404)
+
+    def test_should_not_open_blueprint_modal_without_basic_access(self):
+        # given a user from the same corporation
+        user = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            ),
+            permissions__=["blueprints.view_blueprint_locations"],
+        )
+        self.client.force_login(user)
+        # when
+        response = self.client.get(
+            f"/blueprints/modals/view_blueprint?blueprint_id={self.blueprint.pk}"
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+
     def test_can_open_request_modal(self):
         # given
         user_request = Request.objects.create(
@@ -928,6 +1081,7 @@ class TestOtherViews(NoSocketsTestCase):
             runs=None,
             requesting_user=self.user_requestor,
             status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=self.user_owner,
         )
         self.client.force_login(self.user_owner)
         # when
@@ -936,6 +1090,45 @@ class TestOtherViews(NoSocketsTestCase):
         )
         # then
         self.assertContains(response, self.blueprint.eve_type.name)
+
+    def test_can_open_own_request_modal(self):
+        # given
+        user_request = BlueprintRequestFactory(
+            blueprint=self.blueprint, requesting_user=self.user_requestor
+        )
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(
+            reverse("blueprints:view_request_modal"),
+            data={"request_id": user_request.pk},
+        )
+        # then
+        self.assertContains(response, self.blueprint.eve_type.name)
+
+    def test_should_not_open_request_modal_without_access_to_request(self):
+        user_request = BlueprintRequestFactory(
+            blueprint=self.blueprint, requesting_user=self.user_requestor
+        )
+        other_requestor = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=self.owner.corporation
+            ),
+            permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
+        )
+        cases = [
+            ("requestor from same corporation", other_requestor),
+            ("approver from other corporation", self.user_other_approver),
+        ]
+        for name, user in cases:
+            with self.subTest(name):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_request_modal"),
+                    data={"request_id": user_request.pk},
+                )
+                # then
+                self.assertEqual(response.status_code, 404)
 
 
 @patch(VIEWS_PATH + ".tasks.update_locations_for_owner")
