@@ -105,8 +105,7 @@ def add_corporation_blueprint_owner(request: HttpRequest, token: Token):
             _(
                 "%(corporation)s has been added with %(character)s "
                 "as sync character. We have started fetching blueprints "
-                "for this corporation. You will receive a report once "
-                "the process is finished."
+                "for this corporation."
             )
             % {
                 "corporation": owner,
@@ -168,8 +167,7 @@ def add_personal_blueprint_owner(request: HttpRequest, token: Token):
             request,
             _(
                 "%(character)s has been added. We have started fetching blueprints "
-                "for this character. You will receive a report once "
-                "the process is finished."
+                "for this character."
             )
             % {
                 "character": owner.eve_character_strict.character_name,
