@@ -24,6 +24,10 @@ $(document).ready(function () {
                 idx: 6,
                 title: blueprintsSettings.translation.filterIsOriginal,
             },
+            {
+                idx: 10,
+                title: blueprintsSettings.translation.filterInUse,
+            },
         ],
         ajax: listDataFddUrl,
         autoSize: false,

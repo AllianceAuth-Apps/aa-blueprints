@@ -266,6 +266,63 @@ class TestBlueprintListFilters(NoSocketsTestCase):
                 self.assertSetEqual({int(row[8]) for row in data}, want)
 
 
+class TestBlueprintListInUse(NoSocketsTestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.user = UserMainFactory(permissions__=["blueprints.basic_access"])
+        cls.owner = OwnerCharacterFactory(user=cls.user)
+        cls.free = BlueprintFactory(owner=cls.owner)
+
+    def test_should_filter_blueprints(self):
+        # given
+        used = BlueprintFactory(owner=self.owner)
+        IndustryJobFactory(blueprint=used, owner=self.owner)
+        self.client.force_login(self.user)
+        cases = [
+            ("", {self.free.pk, used.pk}),
+            ("^yes$", {used.pk}),
+            ("^no$", {self.free.pk}),
+        ]
+        for value, want in cases:
+            with self.subTest(value=value):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={
+                        "columns[10][search][value]": value,
+                        "columns[10][search][regex]": "true",
+                    },
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertSetEqual({int(row[8]) for row in data}, want)
+
+    def _get_options(self) -> dict:
+        response = self.client.get(
+            reverse("blueprints:list_blueprints_ffd"), data={"columns": "is_in_use"}
+        )
+        return json_response_to_python(response)
+
+    def test_should_return_both_filter_options(self):
+        # given
+        IndustryJobFactory(
+            blueprint=BlueprintFactory(owner=self.owner), owner=self.owner
+        )
+        self.client.force_login(self.user)
+        # when
+        data = self._get_options()
+        # then
+        self.assertDictEqual(data, {"is_in_use": ["no", "yes"]})
+
+    def test_should_return_one_filter_option_when_no_blueprint_is_in_use(self):
+        # given
+        self.client.force_login(self.user)
+        # when
+        data = self._get_options()
+        # then
+        self.assertDictEqual(data, {"is_in_use": ["no"]})
+
+
 class TestBlueprintListCanBeRequested(NoSocketsTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
