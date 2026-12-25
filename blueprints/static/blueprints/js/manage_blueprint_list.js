@@ -20,9 +20,12 @@ $(document).ready(function () {
             cache: false,
         },
 
+        // the widths can't be calculated while the tab is hidden
+        autoWidth: false,
+
         columns: [
             { data: "name" },
-            { data: "quantity" },
+            { className: "text-end", data: "quantity" },
             {
                 className: "text-end",
                 data: "id",
