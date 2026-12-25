@@ -92,6 +92,7 @@ class BlueprintAdmin(admin.ModelAdmin):
             super()
             .get_queryset(request)
             .annotate_is_bpo()
+            .annotate_owner_name()
             .select_related("eve_type", "owner", "owner__corporation")
         )
         return qs.annotate_location_name()
@@ -100,7 +101,7 @@ class BlueprintAdmin(admin.ModelAdmin):
     def _type(self, obj):
         return obj.eve_type.name if obj.eve_type else None
 
-    @admin.display(ordering="owner__name")
+    @admin.display(ordering="owner_name")
     def _owner(self, obj):
         return obj.owner.name
 

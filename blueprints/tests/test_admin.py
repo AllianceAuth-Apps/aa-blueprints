@@ -2,7 +2,11 @@ from unittest.mock import patch
 
 from django.urls import reverse
 
-from app_utils.testdata_factories import UserMainFactory
+from app_utils.testdata_factories import (
+    EveCharacterFactory,
+    EveCorporationInfoFactory,
+    UserMainFactory,
+)
 from app_utils.testing import NoSocketsTestCase
 
 from blueprints.models import Blueprint, Location
@@ -62,6 +66,23 @@ class TestBlueprintAdmin(AdminTestCase):
                 got = self.get_results("blueprint", **params)
                 # then
                 self.assertCountEqual(got, want)
+
+    def test_should_sort_blueprints_by_owner(self):
+        # given
+        character = EveCharacterFactory(
+            character_name="Bruce Wayne",
+            corporation=EveCorporationInfoFactory(corporation_name="Wayne Enterprises"),
+        )
+        user = UserMainDefaultFactory(main_character__character=character)
+        corporate = BlueprintFactory(owner=OwnerCorporationFactory(user=user))
+        personal = BlueprintFactory(owner=OwnerCharacterFactory(user=user))
+        cases = [("2", [personal, corporate]), ("-2", [corporate, personal])]
+        for order, want in cases:
+            with self.subTest(order=order):
+                # when
+                got = self.get_results("blueprint", o=order)
+                # then
+                self.assertEqual(got, want)
 
 
 class TestLocationAdmin(AdminTestCase):
