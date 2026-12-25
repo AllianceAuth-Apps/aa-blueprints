@@ -233,7 +233,7 @@ class LocationAdmin(admin.ModelAdmin):
 
 @admin.register(Owner)
 class OwnerAdmin(admin.ModelAdmin):
-    list_display = ("__str__", "is_active", "_type", "character", "_blueprint_count")
+    list_display = ("_name", "is_active", "_type", "character", "_blueprint_count")
     actions = ["activate_owners", "deactivate_owners", "update_locations"]
 
     def get_queryset(self, request: HttpRequest) -> QuerySet[Any]:
@@ -242,6 +242,7 @@ class OwnerAdmin(admin.ModelAdmin):
             .get_queryset(request)
             .select_related("character__character", "corporation", "character__user")
             .annotate_blueprint_count()
+            .annotate_owner_name()
         )
         return qs
 
@@ -250,6 +251,10 @@ class OwnerAdmin(admin.ModelAdmin):
 
     def has_change_permission(self, request, obj=None):
         return False
+
+    @admin.display(ordering="owner_name")
+    def _name(self, obj: Owner):
+        return obj.name
 
     @admin.display(ordering="blueprint_count")
     def _blueprint_count(self, obj: Owner):
@@ -267,11 +272,11 @@ class OwnerAdmin(admin.ModelAdmin):
 
     @admin.action(description="Activate selected owners")
     def activate_owners(self, request, queryset):
-        queryset.update(is_active=True)
+        queryset.order_by().update(is_active=True)  # can't update when sorted
 
     @admin.action(description="Deactivate selected owners")
     def deactivate_owners(self, request, queryset):
-        queryset.update(is_active=False)
+        queryset.order_by().update(is_active=False)  # can't update when sorted
 
 
 @admin.register(Request)

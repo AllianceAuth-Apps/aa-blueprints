@@ -1,3 +1,4 @@
+from itertools import product
 from unittest.mock import patch
 
 from django.urls import reverse
@@ -108,9 +109,9 @@ class TestLocationAdmin(AdminTestCase):
 
 
 class TestOwnerAdmin(AdminTestCase):
-    def _run_action(self, action: str, *owners):
+    def _run_action(self, action: str, *owners, order: str = ""):
         response = self.client.post(
-            reverse("admin:blueprints_owner_changelist"),
+            reverse("admin:blueprints_owner_changelist") + f"?o={order}",
             data={"action": action, "_selected_action": [obj.pk for obj in owners]},
         )
         self.assertEqual(response.status_code, 302)
@@ -122,6 +123,23 @@ class TestOwnerAdmin(AdminTestCase):
         got = self.get_results("owner")
         # then
         self.assertCountEqual(got, owners)
+
+    def test_should_sort_owners_by_name(self):
+        # given
+        character = EveCharacterFactory(
+            character_name="Bruce Wayne",
+            corporation=EveCorporationInfoFactory(corporation_name="Wayne Enterprises"),
+        )
+        user = UserMainDefaultFactory(main_character__character=character)
+        personal = OwnerCharacterFactory(user=user)
+        corporate = OwnerCorporationFactory(user=user)
+        cases = [("1", [personal, corporate]), ("-1", [corporate, personal])]
+        for order, want in cases:
+            with self.subTest(order=order):
+                # when
+                got = self.get_results("owner", o=order)
+                # then
+                self.assertEqual(got, want)
 
     def test_should_change_active_state_of_selected_owners_only(self):
         cases = [("activate_owners", True), ("deactivate_owners", False)]
@@ -137,6 +155,19 @@ class TestOwnerAdmin(AdminTestCase):
                 other.refresh_from_db()
                 self.assertIs(selected.is_active, want)
                 self.assertIs(other.is_active, not want)
+
+    def test_should_change_active_state_when_list_is_sorted(self):
+        actions = [("activate_owners", True), ("deactivate_owners", False)]
+        columns = [("name", "1"), ("blueprint count", "5")]
+        for (action, want), (column, order) in product(actions, columns):
+            with self.subTest(action=action, column=column):
+                # given
+                owner = OwnerCharacterFactory(is_active=not want)
+                # when
+                self._run_action(action, owner, order=order)
+                # then
+                owner.refresh_from_db()
+                self.assertIs(owner.is_active, want)
 
     @patch("blueprints.admin.tasks.update_locations_for_owner")
     def test_should_start_location_update_for_selected_owners_only(self, mock_task):

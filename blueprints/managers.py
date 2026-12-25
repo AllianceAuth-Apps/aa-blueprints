@@ -23,6 +23,18 @@ from blueprints.providers import esi
 logger = get_extension_logger(__name__)
 
 
+def _owner_name_expression(prefix: str = "") -> Case:
+    """Return expression for the name of an owner."""
+    return Case(
+        When(
+            **{f"{prefix}corporation": None},
+            then=F(f"{prefix}character__character__character_name"),
+        ),
+        default=F(f"{prefix}corporation__corporation_name"),
+        output_field=models.CharField(),
+    )
+
+
 class BlueprintQuerySet(models.QuerySet):
     """Query set for blueprints."""
 
@@ -40,16 +52,7 @@ class BlueprintQuerySet(models.QuerySet):
         """Add owner_name Annotation to query."""
         return self.select_related(
             "owner__character__character", "owner__corporation"
-        ).annotate(
-            owner_name=Case(
-                When(
-                    owner__corporation=None,
-                    then=F("owner__character__character__character_name"),
-                ),
-                default=F("owner__corporation__corporation_name"),
-                output_field=models.CharField(),
-            )
-        )
+        ).annotate(owner_name=_owner_name_expression("owner__"))
 
     def annotate_location_name(self) -> models.QuerySet:
         """Annotate calculated location name field
@@ -349,6 +352,10 @@ class OwnerQuerySet(models.QuerySet):
     def annotate_blueprint_count(self) -> models.QuerySet:
         """Add annotate with count of blueprints."""
         return self.annotate(blueprint_count=Count("blueprints"))
+
+    def annotate_owner_name(self) -> models.QuerySet:
+        """Add annotation with the name of the owner."""
+        return self.annotate(owner_name=_owner_name_expression())
 
 
 class OwnerManagerBase(models.Manager):
