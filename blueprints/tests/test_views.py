@@ -963,8 +963,8 @@ class TestRequestWorkflow(NoSocketsTestCase):
                     f"/blueprints/requests/{user_request.pk}/{action}"
                 )
                 # then
-                self.assertEqual(response.status_code, 302)
-                self.assertTrue(mock_messages.error.called)
+                self.assertEqual(response.status_code, 404)
+                self.assertFalse(mock_messages.error.called)
                 self.assertFalse(mock_messages.info.called)
                 user_request.refresh_from_db()
                 self.assertEqual(user_request.status, Request.STATUS_OPEN)

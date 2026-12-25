@@ -6,7 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 from django.http import HttpRequest, HttpResponseBadRequest, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import escape, format_html
@@ -410,12 +410,23 @@ def list_open_requests(request: HttpRequest):
     return JsonResponse(request_rows, safe=False)
 
 
+def _get_request_or_404(user: User, request_id: int) -> Request:
+    """Return own request or request for a blueprint the user has access to."""
+    return get_object_or_404(
+        Request.objects.filter(
+            Q(requesting_user=user)
+            | Q(blueprint__in=Blueprint.objects.user_has_access(user))
+        ),
+        pk=request_id,
+    )
+
+
 @login_required
 @permissions_required("blueprints.manage_requests")
 @require_POST
 def mark_request_fulfilled(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request as fulfilled."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user, status=Request.STATUS_FULFILLED, closed=True
     )
@@ -440,7 +451,7 @@ def mark_request_fulfilled(request: HttpRequest, request_id: int):
 @require_POST
 def mark_request_in_progress(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request as in progress."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user, status=Request.STATUS_IN_PROGRESS, closed=False
     )
@@ -465,7 +476,7 @@ def mark_request_in_progress(request: HttpRequest, request_id: int):
 @require_POST
 def mark_request_open(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request as open."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user, status=Request.STATUS_OPEN, closed=False
     )
@@ -490,7 +501,7 @@ def mark_request_open(request: HttpRequest, request_id: int):
 @require_POST
 def mark_request_cancelled(request: HttpRequest, request_id: int):
     """Render view to mark a blueprint request a canceled."""
-    user_request = get_object_or_404(Request, pk=request_id)
+    user_request = _get_request_or_404(request.user, request_id)
     is_completed = user_request.mark_request(
         user=request.user,
         status=Request.STATUS_CANCELLED,
