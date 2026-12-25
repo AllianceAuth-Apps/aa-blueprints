@@ -329,6 +329,9 @@ class Owner(models.Model):
 
     def valid_token(self, scopes) -> Token:
         """Return a valid token for the owner or raise exception."""
+        if not self.character:
+            raise TokenError(f"Owner #{self.pk}: No character for syncing")
+
         token = (
             Token.objects.filter(
                 user=self.character.user,

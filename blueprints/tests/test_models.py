@@ -991,6 +991,13 @@ class TestOwner_ValidToken(NoSocketsTestCase):
         with self.assertRaises(TokenError):
             self.owner.valid_token(["unknown-scope"])
 
+    def test_should_raise_error_when_owner_has_no_character(self):
+        # given
+        owner = OwnerCharacterFactory(character=None)
+        # when/then
+        with self.assertRaises(TokenError):
+            owner.valid_token(["esi-characters.read_blueprints.v1"])
+
 
 class TestRequest_MarkRequest(NoSocketsTestCase):
     @classmethod
