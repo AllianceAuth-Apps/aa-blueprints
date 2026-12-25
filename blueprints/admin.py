@@ -3,6 +3,7 @@
 from typing import Any
 
 from django.contrib import admin
+from django.contrib.auth.models import User
 from django.db.models import QuerySet
 from django.http.request import HttpRequest
 from django.urls import reverse
@@ -11,6 +12,12 @@ from django.utils.translation import gettext_lazy as _
 
 from blueprints import tasks
 from blueprints.models import Blueprint, IndustryJob, Location, Owner, Request
+
+
+def _main_character_name(user: User) -> str:
+    """Return the name of the user's main character or else the username."""
+    main_character = user.profile.main_character
+    return main_character.character_name if main_character else user.username
 
 
 class LocationNameListFilter(admin.SimpleListFilter):
@@ -248,7 +255,7 @@ class OwnerAdmin(admin.ModelAdmin):
     def _blueprint_count(self, obj: Owner):
         return obj.blueprint_count
 
-    def _type(self, obj):
+    def _type(self, obj: Owner):
         return "Corporate" if obj.corporation else "Personal"
 
     @admin.action(description="Update locations for selected owners")
@@ -281,16 +288,14 @@ class RequestAdmin(admin.ModelAdmin):
         return obj.blueprint.eve_type.name if obj.blueprint.eve_type else None
 
     def _requestor(self, obj):
-        return obj.requesting_user.profile.main_character.character_name
+        return _main_character_name(obj.requesting_user)
 
     def _owner(self, obj):
         return obj.blueprint.owner.name
 
     def _fulfilled_by(self, obj):
         return (
-            obj.fulfulling_user.profile.main_character.character_name
-            if obj.fulfulling_user
-            else None
+            _main_character_name(obj.fulfulling_user) if obj.fulfulling_user else None
         )
 
     def has_add_permission(self, request):

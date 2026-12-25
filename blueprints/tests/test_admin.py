@@ -161,6 +161,19 @@ class TestOtherAdmins(AdminTestCase):
         # then
         self.assertCountEqual(got, requests)
 
+    def test_should_show_requests_of_users_without_main_character(self):
+        # given
+        requestor, approver = UserMainDefaultFactory(), UserMainDefaultFactory()
+        for user in (requestor, approver):
+            user.profile.main_character = None
+            user.profile.save()
+        RequestFactory(requesting_user=requestor, fulfulling_user=approver)
+        # when
+        response = self.client.get(reverse("admin:blueprints_request_changelist"))
+        # then
+        self.assertContains(response, requestor.username)
+        self.assertContains(response, approver.username)
+
     def test_should_show_industry_jobs(self):
         # given
         job = IndustryJobFactory()
