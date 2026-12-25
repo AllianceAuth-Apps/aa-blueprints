@@ -4,7 +4,7 @@ import datetime as dt
 from http import HTTPStatus
 from typing import Any
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Permission, User
 from django.db import models
 from django.db.models import Case, Count, F, Q, Value, When
 from django.db.models.functions import Concat
@@ -13,14 +13,24 @@ from esi.exceptions import HTTPClientError
 from esi.models import Token
 from eveuniverse.models import EveEntity, EveSolarSystem, EveType
 
+from allianceauth.authentication.models import CharacterOwnership
 from allianceauth.eveonline.models import EveAllianceInfo, EveCorporationInfo
 from allianceauth.services.hooks import get_extension_logger
+from app_utils.django import users_with_permission
 
 from blueprints.app_settings import BLUEPRINTS_LOCATION_STALE_HOURS
-from blueprints.constants import EveTypeId
+from blueprints.constants import REACTION_FORMULA_GROUP_IDS, EveTypeId
 from blueprints.providers import esi
 
 logger = get_extension_logger(__name__)
+
+
+def request_managers() -> models.QuerySet[User]:
+    """Return all users who can manage blueprint requests."""
+    permission = Permission.objects.select_related("content_type").get(
+        content_type__app_label="blueprints", codename="manage_requests"
+    )
+    return users_with_permission(permission)
 
 
 def _owner_name_expression(prefix: str = "") -> Case:
@@ -43,6 +53,29 @@ class BlueprintQuerySet(models.QuerySet):
         return self.annotate(
             is_bpo=Case(
                 When(runs=None, then=Value("yes")),
+                default=Value("no"),
+                output_field=models.CharField(),
+            )
+        )
+
+    def annotate_can_be_requested(self) -> models.QuerySet:
+        """Same rules as Blueprint.is_requestable, but without a lookup per blueprint."""
+        ownerships = CharacterOwnership.objects.filter(
+            user__in=list(request_managers().values_list("pk", flat=True))
+        ).values_list("user_id", "character__corporation_id")
+        user_ids = {user_id for user_id, _ in ownerships}
+        corporation_ids = {corporation_id for _, corporation_id in ownerships}
+        has_approver = Q(owner__corporation__corporation_id__in=corporation_ids) | Q(
+            owner__corporation=None, owner__character__user_id__in=user_ids
+        )
+        return self.annotate(
+            can_be_requested=Case(
+                When(
+                    has_approver
+                    & Q(runs=None)
+                    & ~Q(eve_type__eve_group_id__in=REACTION_FORMULA_GROUP_IDS),
+                    then=Value("yes"),
+                ),
                 default=Value("no"),
                 output_field=models.CharField(),
             )

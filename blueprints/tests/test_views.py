@@ -2,7 +2,9 @@ import datetime as dt
 from unittest.mock import Mock, patch
 
 from django.contrib.sessions.middleware import SessionMiddleware
+from django.db import connection
 from django.test import RequestFactory, TestCase
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils.timezone import now
 
@@ -262,6 +264,85 @@ class TestBlueprintListFilters(NoSocketsTestCase):
                 # then
                 data = json_response_to_python(response)["data"]
                 self.assertSetEqual({int(row[8]) for row in data}, want)
+
+
+class TestBlueprintListCanBeRequested(NoSocketsTestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        corporation = EveCorporationInfoFactory()
+        manager = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
+        )
+        cls.requester = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
+        )
+        cls.viewer = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=["blueprints.basic_access"],
+        )
+        cls.owner = OwnerCorporationFactory(user=manager)
+        cls.original = BlueprintFactory(owner=cls.owner, runs=None)
+        cls.copy = BlueprintFactory(owner=cls.owner, runs=3)
+
+    def _get_rows(self, value: str = "") -> dict:
+        response = self.client.get(
+            reverse("blueprints:list_blueprints"),
+            data={
+                "columns[11][search][value]": value,
+                "columns[11][search][regex]": "true",
+            },
+        )
+        data = json_response_to_python(response)["data"]
+        return {int(row[8]): row[11] for row in data}
+
+    def test_should_filter_for_requesters(self):
+        self.client.force_login(self.requester)
+        cases = [
+            ("", {self.original.pk: "yes", self.copy.pk: "no"}),
+            ("^yes$", {self.original.pk: "yes"}),
+            ("^no$", {self.copy.pk: "no"}),
+        ]
+        for value, want in cases:
+            with self.subTest(value=value):
+                # when/then
+                self.assertDictEqual(self._get_rows(value), want)
+
+    def test_should_ignore_filter_without_permission(self):
+        # given
+        self.client.force_login(self.viewer)
+        # when
+        rows = self._get_rows("^yes$")
+        # then
+        self.assertDictEqual(rows, {self.original.pk: "", self.copy.pk: ""})
+
+    def test_should_return_filter_options_for_requesters_only(self):
+        for user, want in [(self.requester, ["no", "yes"]), (self.viewer, [])]:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints_ffd"),
+                    data={"columns": "can_be_requested"},
+                )
+                # then
+                data = json_response_to_python(response)
+                self.assertDictEqual(data, {"can_be_requested": want})
+
+    def test_should_not_need_more_queries_for_more_blueprints(self):
+        # given
+        self.client.force_login(self.requester)
+        self._get_rows()  # warm up caches
+        with CaptureQueriesContext(connection) as before:
+            self._get_rows("^yes$")
+        BlueprintFactory.create_batch(5, owner=self.owner, runs=None)
+        # when
+        with CaptureQueriesContext(connection) as after:
+            rows = self._get_rows("^yes$")
+        # then
+        self.assertEqual(len(rows), 6)
+        self.assertEqual(len(after), len(before))
 
 
 class TestBlueprintListSorting(NoSocketsTestCase):

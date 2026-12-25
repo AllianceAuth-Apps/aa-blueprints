@@ -8,6 +8,7 @@ from django.utils.timezone import now
 from esi.exceptions import HTTPClientError
 from eveuniverse.tests.testdata.factories_2 import (
     EveEntityCorporationFactory,
+    EveGroupFactory,
     EveSolarSystemFactory,
     EveTypeFactory,
     StationTypeFactory,
@@ -21,7 +22,7 @@ from app_utils.testdata_factories import (
 )
 from app_utils.testing import NoSocketsTestCase, add_character_to_user
 
-from blueprints.constants import EveTypeId
+from blueprints.constants import EveGroupId, EveTypeId
 from blueprints.models import Blueprint, Location, Request
 from blueprints.tests.helpers import TestCaseWithClearCache, extract
 from blueprints.tests.testdata.factory import (
@@ -69,6 +70,69 @@ class TestBlueprintQuerySet(NoSocketsTestCase):
         self.assertEqual(obj_1.owner_name, owner_1.eve_character_strict.character_name)
         obj_2 = qs.get(item_id=bp_2.item_id)
         self.assertEqual(obj_2.owner_name, owner_2.corporation_strict.corporation_name)
+
+
+class TestBlueprintQuerySet_AnnotateCanBeRequested(NoSocketsTestCase):
+    @classmethod
+    def setUpTestData(cls) -> None:
+        cls.manager = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"]
+        )
+        cls.member = UserMainDefaultFactory()
+
+    def test_should_match_is_requestable(self):
+        # given
+        personal = OwnerCharacterFactory(user=self.manager)
+        corporate = OwnerCorporationFactory(user=self.manager)
+        # a manager in the corporation can not provide a member's personal blueprint
+        colleague = UserMainDefaultFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=corporate.corporation
+            )
+        )
+        formula_type = EveTypeFactory(
+            eve_group=EveGroupFactory(id=EveGroupId.COMPOSITE_REACTION_FORMULAS)
+        )
+        cases = [
+            ("personal with approver", {"owner": personal}, "yes"),
+            ("corporate with approver", {"owner": corporate}, "yes"),
+            (
+                "personal without approver",
+                {"owner": OwnerCharacterFactory(user=self.member)},
+                "no",
+            ),
+            (
+                "corporate without approver",
+                {"owner": OwnerCorporationFactory(user=self.member)},
+                "no",
+            ),
+            (
+                "personal of colleague",
+                {"owner": OwnerCharacterFactory(user=colleague)},
+                "no",
+            ),
+            ("copy", {"owner": personal, "runs": 5}, "no"),
+            ("formula", {"owner": personal, "eve_type": formula_type}, "no"),
+        ]
+        for name, params, want in cases:
+            with self.subTest(name):
+                blueprint = BlueprintFactory(**params)
+                # when
+                obj = Blueprint.objects.annotate_can_be_requested().get(pk=blueprint.pk)
+                # then
+                self.assertEqual(obj.can_be_requested, want)
+                self.assertIs(blueprint.is_requestable, want == "yes")
+
+    def test_should_include_corporations_of_alts(self):
+        # given
+        alt = EveCharacterFactory()
+        add_character_to_user(self.manager, alt)
+        owner = OwnerCorporationFactory(user=self.member, corporation=alt.corporation)
+        blueprint = BlueprintFactory(owner=owner)
+        # when
+        obj = Blueprint.objects.annotate_can_be_requested().get(pk=blueprint.pk)
+        # then
+        self.assertEqual(obj.can_be_requested, "yes")
 
 
 class TestBlueprintManager_UserHasAccess(NoSocketsTestCase):

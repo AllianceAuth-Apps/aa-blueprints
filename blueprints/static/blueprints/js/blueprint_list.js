@@ -30,6 +30,13 @@ $(document).ready(function () {
         bootstrap_version: 5,
     }
 
+    if (blueprintsSettings.canAddBlueprints) {
+        filterDropDown.columns.push({
+            idx: 11,
+            title: blueprintsSettings.translation.filterCanBeRequested,
+        })
+    }
+
     if (canViewLocations) {
         filterDropDown.columns.unshift({
             idx: 9,
@@ -81,6 +88,7 @@ $(document).ready(function () {
             // hidden columns
             { name: "location", target: [9], data: 'location' },
             { name: "is_in_use", target: [10], data: 'is_in_use' },
+            { name: "can_be_requested", target: [11], data: 'can_be_requested' },
         ],
 
         lengthMenu: [
@@ -93,9 +101,9 @@ $(document).ready(function () {
         pageLength: dataTablesPageLength,
 
         columnDefs: [
-            { sortable: false, targets: [0, 2, 8] },
-            { visible: false, targets: [9, 10,] },
-            { searchable: false, targets: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10] },
+            { sortable: false, targets: [0, 2, 8, 11] },
+            { visible: false, targets: [9, 10, 11] },
+            { searchable: false, targets: [0, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
             {
                 render: function (data, type, row) {
                     if (type === "display") {
