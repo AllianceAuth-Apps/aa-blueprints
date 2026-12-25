@@ -982,8 +982,8 @@ class TestRequestWorkflow(NoSocketsTestCase):
             reverse("blueprints:remove_owner", args=[other_owner.pk])
         )
         # then
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(mock_messages.error.called)
+        self.assertEqual(response.status_code, 404)
+        self.assertFalse(mock_messages.info.called)
         self.assertTrue(Owner.objects.filter(pk=other_owner.pk).exists())
 
 

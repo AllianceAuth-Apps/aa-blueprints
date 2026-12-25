@@ -537,26 +537,11 @@ def mark_request_cancelled(request: HttpRequest, request_id: int):
 @require_POST
 def remove_owner(request: HttpRequest, owner_id: int):
     """Render view for removing a given owner."""
-    owner = Owner.objects.filter(pk=owner_id, character__user=request.user).first()
-    completed = False
-    owner_name = None
-
-    if owner:
-        owner_name = (
-            owner.corporation.corporation_name
-            if owner.corporation
-            else owner.eve_character_strict.character_name
-        )
-        owner.delete()
-        completed = True
-
-    if completed:
-        messages.info(
-            request,
-            _("%(owner)s has been removed as a blueprint owner.")
-            % {"owner": owner_name},
-        )
-    else:
-        messages.error(request, _("Removing the blueprint owner has failed."))
-
+    owner = get_object_or_404(Owner, pk=owner_id, character__user=request.user)
+    owner_name = owner.name
+    owner.delete()
+    messages.info(
+        request,
+        _("%(owner)s has been removed as a blueprint owner.") % {"owner": owner_name},
+    )
     return redirect("blueprints:index")
