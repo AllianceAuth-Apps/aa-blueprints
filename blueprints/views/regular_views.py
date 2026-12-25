@@ -247,8 +247,10 @@ def _convert_blueprint_for_template(
 
 @login_required
 @permissions_required(
-    "blueprints.add_personal_blueprint_owner",
-    "blueprints.add_corporate_blueprint_owner",
+    (
+        "blueprints.add_personal_blueprint_owner",
+        "blueprints.add_corporate_blueprint_owner",
+    )
 )
 def list_user_owners(request: HttpRequest) -> JsonResponse:
     """Return list of owners"""
@@ -501,8 +503,10 @@ def mark_request_cancelled(request: HttpRequest, request_id: int):
 
 @login_required
 @permissions_required(
-    "blueprints.add_personal_blueprint_owner",
-    "blueprints.add_corporate_blueprint_owner",
+    (
+        "blueprints.add_personal_blueprint_owner",
+        "blueprints.add_corporate_blueprint_owner",
+    )
 )
 @require_POST
 def remove_owner(request: HttpRequest, owner_id: int):
