@@ -695,6 +695,9 @@ class TestRequestWorkflow(NoSocketsTestCase):
             permissions__=["blueprints.basic_access", "blueprints.request_blueprints"],
         )
         cls.user_other_approver = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=cls.owner.corporation
+            ),
             permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
         )
 
@@ -873,6 +876,9 @@ class TestRequestWorkflow(NoSocketsTestCase):
 
     @patch(VIEWS_PATH + ".messages")
     def test_should_refuse_changes_by_manager_of_other_corporation(self, mock_messages):
+        user = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
+        )
         for action in ("fulfill", "in_progress", "open", "cancel"):
             with self.subTest(action=action):
                 # given
@@ -880,7 +886,7 @@ class TestRequestWorkflow(NoSocketsTestCase):
                 user_request = BlueprintRequestFactory(
                     blueprint=self.blueprint, requesting_user=self.user_requestor
                 )
-                self.client.force_login(self.user_other_approver)
+                self.client.force_login(user)
                 # when
                 response = self.client.post(
                     f"/blueprints/requests/{user_request.pk}/{action}"

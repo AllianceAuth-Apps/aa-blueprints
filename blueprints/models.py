@@ -958,10 +958,9 @@ class Request(models.Model):
                 level="danger",
             )
 
-    @classmethod
-    def approvers(cls) -> models.QuerySet[User]:
-        """Return queryset of all approvers."""
+    def approvers(self) -> models.QuerySet[User]:
+        """Return approvers who can provide the requested blueprint."""
         permission = Permission.objects.select_related("content_type").get(
-            content_type__app_label=cls._meta.app_label, codename="manage_requests"
+            content_type__app_label=self._meta.app_label, codename="manage_requests"
         )
-        return users_with_permission(permission)
+        return users_with_permission(permission).filter(pk__in=self.providers())

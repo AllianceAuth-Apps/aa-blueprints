@@ -1026,6 +1026,26 @@ class TestRequest_Providers(NoSocketsTestCase):
                 self.assertCountEqual(got, want)
 
 
+class TestRequest_Approvers(NoSocketsTestCase):
+    def test_should_return_approvers_who_can_provide_the_blueprint_only(self):
+        # given
+        permissions = ["blueprints.basic_access", "blueprints.manage_requests"]
+        owner = OwnerCorporationFactory()
+        approver = UserMainFactory(
+            main_character__character=EveCharacterFactory(
+                corporation=owner.corporation
+            ),
+            permissions__=permissions,
+        )
+        UserMainFactory(permissions__=permissions)  # approver of other corporation
+        UserMainFactory(is_superuser=True)
+        req = RequestFactory(blueprint=BlueprintFactory(owner=owner))
+        # when
+        got = req.approvers()
+        # then
+        self.assertCountEqual(got, [approver])
+
+
 class TestRequest_MarkRequest(NoSocketsTestCase):
     @classmethod
     def setUpClass(cls):
