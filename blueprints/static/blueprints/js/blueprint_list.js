@@ -9,6 +9,7 @@ $(document).ready(function () {
     var dataTablesPageLength = blueprintsSettings.dataTablesPageLength;
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
     var viewBlueprintText = blueprintsSettings.translation.viewBlueprint;
+    var inUseText = blueprintsSettings.translation.inUse;
     var canViewLocations = blueprintsSettings.canViewLocations;
 
     var filterDropDown = {
@@ -154,9 +155,12 @@ $(document).ready(function () {
                     });
             }
         },
-        createdRow: function (row, data, dataIndex) {
+        createdRow: function (row, data) {
             if (data.is_in_use) {
-                $(row).addClass('table-info');
+                $("td:eq(1)", row).append(
+                    " ",
+                    $("<span>").addClass("badge text-bg-info").text(inUseText)
+                );
             }
         },
     });
