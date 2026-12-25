@@ -617,6 +617,29 @@ class TestRequestManager(NoSocketsTestCase):
         # then
         self.assertEqual(result, 2)
 
+    def test_should_not_return_requests_when_sync_character_left_corporation(self):
+        # given
+        user = UserMainDefaultFactory()
+        blueprint = BlueprintFactory(owner=OwnerCorporationFactory(user=user))
+        RequestFactory(blueprint=blueprint, status=Request.STATUS_OPEN)
+        RequestFactory(
+            blueprint=blueprint,
+            status=Request.STATUS_IN_PROGRESS,
+            fulfulling_user=user,
+        )
+        character = user.profile.main_character
+        character.corporation_id = EveCorporationInfoFactory().corporation_id
+        character.save()
+        for name in [
+            "requests_fulfillable_by_user",
+            "requests_being_fulfilled_by_user",
+        ]:
+            with self.subTest(name):
+                # when
+                qs = getattr(Request.objects.all(), name)(user)
+                # then
+                self.assertCountEqual(qs, [])
+
 
 class TestRequestManager_PersonalBlueprints(NoSocketsTestCase):
     @classmethod

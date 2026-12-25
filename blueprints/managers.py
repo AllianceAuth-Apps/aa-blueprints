@@ -391,7 +391,10 @@ class RequestQuerySet(models.QuerySet):
         ).filter(
             (
                 Q(blueprint__owner__corporation__corporation_id__in=corporation_ids)
-                | Q(blueprint__owner__character__pk__in=character_ownership_pks)
+                | Q(
+                    blueprint__owner__corporation=None,
+                    blueprint__owner__character__pk__in=character_ownership_pks,
+                )
             )
             & Q(closed_at=None)
             & Q(status=self.model.STATUS_OPEN)
@@ -413,7 +416,10 @@ class RequestQuerySet(models.QuerySet):
         ).filter(
             (
                 Q(blueprint__owner__corporation__corporation_id__in=corporation_ids)
-                | Q(blueprint__owner__character__pk__in=character_ownership_pks)
+                | Q(
+                    blueprint__owner__corporation=None,
+                    blueprint__owner__character__pk__in=character_ownership_pks,
+                )
             )
             & Q(closed_at=None)
             & Q(status=self.model.STATUS_IN_PROGRESS)
