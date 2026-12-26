@@ -9,8 +9,7 @@ Please note we have a code of conduct, please follow it in all your interactions
 
 1. Update the README.md with details of changes to installation instructions or the feature set;
    this includes screenshots if applicable.
-2. Add an appropriate entry in CHANGELOG.md.
-3. You may merge the Pull Request in once you have the sign-off of another developer, or if you
+2. You may merge the Pull Request in once you have the sign-off of another developer, or if you
    do not have permission to do that, you may request the reviewer to merge it for you.
 
 ## Code of Conduct
@@ -70,7 +69,7 @@ further defined and clarified by project maintainers.
 ### Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported by contacting the project lead via discord (`@Myrhea#1024`). All
+reported by contacting the maintainer at <erik.kalkoken@gmail.com>. All
 complaints will be reviewed and investigated and will result in a response that
 is deemed necessary and appropriate to the circumstances. The project team is
 obligated to maintain confidentiality with regard to the reporter of an incident.
