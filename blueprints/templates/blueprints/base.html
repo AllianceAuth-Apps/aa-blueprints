@@ -37,8 +37,8 @@
     {% endif %}
     {% if perms.blueprints.add_personal_blueprint_owner or perms.blueprints.add_corporate_blueprint_owner %}
         <li class="nav-item">
-            <a class="nav-link {% navactive request 'blueprints:manage_blueprints' %}" href="{% url 'blueprints:manage_blueprints' %}">
-                {% translate "Manage Blueprints" %}
+            <a class="nav-link {% navactive request 'blueprints:owners' %}" href="{% url 'blueprints:owners' %}">
+                {% translate "Owners" %}
             </a>
         </li>
     {% endif %}

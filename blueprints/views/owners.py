@@ -31,10 +31,10 @@ from blueprints.views._common import page_context
         "blueprints.add_corporate_blueprint_owner",
     )
 )
-def manage_blueprints(request: HttpRequest):
+def owners(request: HttpRequest):
     """Render the page for adding and removing blueprint owners."""
-    context = page_context(request, _("Manage Blueprints"))
-    return render(request, "blueprints/manage_blueprints.html", context)
+    context = page_context(request, _("Owners"))
+    return render(request, "blueprints/owners.html", context)
 
 
 @login_required
@@ -139,7 +139,7 @@ def add_corporation_blueprint_owner(request: HttpRequest, token: Token):
                 ),
                 title=f"{__title__}: blueprint owner added: {corporation_name}",
             )
-    return redirect("blueprints:manage_blueprints")
+    return redirect("blueprints:owners")
 
 
 @login_required
@@ -201,7 +201,7 @@ def add_personal_blueprint_owner(request: HttpRequest, token: Token):
                     f"{owner.eve_character_strict.character_name}"
                 ),
             )
-    return redirect("blueprints:manage_blueprints")
+    return redirect("blueprints:owners")
 
 
 @login_required
@@ -221,4 +221,4 @@ def remove_owner(request: HttpRequest, owner_id: int):
         request,
         _("%(owner)s has been removed as a blueprint owner.") % {"owner": owner_name},
     )
-    return redirect("blueprints:manage_blueprints")
+    return redirect("blueprints:owners")

@@ -19,7 +19,7 @@ $(document).ready(function () {
     });
 
     /* dataTable def */
-    $("#table-manage-blueprints").DataTable({
+    $("#table-owners").DataTable({
         ajax: {
             url: listUserOwnerUrl,
             dataSrc: "",

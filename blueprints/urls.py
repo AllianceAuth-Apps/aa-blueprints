@@ -5,9 +5,9 @@ from django.urls import path
 from blueprints.views import (
     _common,
     library,
-    manage_blueprints,
     my_requests,
     open_requests,
+    owners,
 )
 
 app_name = "blueprints"
@@ -16,11 +16,7 @@ urlpatterns = [
     path("", library.index, name="index"),
     path("my_requests", my_requests.my_requests, name="my_requests"),
     path("open_requests", open_requests.open_requests, name="open_requests"),
-    path(
-        "manage_blueprints",
-        manage_blueprints.manage_blueprints,
-        name="manage_blueprints",
-    ),
+    path("owners", owners.owners, name="owners"),
     path(
         "modals/view_blueprint",
         library.view_blueprint_modal,
@@ -33,22 +29,22 @@ urlpatterns = [
     ),
     path(
         "owners/add/character",
-        manage_blueprints.add_personal_blueprint_owner,
+        owners.add_personal_blueprint_owner,
         name="add_personal_blueprint_owner",
     ),
     path(
         "owners/add/corporation",
-        manage_blueprints.add_corporation_blueprint_owner,
+        owners.add_corporation_blueprint_owner,
         name="add_corporate_blueprint_owner",
     ),
     path(
         "owners/user",
-        manage_blueprints.list_user_owners,
+        owners.list_user_owners,
         name="list_user_owners",
     ),
     path(
         "owners/<int:owner_id>/remove",
-        manage_blueprints.remove_owner,
+        owners.remove_owner,
         name="remove_owner",
     ),
     path("blueprints", library.BlueprintListJson.as_view(), name="list_blueprints"),

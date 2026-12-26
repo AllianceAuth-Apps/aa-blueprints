@@ -151,7 +151,7 @@ class TestPages(NoSocketsTestCase):
     PAGES = {
         "my_requests": ["request_blueprints"],
         "open_requests": ["manage_requests"],
-        "manage_blueprints": [
+        "owners": [
             "add_personal_blueprint_owner",
             "add_corporate_blueprint_owner",
         ],
@@ -188,12 +188,12 @@ class TestPages(NoSocketsTestCase):
                     self.assertEqual(response.status_code, 302)
 
     def test_should_show_add_buttons_with_permission_only(self):
-        names = self.PAGES["manage_blueprints"]
+        names = self.PAGES["owners"]
         for permission in names:
             with self.subTest(permission=permission):
                 self._login_with("basic_access", permission)
                 # when
-                response = self.client.get(reverse("blueprints:manage_blueprints"))
+                response = self.client.get(reverse("blueprints:owners"))
                 # then
                 content = response.content.decode()
                 for name in names:

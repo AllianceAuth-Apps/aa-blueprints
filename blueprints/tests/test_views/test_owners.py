@@ -15,14 +15,14 @@ from blueprints.tests.test_views._base import (
     RequestWorkflowTestCase,
 )
 from blueprints.tests.testdata.factory import BlueprintFactory, OwnerCharacterFactory
-from blueprints.views.manage_blueprints import (
+from blueprints.views.owners import (
     add_corporation_blueprint_owner,
     add_personal_blueprint_owner,
     list_user_owners,
     remove_owner,
 )
 
-VIEWS_PATH = "blueprints.views.manage_blueprints"
+VIEWS_PATH = "blueprints.views.owners"
 
 
 class TestManageOwners(BlueprintsDataTestCase):
@@ -57,7 +57,7 @@ class TestManageOwners(BlueprintsDataTestCase):
         # given
         self.client.force_login(self.user_owner)
         # when
-        response = self.client.get(reverse("blueprints:manage_blueprints"))
+        response = self.client.get(reverse("blueprints:owners"))
         # then
         self.assertContains(response, 'id="modalRemoveOwner"')
 
@@ -69,7 +69,7 @@ class TestManageOwners(BlueprintsDataTestCase):
         request.user = self.user_owner
         response = remove_owner(request, self.owner.pk)
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:manage_blueprints"))
+        self.assertEqual(response.url, reverse("blueprints:owners"))
         self.assertTrue(mock_messages.info.called)
         self.assertEqual(Owner.objects.filter(pk=self.owner.pk).first(), None)
 
@@ -143,7 +143,7 @@ class TestAddCorporationBlueprintOwner(TestCase):
         response = self._add_corporate_blueprint_owner()
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:manage_blueprints"))
+        self.assertEqual(response.url, reverse("blueprints:owners"))
         self.assertTrue(mock_messages.info.called)
         self.assertTrue(mock_notify_admins.called)
         owner = Owner.objects.first()
@@ -166,7 +166,7 @@ class TestAddCorporationBlueprintOwner(TestCase):
         response = self._add_corporate_blueprint_owner()
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:manage_blueprints"))
+        self.assertEqual(response.url, reverse("blueprints:owners"))
         self.assertTrue(mock_messages.info.called)
         self.assertFalse(mock_notify_admins.called)
         owner = Owner.objects.first()
@@ -265,7 +265,7 @@ class TestAddPersonalBlueprintOwner(TestCase):
         response = self._add_personal_blueprint_owner()
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:manage_blueprints"))
+        self.assertEqual(response.url, reverse("blueprints:owners"))
         self.assertTrue(mock_messages.info.called)
         self.assertTrue(mock_notify_admins.called)
         owner = Owner.objects.first()
@@ -292,7 +292,7 @@ class TestAddPersonalBlueprintOwner(TestCase):
         response = self._add_personal_blueprint_owner()
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:manage_blueprints"))
+        self.assertEqual(response.url, reverse("blueprints:owners"))
         self.assertTrue(mock_messages.info.called)
         self.assertFalse(mock_notify_admins.called)
         owner = Owner.objects.first()

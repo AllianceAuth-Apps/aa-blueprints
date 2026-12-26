@@ -22,7 +22,7 @@ class TestBlueprintLibraryMenuItem(NoSocketsTestCase):
 
     def test_should_highlight_menu_item_on_all_pages(self):
         user = UserMainFactory(permissions__=["blueprints.basic_access"])
-        for page in ["index", "my_requests", "open_requests", "manage_blueprints"]:
+        for page in ["index", "my_requests", "open_requests", "owners"]:
             with self.subTest(page=page):
                 # given
                 request = RequestFactory().get(reverse(f"blueprints:{page}"))
