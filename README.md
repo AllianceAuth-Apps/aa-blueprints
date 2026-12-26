@@ -121,7 +121,7 @@ Give your users access to the app. See [Permissions](#permissions) for details.
 
 ### Step 8 - Add blueprints
 
-Finally, open the app and add your first blueprints with the buttons in the top right corner:
+Finally, open the app, go to the **Owners** page and add your first blueprints with the buttons in the top right corner:
 
 - **Add Corporation Blueprints**: Select a character that is a director of the corporation
 - **Add My Blueprints**: Select the character whose blueprints you want to share
