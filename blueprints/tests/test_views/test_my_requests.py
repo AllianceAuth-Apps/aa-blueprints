@@ -15,7 +15,7 @@ from blueprints.tests.test_views._base import (
 )
 from blueprints.tests.testdata.factory import RequestFactory as BlueprintRequestFactory
 
-VIEWS_PATH = "blueprints.views.my_requests"
+VIEWS_PATH = "blueprints.views._common"
 
 
 class TestListUserRequests(RequestListsTestCase):
@@ -60,6 +60,7 @@ class TestCancelRequest(RequestWorkflowTestCase):
         response = self.client.post(f"/blueprints/requests/{user_request.pk}/cancel")
         # then
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blueprints:my_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_CANCELLED)
@@ -92,25 +93,3 @@ class TestCancelRequest(RequestWorkflowTestCase):
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_OPEN)
         self.assertIsNone(user_request.closed_at)
-
-    @patch(VIEWS_PATH + ".messages")
-    def test_should_mark_request_as_cancelled_by_owner(self, mock_messages):
-        # given
-        user_request = Request.objects.create(
-            blueprint=self.blueprint,
-            runs=None,
-            requesting_user=self.user_requestor,
-            status=Request.STATUS_IN_PROGRESS,
-        )
-        self.client.force_login(self.user_owner)
-        # when
-        response = self.client.post(f"/blueprints/requests/{user_request.pk}/cancel")
-        # then
-        self.assertEqual(response.status_code, 302)
-        self.assertTrue(mock_messages.info.called)
-        user_request.refresh_from_db()
-        self.assertEqual(user_request.status, Request.STATUS_CANCELLED)
-        self.assertIsNone(user_request.fulfulling_user)
-        self.assertEqual(notification_count(self.user_requestor), 1)
-        self.assertEqual(notification_count(self.user_owner), 0)
-        self.assertEqual(notification_count(self.user_other_approver), 1)

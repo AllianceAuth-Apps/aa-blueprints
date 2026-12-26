@@ -53,14 +53,20 @@ class TestNameEscaping(NameEscapingTestCase):
 
 class TestRequestAccess(RequestWorkflowTestCase):
     @patch("blueprints.views.open_requests.messages")
-    @patch("blueprints.views.my_requests.messages")
+    @patch("blueprints.views._common.messages")
     def test_should_refuse_changes_by_manager_of_other_corporation(
         self, mock_messages_cancel, mock_messages
     ):
         user = UserMainFactory(
             permissions__=["blueprints.basic_access", "blueprints.manage_requests"],
         )
-        for action in ("fulfill", "in_progress", "open", "cancel"):
+        for action in (
+            "request_fulfilled",
+            "request_in_progress",
+            "request_open",
+            "request_cancelled",
+            "open_request_cancelled",
+        ):
             with self.subTest(action=action):
                 # given
                 user_request = BlueprintRequestFactory(
@@ -69,7 +75,7 @@ class TestRequestAccess(RequestWorkflowTestCase):
                 self.client.force_login(user)
                 # when
                 response = self.client.post(
-                    f"/blueprints/requests/{user_request.pk}/{action}"
+                    reverse(f"blueprints:{action}", args=[user_request.pk])
                 )
                 # then
                 self.assertEqual(response.status_code, 404)

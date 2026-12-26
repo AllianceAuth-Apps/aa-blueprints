@@ -31,7 +31,7 @@
         Object.assign(blueprintsSettings, {
             openRequestListUrl: '{% url "blueprints:list_open_requests" %}',
             inProgressRequestUrl: '{% url "blueprints:request_in_progress" request_id=12345 %}',
-            cancelRequestUrl: '{% url "blueprints:request_cancelled" request_id=12345 %}',
+            cancelRequestUrl: '{% url "blueprints:open_request_cancelled" request_id=12345 %}',
             openRequestUrl: '{% url "blueprints:request_open" request_id=12345 %}',
             fulfillRequestUrl: '{% url "blueprints:request_fulfilled" request_id=12345 %}',
             viewRequestModalUrl: '{% url "blueprints:view_request_modal" %}'

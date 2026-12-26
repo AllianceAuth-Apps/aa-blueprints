@@ -76,6 +76,11 @@ urlpatterns = [
         name="request_cancelled",
     ),
     path(
+        "open_requests/<int:request_id>/cancel",
+        open_requests.mark_open_request_cancelled,
+        name="open_request_cancelled",
+    ),
+    path(
         "list_blueprints_ffd",
         library.list_blueprints_ffd,
         name="list_blueprints_ffd",

@@ -59,6 +59,7 @@ class TestMarkRequest(RequestWorkflowTestCase):
         )
         # then
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blueprints:open_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_IN_PROGRESS)
@@ -80,6 +81,7 @@ class TestMarkRequest(RequestWorkflowTestCase):
         response = self.client.post(f"/blueprints/requests/{user_request.pk}/fulfill")
         # then
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blueprints:open_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_FULFILLED)
@@ -103,6 +105,7 @@ class TestMarkRequest(RequestWorkflowTestCase):
         response = self.client.post(f"/blueprints/requests/{user_request.pk}/open")
         # then
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blueprints:open_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_OPEN)
@@ -110,3 +113,44 @@ class TestMarkRequest(RequestWorkflowTestCase):
         self.assertEqual(notification_count(self.user_requestor), 1)
         self.assertEqual(notification_count(self.user_owner), 0)
         self.assertEqual(notification_count(self.user_other_approver), 1)
+
+    @patch("blueprints.views._common.messages")
+    def test_should_mark_request_as_cancelled_by_owner(self, mock_messages):
+        # given
+        user_request = Request.objects.create(
+            blueprint=self.blueprint,
+            runs=None,
+            requesting_user=self.user_requestor,
+            status=Request.STATUS_IN_PROGRESS,
+        )
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.post(
+            reverse("blueprints:open_request_cancelled", args=[user_request.pk])
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blueprints:open_requests"))
+        self.assertTrue(mock_messages.info.called)
+        user_request.refresh_from_db()
+        self.assertEqual(user_request.status, Request.STATUS_CANCELLED)
+        self.assertIsNone(user_request.fulfulling_user)
+        self.assertEqual(notification_count(self.user_requestor), 1)
+        self.assertEqual(notification_count(self.user_owner), 0)
+        self.assertEqual(notification_count(self.user_other_approver), 1)
+
+    def test_should_not_cancel_request_without_permission(self):
+        # given the requestor, who may only cancel it from the other page
+        user_request = BlueprintRequestFactory(
+            blueprint=self.blueprint, requesting_user=self.user_requestor
+        )
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.post(
+            reverse("blueprints:open_request_cancelled", args=[user_request.pk])
+        )
+        # then
+        self.assertEqual(response.status_code, 302)
+        self.assertNotEqual(response.url, reverse("blueprints:open_requests"))
+        user_request.refresh_from_db()
+        self.assertEqual(user_request.status, Request.STATUS_OPEN)

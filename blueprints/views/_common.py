@@ -2,6 +2,7 @@
 
 from typing import Any
 
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Q
@@ -85,6 +86,33 @@ def get_request_or_404(user: User, request_id: int) -> Request:
         ),
         pk=request_id,
     )
+
+
+def cancel_request(request: HttpRequest, request_id: int) -> None:
+    """Cancel a blueprint request and inform the users about the result."""
+    user_request = get_request_or_404(request.user, request_id)
+    is_completed = user_request.mark_request(
+        user=request.user,
+        status=Request.STATUS_CANCELLED,
+        closed=True,
+        can_requestor_edit=True,
+    )
+    if is_completed:
+        if request.user == user_request.requesting_user:
+            user_request.notify_request_canceled_by_requestor()
+        else:
+            user_request.notify_request_canceled_by_approver(request.user)
+        messages.info(
+            request,
+            _("The request for %(blueprint)s has been closed as cancelled.")
+            % {"blueprint": user_request.blueprint.eve_type.name},
+        )
+    else:
+        messages.error(
+            request,
+            _("Cancelling the request for %(blueprint)s has failed.")
+            % {"blueprint": user_request.blueprint.eve_type.name},
+        )
 
 
 @login_required

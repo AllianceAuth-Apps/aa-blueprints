@@ -574,6 +574,7 @@ class TestCreateRequest(RequestWorkflowTestCase):
         )
         # then
         self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.url, reverse("blueprints:index"))
         self.assertTrue(mock_messages.info.called)
         user_request = Request.objects.filter(blueprint=self.blueprint).first()
         self.assertEqual(user_request.status, Request.STATUS_OPEN)

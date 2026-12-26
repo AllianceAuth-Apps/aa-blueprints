@@ -11,6 +11,7 @@ from allianceauth.authentication.decorators import permissions_required
 
 from blueprints.models import Request
 from blueprints.views._common import (
+    cancel_request,
     convert_request_for_template,
     get_request_or_404,
     page_context,
@@ -63,7 +64,7 @@ def mark_request_fulfilled(request: HttpRequest, request_id: int):
             _("Fulfilling the request for %(blueprint)s has failed.")
             % {"blueprint": user_request.blueprint.eve_type.name},
         )
-    return redirect("blueprints:index")
+    return redirect("blueprints:open_requests")
 
 
 @login_required
@@ -88,7 +89,7 @@ def mark_request_in_progress(request: HttpRequest, request_id: int):
             _("Marking the request for %(blueprint)s as in progress has failed.")
             % {"blueprint": user_request.blueprint.eve_type.name},
         )
-    return redirect("blueprints:index")
+    return redirect("blueprints:open_requests")
 
 
 @login_required
@@ -113,4 +114,13 @@ def mark_request_open(request: HttpRequest, request_id: int):
             _("Re-opening the request for %(blueprint)s has failed.")
             % {"blueprint": user_request.blueprint.eve_type.name},
         )
-    return redirect("blueprints:index")
+    return redirect("blueprints:open_requests")
+
+
+@login_required
+@permissions_required("blueprints.manage_requests")
+@require_POST
+def mark_open_request_cancelled(request: HttpRequest, request_id: int):
+    """Cancel a request from the page with the open requests."""
+    cancel_request(request, request_id)
+    return redirect("blueprints:open_requests")

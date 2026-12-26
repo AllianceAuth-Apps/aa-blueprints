@@ -1,6 +1,5 @@
 """Views for the page with the user's own requests."""
 
-from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, JsonResponse
 from django.shortcuts import redirect, render
@@ -11,8 +10,8 @@ from allianceauth.authentication.decorators import permissions_required
 
 from blueprints.models import Request
 from blueprints.views._common import (
+    cancel_request,
     convert_request_for_template,
-    get_request_or_404,
     page_context,
 )
 
@@ -45,28 +44,6 @@ def list_user_requests(request: HttpRequest):
 @permissions_required(["blueprints.basic_access", "blueprints.manage_requests"])
 @require_POST
 def mark_request_cancelled(request: HttpRequest, request_id: int):
-    """Render view to mark a blueprint request a canceled."""
-    user_request = get_request_or_404(request.user, request_id)
-    is_completed = user_request.mark_request(
-        user=request.user,
-        status=Request.STATUS_CANCELLED,
-        closed=True,
-        can_requestor_edit=True,
-    )
-    if is_completed:
-        if request.user == user_request.requesting_user:
-            user_request.notify_request_canceled_by_requestor()
-        else:
-            user_request.notify_request_canceled_by_approver(request.user)
-        messages.info(
-            request,
-            _("The request for %(blueprint)s has been closed as cancelled.")
-            % {"blueprint": user_request.blueprint.eve_type.name},
-        )
-    else:
-        messages.error(
-            request,
-            _("Cancelling the request for %(blueprint)s has failed.")
-            % {"blueprint": user_request.blueprint.eve_type.name},
-        )
-    return redirect("blueprints:index")
+    """Cancel a request from the page with the user's own requests."""
+    cancel_request(request, request_id)
+    return redirect("blueprints:my_requests")

@@ -140,7 +140,7 @@ def add_corporation_blueprint_owner(request: HttpRequest, token: Token):
                 ),
                 title=f"{__title__}: blueprint owner added: {corporation_name}",
             )
-    return redirect("blueprints:index")
+    return redirect("blueprints:manage_blueprints")
 
 
 @login_required
@@ -203,7 +203,7 @@ def add_personal_blueprint_owner(request: HttpRequest, token: Token):
                     f"{owner.eve_character_strict.character_name}"
                 ),
             )
-    return redirect("blueprints:index")
+    return redirect("blueprints:manage_blueprints")
 
 
 @login_required
@@ -223,4 +223,4 @@ def remove_owner(request: HttpRequest, owner_id: int):
         request,
         _("%(owner)s has been removed as a blueprint owner.") % {"owner": owner_name},
     )
-    return redirect("blueprints:index")
+    return redirect("blueprints:manage_blueprints")
