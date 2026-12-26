@@ -177,14 +177,14 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
             if row.owner.corporation:
                 return {
                     "display": format_html(
-                        "<span class='fas fa-briefcase'></span>&nbsp;{}",
+                        "<span class='icon-corporation'></span>&nbsp;{}",
                         row.owner.corporation.corporation_name,
                     ),
                     "sort": row.owner.corporation.corporation_name,
                 }
             return {
                 "display": format_html(
-                    "<span class='fas fa-user'></span>&nbsp;{}",
+                    "<span class='icon-character'></span>&nbsp;{}",
                     row.owner.character.character.character_name,
                 ),
                 "sort": row.owner.character.character.character_name,

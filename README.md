@@ -187,4 +187,6 @@ Contributions are welcome! Please discuss your idea on Discord first.
 
 Many thanks to [Rebecca Claire Murphy](https://gitlab.com/rcmurphy) (aka Myrhea) for creating this app.
 
+The icons for characters and corporations are from [Material Design Icons](https://pictogrammers.com/library/mdi/) by Pictogrammers (Apache 2.0).
+
 "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf.

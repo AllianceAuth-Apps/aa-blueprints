@@ -130,9 +130,9 @@ $(document).ready(function () {
                 render: function (data, type, row) {
                     if (type === "display") {
                         if (row.owner_type === "corporation") {
-                            return '<span class="fas fa-briefcase"></span> ' + data;
+                            return '<span class="icon-corporation"></span> ' + data;
                         } else if (row.owner_type === "character") {
-                            return '<span class="fas fa-user"></span> ' + data;
+                            return '<span class="icon-character"></span> ' + data;
                         } else {
                             return "";
                         }

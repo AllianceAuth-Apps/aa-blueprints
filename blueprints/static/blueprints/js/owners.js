@@ -74,9 +74,9 @@ $(document).ready(function () {
                         var type_display = row.type_display;
 
                         if (row.type === "corporate") {
-                            return '<span class="fas fa-briefcase" aria-label="' + type_display + '" title="' + type_display + '"></span> ' + data;
+                            return '<span class="icon-corporation" aria-label="' + type_display + '" title="' + type_display + '"></span> ' + data;
                         } else if (row.type === "personal") {
-                            return '<span class="fas fa-user" aria-label="' + type_display + '" title="' + type_display + '"></span> ' + data;
+                            return '<span class="icon-character" aria-label="' + type_display + '" title="' + type_display + '"></span> ' + data;
                         } else {
                             return "";
                         }

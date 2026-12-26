@@ -473,8 +473,8 @@ class TestNameEscaping(NameEscapingTestCase):
         self.assertCountEqual(
             [row[3]["display"] for row in data],
             [
-                f"<span class='fas fa-user'></span>&nbsp;{self.CHARACTER}",
-                f"<span class='fas fa-briefcase'></span>&nbsp;{self.CORPORATION}",
+                f"<span class='icon-character'></span>&nbsp;{self.CHARACTER}",
+                f"<span class='icon-corporation'></span>&nbsp;{self.CORPORATION}",
             ],
         )
 
