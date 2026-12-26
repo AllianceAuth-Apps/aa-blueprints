@@ -18,7 +18,7 @@ class TestBlueprintLibraryMenuItem(NoSocketsTestCase):
                 # when
                 result = BlueprintLibraryMenuItem().render(request)
                 # then
-                self.assertIs("Blueprint Library" in result, is_visible)
+                self.assertIs("Blueprints" in result, is_visible)
 
     def test_should_highlight_menu_item_on_all_pages(self):
         user = UserMainFactory(permissions__=["blueprints.basic_access"])
