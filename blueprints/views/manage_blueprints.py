@@ -93,9 +93,8 @@ def add_corporation_blueprint_owner(request: HttpRequest, token: Token):
         messages.error(
             request,
             _(
-                "You can only use your main or alt characters "
-                "to add corporations. "
-                "However, character %s is neither. "
+                "You can only use your main or alt characters. "
+                "However, character %s is neither."
             )
             % token_char.character_name,
         )
@@ -165,9 +164,8 @@ def add_personal_blueprint_owner(request: HttpRequest, token: Token):
         messages.error(
             request,
             _(
-                "You can only use your main or alt characters "
-                "to add corporations. "
-                "However, character %s is neither. "
+                "You can only use your main or alt characters. "
+                "However, character %s is neither."
             )
             % token_char.character_name,
         )
