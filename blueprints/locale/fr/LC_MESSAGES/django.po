@@ -11,193 +11,698 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-12-22 18:36-0500\n"
+"POT-Creation-Date: 2026-12-26 16:27+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
 "Language-Team: French (France) (https://www.transifex.com/alliance-auth/teams/107430/fr_FR/)\n"
+"Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Language: fr_FR\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-#: auth_hooks.py:17 templates/blueprints/base.html:6
-#: templates/blueprints/base.html:11
+#: admin.py:24
+msgid "location name"
+msgstr "nom de l'emplacement"
+
+#: admin.py:43
+msgid "is BPO"
+msgstr "est un BPO"
+
+#: admin.py:48 admin.py:142 admin.py:158
+msgid "yes"
+msgstr "oui"
+
+#: admin.py:49 admin.py:142 admin.py:158
+msgid "no"
+msgstr "non"
+
+#: admin.py:59
+msgid "location flag"
+msgstr "indicateur d'emplacement"
+
+#: admin.py:138
+msgid "has blueprints"
+msgstr "a des blueprints"
+
+#: admin.py:154
+msgid "has name"
+msgstr "a un nom"
+
+#: auth_hooks.py:20
 msgid "Blueprint Library"
 msgstr "Bibliothèque de Blueprint"
 
-#: models.py:475
+#: models.py:358
+msgid "Asset Safety"
+msgstr ""
+
+#: models.py:359
+msgid "Auto Fit"
+msgstr ""
+
+#: models.py:360
+msgid "Bonus"
+msgstr ""
+
+#: models.py:361
+msgid "Booster"
+msgstr ""
+
+#: models.py:362
+msgid "Booster Hold"
+msgstr ""
+
+#: models.py:363
+msgid "Capsule"
+msgstr ""
+
+#: models.py:364
+msgid "Cargo"
+msgstr ""
+
+#: models.py:365
+msgid "Corp Deliveries"
+msgstr ""
+
+#: models.py:366
+msgid "Corp Security Access Group 1"
+msgstr ""
+
+#: models.py:367
+msgid "Corp Security Access Group 2"
+msgstr ""
+
+#: models.py:368
+msgid "Corp Security Access Group 3"
+msgstr ""
+
+#: models.py:369
+msgid "Corp Security Access Group 4"
+msgstr ""
+
+#: models.py:370
+msgid "Corp Security Access Group 5"
+msgstr ""
+
+#: models.py:371
+msgid "Corp Security Access Group 6"
+msgstr ""
+
+#: models.py:372
+msgid "Corp Security Access Group 7"
+msgstr ""
+
+#: models.py:373
+msgid "Crate Loot"
+msgstr ""
+
+#: models.py:374
+msgid "Deliveries"
+msgstr ""
+
+#: models.py:375
+msgid "Drone Bay"
+msgstr ""
+
+#: models.py:376
+msgid "Dust Battle"
+msgstr ""
+
+#: models.py:377
+msgid "Dust Databank"
+msgstr ""
+
+#: models.py:378
+msgid "Fighter Bay"
+msgstr ""
+
+#: models.py:379
+msgid "Fighter Tube 0"
+msgstr ""
+
+#: models.py:380
+msgid "Fighter Tube 1"
+msgstr ""
+
+#: models.py:381
+msgid "Fighter Tube 2"
+msgstr ""
+
+#: models.py:382
+msgid "Fighter Tube 3"
+msgstr ""
+
+#: models.py:383
+msgid "Fighter Tube 4"
+msgstr ""
+
+#: models.py:384
+msgid "Fleet Hangar"
+msgstr ""
+
+#: models.py:385
+msgid "Frigate escape bay Hangar"
+msgstr ""
+
+#: models.py:386
+msgid "Hangar"
+msgstr ""
+
+#: models.py:387
+msgid "Hangar All"
+msgstr ""
+
+#: models.py:388
+msgid "High power slot 1"
+msgstr ""
+
+#: models.py:389
+msgid "High power slot 2"
+msgstr ""
+
+#: models.py:390
+msgid "High power slot 3"
+msgstr ""
+
+#: models.py:391
+msgid "High power slot 4"
+msgstr ""
+
+#: models.py:392
+msgid "High power slot 5"
+msgstr ""
+
+#: models.py:393
+msgid "High power slot 6"
+msgstr ""
+
+#: models.py:394
+msgid "High power slot 7"
+msgstr ""
+
+#: models.py:395
+msgid "High power slot 8"
+msgstr ""
+
+#: models.py:396
+msgid "Hidden Modifiers"
+msgstr ""
+
+#: models.py:397
+msgid "Implant"
+msgstr ""
+
+#: models.py:398
+msgid "Impounded"
+msgstr ""
+
+#: models.py:401
+msgid "This item was put into a junkyard through reprocessing."
+msgstr ""
+
+#: models.py:405
+msgid "This item was put into a junkyard through being trashed by its owner."
+msgstr ""
+
+#: models.py:407
+msgid "Low power slot 1"
+msgstr ""
+
+#: models.py:408
+msgid "Low power slot 2"
+msgstr ""
+
+#: models.py:409
+msgid "Low power slot 3"
+msgstr ""
+
+#: models.py:410
+msgid "Low power slot 4"
+msgstr ""
+
+#: models.py:411
+msgid "Low power slot 5"
+msgstr ""
+
+#: models.py:412
+msgid "Low power slot 6"
+msgstr ""
+
+#: models.py:413
+msgid "Low power slot 7"
+msgstr ""
+
+#: models.py:414
+msgid "Low power slot 8"
+msgstr ""
+
+#: models.py:415
+msgid "Locked item, can not be moved unless unlocked"
+msgstr ""
+
+#: models.py:416
+msgid "Medium power slot 1"
+msgstr ""
+
+#: models.py:417
+msgid "Medium power slot 2"
+msgstr ""
+
+#: models.py:418
+msgid "Medium power slot 3"
+msgstr ""
+
+#: models.py:419
+msgid "Medium power slot 4"
+msgstr ""
+
+#: models.py:420
+msgid "Medium power slot 5"
+msgstr ""
+
+#: models.py:421
+msgid "Medium power slot 6"
+msgstr ""
+
+#: models.py:422
+msgid "Medium power slot 7"
+msgstr ""
+
+#: models.py:423
+msgid "Medium power slot 8"
+msgstr ""
+
+#: models.py:424
+msgid "Office Folder"
+msgstr ""
+
+#: models.py:425
+msgid "Pilot"
+msgstr ""
+
+#: models.py:426
+msgid "Planet Surface"
+msgstr ""
+
+#: models.py:427
+msgid "Quafe Bay"
+msgstr ""
+
+#: models.py:428
+msgid "Quantum Core Room"
+msgstr ""
+
+#: models.py:429
+msgid "Reward"
+msgstr ""
+
+#: models.py:430
+msgid "Rig power slot 1"
+msgstr ""
+
+#: models.py:431
+msgid "Rig power slot 2"
+msgstr ""
+
+#: models.py:432
+msgid "Rig power slot 3"
+msgstr ""
+
+#: models.py:433
+msgid "Rig power slot 4"
+msgstr ""
+
+#: models.py:434
+msgid "Rig power slot 5"
+msgstr ""
+
+#: models.py:435
+msgid "Rig power slot 6"
+msgstr ""
+
+#: models.py:436
+msgid "Rig power slot 7"
+msgstr ""
+
+#: models.py:437
+msgid "Rig power slot 8"
+msgstr ""
+
+#: models.py:438
+msgid "Secondary Storage"
+msgstr ""
+
+#: models.py:439
+msgid "Service Slot 0"
+msgstr ""
+
+#: models.py:440
+msgid "Service Slot 1"
+msgstr ""
+
+#: models.py:441
+msgid "Service Slot 2"
+msgstr ""
+
+#: models.py:442
+msgid "Service Slot 3"
+msgstr ""
+
+#: models.py:443
+msgid "Service Slot 4"
+msgstr ""
+
+#: models.py:444
+msgid "Service Slot 5"
+msgstr ""
+
+#: models.py:445
+msgid "Service Slot 6"
+msgstr ""
+
+#: models.py:446
+msgid "Service Slot 7"
+msgstr ""
+
+#: models.py:447
+msgid "Ship Hangar"
+msgstr ""
+
+#: models.py:448
+msgid "Ship Offline"
+msgstr ""
+
+#: models.py:449
+msgid "Skill"
+msgstr ""
+
+#: models.py:450
+msgid "Skill In Training"
+msgstr ""
+
+#: models.py:451
+msgid "Specialized Ammo Hold"
+msgstr ""
+
+#: models.py:454
+msgid "Specialized Command Center Hold"
+msgstr ""
+
+#: models.py:456
+msgid "Specialized Fuel Bay"
+msgstr ""
+
+#: models.py:457
+msgid "Specialized Gas Hold"
+msgstr ""
+
+#: models.py:460
+msgid "Specialized Industrial Ship Hold"
+msgstr ""
+
+#: models.py:464
+msgid "Specialized Large Ship Hold"
+msgstr ""
+
+#: models.py:468
+msgid "Specialized Material Bay"
+msgstr ""
+
+#: models.py:472
+msgid "Specialized Medium Ship Hold"
+msgstr ""
+
+#: models.py:476
+msgid "Specialized Mineral Hold"
+msgstr ""
+
+#: models.py:478
+msgid "Specialized Ore Hold"
+msgstr ""
+
+#: models.py:481
+msgid "Specialized Planetary Commodities Hold"
+msgstr ""
+
+#: models.py:485
+msgid "Specialized Salvage Hold"
+msgstr ""
+
+#: models.py:487
+msgid "Specialized Ship Hold"
+msgstr ""
+
+#: models.py:490
+msgid "Specialized Small Ship Hold"
+msgstr ""
+
+#: models.py:492
+msgid "Structure Active"
+msgstr ""
+
+#: models.py:493
+msgid "Structure Fuel"
+msgstr ""
+
+#: models.py:494
+msgid "Structure Inactive"
+msgstr ""
+
+#: models.py:495
+msgid "Structure Offline"
+msgstr ""
+
+#: models.py:496
+msgid "Sub System Bay"
+msgstr ""
+
+#: models.py:497
+msgid "Sub System Slot 0"
+msgstr ""
+
+#: models.py:498
+msgid "Sub System Slot 1"
+msgstr ""
+
+#: models.py:499
+msgid "Sub System Slot 2"
+msgstr ""
+
+#: models.py:500
+msgid "Sub System Slot 3"
+msgstr ""
+
+#: models.py:501
+msgid "Sub System Slot 4"
+msgstr ""
+
+#: models.py:502
+msgid "Sub System Slot 5"
+msgstr ""
+
+#: models.py:503
+msgid "Sub System Slot 6"
+msgstr ""
+
+#: models.py:504
+msgid "Sub System Slot 7"
+msgstr ""
+
+#: models.py:505
+msgid "Unlocked item, can be moved"
+msgstr ""
+
+#: models.py:506
+msgid "Wallet"
+msgstr ""
+
+#: models.py:507
+msgid "Wardrobe"
+msgstr ""
+
+#: models.py:508
+msgid "undefined"
+msgstr ""
+
+#: models.py:604
 msgid "Manufacturing"
 msgstr "Fabrication"
 
-#: models.py:476
+#: models.py:605
 msgid "Researching Technology"
 msgstr "Recherche technologique"
 
-#: models.py:477
+#: models.py:606
 msgid "Researching Time Efficiency"
 msgstr "Recherche de l'efficacité du temps"
 
-#: models.py:478
+#: models.py:607
 msgid "Researching Material Efficiency"
 msgstr "Recherche d'efficacité matérielle"
 
-#: models.py:479
+#: models.py:608
 msgid "Copying"
 msgstr "Copie"
 
-#: models.py:480
+#: models.py:609
 msgid "Duplicating"
 msgstr "Duplication"
 
-#: models.py:481
+#: models.py:610
 msgid "Reverse Engineering"
 msgstr "Ingénierie inverse"
 
-#: models.py:482
+#: models.py:611
 msgid "Inventing"
 msgstr "Inventer"
 
-#: models.py:483
+#: models.py:612
 msgid "Reacting"
 msgstr "Réagir"
+
+#: models.py:800
+msgctxt "request status"
+msgid "Open"
+msgstr "Ouverte"
+
+#: models.py:801
+msgctxt "request status"
+msgid "In Progress"
+msgstr "En cours"
+
+#: models.py:802
+msgctxt "request status"
+msgid "Fulfilled"
+msgstr "Satisfaite"
+
+#: models.py:803
+msgctxt "request status"
+msgid "Cancelled"
+msgstr "Annulée"
+
+#: templates/blueprints/base.html:17
+msgid "Add My Blueprints"
+msgstr "Ajouter Mes Blueprints"
+
+#: templates/blueprints/base.html:24
+msgid "Add Corporation Blueprints"
+msgstr "Ajouter des plans de construction de société"
+
+#: templates/blueprints/bundles/settings.html:26
+msgid "All"
+msgstr "Tous"
+
+#: templates/blueprints/bundles/settings.html:27
+msgid "Filter by"
+msgstr "Filtrer par"
+
+#: templates/blueprints/bundles/settings.html:28
+msgid "Location"
+msgstr "Emplacement"
+
+#: templates/blueprints/bundles/settings.html:29
+msgid "Requestable?"
+msgstr "Demande possible ?"
+
+#: templates/blueprints/bundles/settings.html:30
+#: templates/blueprints/partials/tabs/libary.html:12
+msgid "Owner"
+msgstr "Propriétaire"
+
+#: templates/blueprints/bundles/settings.html:31
+msgid "Is BPO?"
+msgstr "C'est BPO ?"
+
+#: templates/blueprints/bundles/settings.html:32
+msgid "In use?"
+msgstr "En cours d'utilisation ?"
+
+#: templates/blueprints/bundles/settings.html:33
+msgid "In use"
+msgstr "En cours d'utilisation"
+
+#: templates/blueprints/bundles/settings.html:34 views/regular_views.py:204
+msgid "Yes"
+msgstr "Oui"
+
+#: templates/blueprints/bundles/settings.html:35
+#: templates/blueprints/modals/view_blueprint_content.html:7
+msgid "View Blueprint"
+msgstr "Voir le Plan"
+
+#: templates/blueprints/bundles/settings.html:36
+msgid "Mark Request as Cancelled"
+msgstr "Marquer la demande comme annulée"
+
+#: templates/blueprints/bundles/settings.html:37
+msgid "Mark Request as Fulfilled"
+msgstr "Marquer la demande comme exécutée"
+
+#: templates/blueprints/bundles/settings.html:38
+msgid "Mark Request as In Progress"
+msgstr "Marquer la demande comme en cours"
+
+#: templates/blueprints/bundles/settings.html:39
+msgid "Mark Request as Open"
+msgstr "Marquer la demande comme ouverte"
+
+#: templates/blueprints/bundles/settings.html:40
+#: templates/blueprints/modals/view_blueprint_content.html:30
+#: templates/blueprints/modals/view_blueprint_content.html:104
+msgid "Create Request"
+msgstr "Créer une demande"
+
+#: templates/blueprints/bundles/settings.html:41
+#: templates/blueprints/modals/view_request_content.html:52
+msgid "Max"
+msgstr "Max."
+
+#: templates/blueprints/bundles/settings.html:42
+msgid "Request Information"
+msgstr "Informations sur la demande"
+
+#: templates/blueprints/bundles/settings.html:43
+msgid "Remove Blueprints"
+msgstr "Supprimer les Blueprints"
+
+#: templates/blueprints/bundles/settings.html:44
+msgid "Error"
+msgstr "Erreur"
+
+#: templates/blueprints/bundles/settings.html:45
+msgid "The details could not be loaded. Please reload the page and try again."
+msgstr ""
+"Les détails n'ont pas pu être chargés. Veuillez recharger la page et "
+"réessayer."
 
 #: templates/blueprints/index.html:11
 msgid "Library"
 msgstr "Bibliothèque"
 
-#: templates/blueprints/index.html:15
+#: templates/blueprints/index.html:17
 msgid "My Requests"
 msgstr "Mes demandes"
 
-#: templates/blueprints/index.html:21
+#: templates/blueprints/index.html:24
 msgid "Open Requests"
 msgstr "Demandes ouvertes"
 
-#: templates/blueprints/index.html:30
+#: templates/blueprints/index.html:34
 msgid "Manage Blueprints"
 msgstr "Gérer les Blueprints"
 
-#: templates/blueprints/index.html:41 templates/blueprints/index.html:71
-#: templates/blueprints/index.html:89
-msgid "Type"
-msgstr "Type"
+#: templates/blueprints/modals/modal_dialog.html:9
+#: templates/blueprints/modals/modal_dialog.html:20
+#: templates/blueprints/modals/view_blueprint_content.html:6
+#: templates/blueprints/modals/view_blueprint_content.html:115
+#: templates/blueprints/modals/view_request_content.html:6
+#: templates/blueprints/modals/view_request_content.html:59
+msgid "Close"
+msgstr "Fermer"
 
-#: templates/blueprints/index.html:42
-msgid "Quantity"
-msgstr "Quantité"
-
-#: templates/blueprints/index.html:42
-msgid "Qty"
-msgstr "Qté"
-
-#: templates/blueprints/index.html:43
-msgid "Owner"
-msgstr "Propriétaire"
-
-#: templates/blueprints/index.html:44
-#: templates/blueprints/modals/view_blueprint_content.html:38
-#: templates/blueprints/modals/view_request_content.html:25
-msgid "Material Efficiency"
-msgstr "Efficacité des"
-
-#. Translators: Abbreviation for "Material Efficiency"
-#: templates/blueprints/index.html:46
-msgid "ME"
-msgstr "MOI"
-
-#: templates/blueprints/index.html:48
-#: templates/blueprints/modals/view_blueprint_content.html:42
-#: templates/blueprints/modals/view_request_content.html:29
-msgid "Time Efficiency"
-msgstr "Efficacité temps"
-
-#. Translators: Abbreviation for "Time Efficiency"
-#: templates/blueprints/index.html:50
-msgid "TE"
-msgstr "TE"
-
-#: templates/blueprints/index.html:52
-msgid "Original"
-msgstr "Originale"
-
-#: templates/blueprints/index.html:53
-msgid "Runs Remaining"
-msgstr "Exécutions restantes"
-
-#: templates/blueprints/index.html:59
-msgid "Blueprints in use are highlighted in blue."
-msgstr "Les plans utilisés sont mis en surbrillance en bleu."
-
-#: templates/blueprints/index.html:72 templates/blueprints/index.html:90
-#: templates/blueprints/modals/view_blueprint_content.html:59
-#: templates/blueprints/modals/view_request_content.html:33
-msgid "Runs"
-msgstr "Fonctionne"
-
-#: templates/blueprints/index.html:73 templates/blueprints/index.html:92
-msgid "Requested From"
-msgstr "Demandé de"
-
-#: templates/blueprints/index.html:91
-msgid "Requestor"
-msgstr "Demandeur"
-
-#: templates/blueprints/index.html:109
-msgid "Add My Blueprints"
-msgstr "Ajouter Mes Blueprints"
-
-#: templates/blueprints/index.html:114
-msgid "Add Corporation Blueprints"
-msgstr "Ajouter des plans de construction de société"
-
-#: templates/blueprints/index.html:122
-msgid "Name"
-msgstr "Nom"
-
-#: templates/blueprints/index.html:172
-msgid "Location"
-msgstr "Emplacement"
-
-#: templates/blueprints/index.html:173
-msgid "Is BPO?"
-msgstr "C'est BPO ?"
-
-#: templates/blueprints/index.html:174
-msgid "View Blueprint"
-msgstr "Voir le Plan"
-
-#: templates/blueprints/index.html:175
-msgid "Mark Request as Cancelled"
-msgstr "Marquer la demande comme annulée"
-
-#: templates/blueprints/index.html:176
-msgid "Mark Request as Fulfilled"
-msgstr "Marquer la demande comme exécutée"
-
-#: templates/blueprints/index.html:177
-msgid "Mark Request as In Progress"
-msgstr "Marquer la demande comme en cours"
-
-#: templates/blueprints/index.html:178
-msgid "Mark Request as Open"
-msgstr "Marquer la demande comme ouverte"
-
-#: templates/blueprints/index.html:179
-#: templates/blueprints/modals/view_blueprint_content.html:26
-#: templates/blueprints/modals/view_blueprint_content.html:93
-msgid "Create Request"
-msgstr "Créer une demande"
-
-#: templates/blueprints/index.html:180
-msgid "Request Information"
-msgstr "Demande d'information"
-
-#: templates/blueprints/index.html:181
-msgid "Remove Blueprints"
-msgstr "Supprimer les Blueprints"
-
-#: templates/blueprints/modals/modal_dialog.html:13
+#: templates/blueprints/modals/modal_dialog.html:10
+#: templates/blueprints/modals/modal_dialog.html:15
 msgid "Loading..."
 msgstr "Chargement..."
 
@@ -205,160 +710,232 @@ msgstr "Chargement..."
 msgid "Summary"
 msgstr "Résumé"
 
-#: templates/blueprints/modals/view_blueprint_content.html:21
+#: templates/blueprints/modals/view_blueprint_content.html:23
 msgid "Current Job"
 msgstr "Travail actuel"
 
-#: templates/blueprints/modals/view_blueprint_content.html:34
-#: templates/blueprints/modals/view_request_content.html:21
-msgid "Blueprint Location"
-msgstr "Emplacement du plan"
+#: templates/blueprints/modals/view_blueprint_content.html:39
+msgid "Location name"
+msgstr "Nom de l'emplacement"
+
+#: templates/blueprints/modals/view_blueprint_content.html:43
+msgid "Location detail"
+msgstr "Détail de l'emplacement"
+
+#: templates/blueprints/modals/view_blueprint_content.html:47
+#: templates/blueprints/modals/view_request_content.html:30
+#: templates/blueprints/partials/tabs/libary.html:13
+msgid "Material Efficiency"
+msgstr "Efficacité matérielle"
 
 #: templates/blueprints/modals/view_blueprint_content.html:51
+#: templates/blueprints/modals/view_request_content.html:38
+#: templates/blueprints/partials/tabs/libary.html:17
+msgid "Time Efficiency"
+msgstr "Efficacité temporelle"
+
+#: templates/blueprints/modals/view_blueprint_content.html:56
+#: templates/blueprints/partials/tabs/libary.html:22
+msgid "Runs Remaining"
+msgstr "Cycles restants"
+
+#: templates/blueprints/modals/view_blueprint_content.html:66
 msgid "Activity"
 msgstr "Activité"
 
-#: templates/blueprints/modals/view_blueprint_content.html:55
+#: templates/blueprints/modals/view_blueprint_content.html:70
 msgid "Installer"
 msgstr "Installateur"
 
-#: templates/blueprints/modals/view_blueprint_content.html:63
+#: templates/blueprints/modals/view_blueprint_content.html:74
+#: templates/blueprints/modals/view_blueprint_content.html:98
+#: templates/blueprints/modals/view_request_content.html:46
+#: templates/blueprints/partials/tabs/libary.html:22
+#: templates/blueprints/partials/tabs/open-requests.html:11
+#: templates/blueprints/partials/tabs/user-requests.html:11
+msgid "Runs"
+msgstr "Cycles"
+
+#: templates/blueprints/modals/view_blueprint_content.html:78
 msgid "Start Date"
 msgstr "Date de début"
 
-#: templates/blueprints/modals/view_blueprint_content.html:67
+#: templates/blueprints/modals/view_blueprint_content.html:82
 msgid "End Date"
 msgstr "Date de fin"
 
-#: templates/blueprints/modals/view_request_content.html:10
+#: templates/blueprints/modals/view_blueprint_content.html:100
+msgid "Leave blank for maximum runs."
+msgstr "Laisser vide pour le nombre maximal de cycles."
+
+#: templates/blueprints/modals/view_request_content.html:7
 msgid "View Request"
 msgstr "Voir la demande"
 
-#: templates/blueprints/modals/view_request_content.html:17
+#: templates/blueprints/modals/view_request_content.html:13
 msgid "Blueprint Type"
 msgstr "Type de plan"
 
-#: validators.py:8
-#, python-format
-msgid "%(value)s is not a valid material efficiency"
-msgstr "%(value)s n'est pas une efficacité matérielle valide"
+#: templates/blueprints/modals/view_request_content.html:22
+msgid "Blueprint Location"
+msgstr "Emplacement du plan"
 
-#: validators.py:16
-#, python-format
-msgid "%(value)s is not a valid time efficiency"
-msgstr "%(value)s n'est pas une efficacité temporelle valide"
+#: templates/blueprints/partials/tabs/libary.html:10
+#: templates/blueprints/partials/tabs/open-requests.html:10
+#: templates/blueprints/partials/tabs/user-requests.html:10
+msgid "Type"
+msgstr "Type"
 
-#: views.py:72 views.py:157
+#: templates/blueprints/partials/tabs/libary.html:11
+#: templates/blueprints/partials/tabs/manage-blueprints.html:10
+msgid "Quantity"
+msgstr "Quantité"
+
+#: templates/blueprints/partials/tabs/libary.html:11
+msgid "Qty"
+msgstr "Qté"
+
+#. Translators: Abbreviation for "Material Efficiency"
+#: templates/blueprints/partials/tabs/libary.html:15
+msgid "ME"
+msgstr "ME"
+
+#. Translators: Abbreviation for "Time Efficiency"
+#: templates/blueprints/partials/tabs/libary.html:19
+msgid "TE"
+msgstr "TE"
+
+#: templates/blueprints/partials/tabs/libary.html:21
+msgid "Blueprint Original"
+msgstr "Plan original"
+
+#: templates/blueprints/partials/tabs/libary.html:21
+msgid "BPO"
+msgstr "BPO"
+
+#: templates/blueprints/partials/tabs/manage-blueprints.html:9
+msgid "Name"
+msgstr "Nom"
+
+#: templates/blueprints/partials/tabs/open-requests.html:12
+msgid "Requestor"
+msgstr "Demandeur"
+
+#: templates/blueprints/partials/tabs/open-requests.html:13
+#: templates/blueprints/partials/tabs/user-requests.html:12
+msgid "Requested From"
+msgstr "Demandé à"
+
+#: validators.py:13
+#, python-format
+msgid "%s is not a valid material efficiency"
+msgstr "%s n'est pas une efficacité matérielle valide"
+
+#: validators.py:19
+#, python-format
+msgid "%s is not a valid time efficiency"
+msgstr "%s n'est pas une efficacité temporelle valide"
+
+#: views/blueprint_list.py:161 views/regular_views.py:363
+msgid "(Unknown)"
+msgstr "(Inconnu)"
+
+#: views/regular_views.py:47
+msgid "Blueprints"
+msgstr "Blueprints"
+
+#: views/regular_views.py:77 views/regular_views.py:149
 #, python-format
 msgid ""
 "You can only use your main or alt characters to add corporations. However, "
 "character %s is neither. "
 msgstr ""
-"Vous ne pouvez utiliser vos caractères principaux ou alt que pour ajouter "
-"des sociétés. Cependant, le caractère %s n'est ni l'un ni l'autre."
+"Vous ne pouvez utiliser que votre personnage principal ou vos personnages "
+"secondaires pour ajouter des corporations. Cependant, le personnage %s n'est"
+" ni l'un ni l'autre."
 
-#: views.py:105
+#: views/regular_views.py:106
 #, python-format
 msgid ""
 "%(corporation)s has been added with %(character)s as sync character. We have"
-" started fetching blueprints for this corporation. You will receive a report"
-" once the process is finished."
+" started fetching blueprints for this corporation."
 msgstr ""
-"%(corporation)s a été ajouté avec %(character)s comme caractère de "
-"synchronisation. Nous avons commencé à chercher des plans pour cette "
-"société. Vous recevrez un rapport une fois le processus terminé."
+"%(corporation)s a été ajoutée avec %(character)s comme personnage de "
+"synchronisation. Nous avons commencé à récupérer les blueprints de cette "
+"corporation."
 
-#: views.py:121
-#, python-format
-msgid ""
-"%(corporation)s was added as new corporate blueprint owner by %(user)s."
-msgstr ""
-"%(corporation)s a été ajouté en tant que nouveau propriétaire de plan "
-"d'entreprise par %(user)s."
-
-#: views.py:182
+#: views/regular_views.py:169
 #, python-format
 msgid ""
 "%(character)s has been added. We have started fetching blueprints for this "
-"character. You will receive a report once the process is finished."
+"character."
 msgstr ""
-"%(character)s a été ajouté. Nous avons commencé à chercher des plans pour ce"
-" personnage. Vous recevrez un rapport une fois le processus terminé."
+"%(character)s a été ajouté. Nous avons commencé à récupérer les blueprints "
+"de ce personnage."
 
-#: views.py:196
-#, python-format
-msgid "%(character)s was added as a new personal blueprint owner."
-msgstr ""
-"%(character)s a été ajouté en tant que nouveau propriétaire de plan "
-"personnel."
-
-#: views.py:218
-msgid "Yes"
-msgstr "Oui"
-
-#: views.py:220
+#: views/regular_views.py:204
 msgid "No"
 msgstr "Non"
 
-#: views.py:315
+#: views/regular_views.py:215
+msgid "(no access)"
+msgstr "(aucun accès)"
+
+#: views/regular_views.py:264
 msgid "Corporate"
 msgstr "Corporate"
 
-#: views.py:319
+#: views/regular_views.py:268
 msgid "Personal"
 msgstr "Personnel"
 
-#: views.py:365
+#: views/regular_views.py:337
 #, python-format
 msgid "A copy of %(blueprint)s has been requested."
 msgstr "Une copie de %(blueprint)s a été demandée."
 
-#: views.py:481
+#: views/regular_views.py:437
 #, python-format
 msgid "The request for %(blueprint)s has been closed as fulfilled."
 msgstr "La demande de %(blueprint)s a été clôturée comme satisfaite."
 
-#: views.py:490
+#: views/regular_views.py:443
 #, python-format
 msgid "Fulfilling the request for %(blueprint)s has failed."
 msgstr "L'exécution de la demande pour %(blueprint)s a échoué."
 
-#: views.py:509
+#: views/regular_views.py:462
 #, python-format
 msgid "The request for %(blueprint)s has been marked as in progress."
 msgstr "La demande de %(blueprint)s a été marquée comme étant en cours."
 
-#: views.py:519
+#: views/regular_views.py:468
 #, python-format
 msgid "Marking the request for %(blueprint)s as in progress has failed."
 msgstr ""
 "Le marquage de la demande pour %(blueprint)s comme étant en cours a échoué."
 
-#: views.py:538
+#: views/regular_views.py:487
 #, python-format
 msgid "The request for %(blueprint)s has been re-opened."
 msgstr "La demande de %(blueprint)s a été rouverte."
 
-#: views.py:546
+#: views/regular_views.py:493
 #, python-format
 msgid "Re-opening the request for %(blueprint)s has failed."
 msgstr "La réouverture de la demande pour %(blueprint)s a échoué."
 
-#: views.py:570
+#: views/regular_views.py:518
 #, python-format
 msgid "The request for %(blueprint)s has been closed as cancelled."
 msgstr "La demande de %(blueprint)s a été clôturée comme annulée."
 
-#: views.py:579
+#: views/regular_views.py:524
 #, python-format
 msgid "Cancelling the request for %(blueprint)s has failed."
 msgstr "L'annulation de la demande pour %(blueprint)s a échoué."
 
-#: views.py:610
+#: views/regular_views.py:545
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
 msgstr "%(owner)s a été supprimé en tant que propriétaire du Blueprint."
-
-#: views.py:617
-msgid "Removing the blueprint owner has failed."
-msgstr "La suppression du propriétaire du Blueprint a échoué."
