@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 19:26+0100\n"
+"POT-Creation-Date: 2026-12-26 22:06+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
 "Language-Team: Russian (https://www.transifex.com/alliance-auth/teams/107430/"
@@ -56,530 +56,530 @@ msgstr "есть название"
 msgid "Blueprints"
 msgstr "Чертежи"
 
-#: models.py:358
+#: models.py:357
 msgid "Asset Safety"
 msgstr ""
 
-#: models.py:359
+#: models.py:358
 msgid "Auto Fit"
 msgstr ""
 
-#: models.py:360
+#: models.py:359
 msgid "Bonus"
 msgstr ""
 
-#: models.py:361
+#: models.py:360
 msgid "Booster"
 msgstr ""
 
-#: models.py:362
+#: models.py:361
 msgid "Booster Hold"
 msgstr ""
 
-#: models.py:363
+#: models.py:362
 msgid "Capsule"
 msgstr ""
 
-#: models.py:364
+#: models.py:363
 msgid "Cargo"
 msgstr ""
 
-#: models.py:365
+#: models.py:364
 msgid "Corp Deliveries"
 msgstr ""
 
-#: models.py:366
+#: models.py:365
 msgid "Corp Security Access Group 1"
 msgstr ""
 
-#: models.py:367
+#: models.py:366
 msgid "Corp Security Access Group 2"
 msgstr ""
 
-#: models.py:368
+#: models.py:367
 msgid "Corp Security Access Group 3"
 msgstr ""
 
-#: models.py:369
+#: models.py:368
 msgid "Corp Security Access Group 4"
 msgstr ""
 
-#: models.py:370
+#: models.py:369
 msgid "Corp Security Access Group 5"
 msgstr ""
 
-#: models.py:371
+#: models.py:370
 msgid "Corp Security Access Group 6"
 msgstr ""
 
-#: models.py:372
+#: models.py:371
 msgid "Corp Security Access Group 7"
 msgstr ""
 
-#: models.py:373
+#: models.py:372
 msgid "Crate Loot"
 msgstr ""
 
-#: models.py:374
+#: models.py:373
 msgid "Deliveries"
 msgstr ""
 
-#: models.py:375
+#: models.py:374
 msgid "Drone Bay"
 msgstr ""
 
-#: models.py:376
+#: models.py:375
 msgid "Dust Battle"
 msgstr ""
 
-#: models.py:377
+#: models.py:376
 msgid "Dust Databank"
 msgstr ""
 
-#: models.py:378
+#: models.py:377
 msgid "Fighter Bay"
 msgstr ""
 
-#: models.py:379
+#: models.py:378
 msgid "Fighter Tube 0"
 msgstr ""
 
-#: models.py:380
+#: models.py:379
 msgid "Fighter Tube 1"
 msgstr ""
 
-#: models.py:381
+#: models.py:380
 msgid "Fighter Tube 2"
 msgstr ""
 
-#: models.py:382
+#: models.py:381
 msgid "Fighter Tube 3"
 msgstr ""
 
-#: models.py:383
+#: models.py:382
 msgid "Fighter Tube 4"
 msgstr ""
 
-#: models.py:384
+#: models.py:383
 msgid "Fleet Hangar"
 msgstr ""
 
-#: models.py:385
+#: models.py:384
 msgid "Frigate escape bay Hangar"
 msgstr ""
 
-#: models.py:386
+#: models.py:385
 msgid "Hangar"
 msgstr ""
 
-#: models.py:387
+#: models.py:386
 msgid "Hangar All"
 msgstr ""
 
-#: models.py:388
+#: models.py:387
 msgid "High power slot 1"
 msgstr ""
 
-#: models.py:389
+#: models.py:388
 msgid "High power slot 2"
 msgstr ""
 
-#: models.py:390
+#: models.py:389
 msgid "High power slot 3"
 msgstr ""
 
-#: models.py:391
+#: models.py:390
 msgid "High power slot 4"
 msgstr ""
 
-#: models.py:392
+#: models.py:391
 msgid "High power slot 5"
 msgstr ""
 
-#: models.py:393
+#: models.py:392
 msgid "High power slot 6"
 msgstr ""
 
-#: models.py:394
+#: models.py:393
 msgid "High power slot 7"
 msgstr ""
 
-#: models.py:395
+#: models.py:394
 msgid "High power slot 8"
 msgstr ""
 
-#: models.py:396
+#: models.py:395
 msgid "Hidden Modifiers"
 msgstr ""
 
-#: models.py:397
+#: models.py:396
 msgid "Implant"
 msgstr ""
 
-#: models.py:398
+#: models.py:397
 msgid "Impounded"
 msgstr ""
 
-#: models.py:401
+#: models.py:400
 msgid "This item was put into a junkyard through reprocessing."
 msgstr ""
 
-#: models.py:405
+#: models.py:404
 msgid "This item was put into a junkyard through being trashed by its owner."
 msgstr ""
 
-#: models.py:407
+#: models.py:406
 msgid "Low power slot 1"
 msgstr ""
 
-#: models.py:408
+#: models.py:407
 msgid "Low power slot 2"
 msgstr ""
 
-#: models.py:409
+#: models.py:408
 msgid "Low power slot 3"
 msgstr ""
 
-#: models.py:410
+#: models.py:409
 msgid "Low power slot 4"
 msgstr ""
 
-#: models.py:411
+#: models.py:410
 msgid "Low power slot 5"
 msgstr ""
 
-#: models.py:412
+#: models.py:411
 msgid "Low power slot 6"
 msgstr ""
 
-#: models.py:413
+#: models.py:412
 msgid "Low power slot 7"
 msgstr ""
 
-#: models.py:414
+#: models.py:413
 msgid "Low power slot 8"
 msgstr ""
 
-#: models.py:415
+#: models.py:414
 msgid "Locked item, can not be moved unless unlocked"
 msgstr ""
 
-#: models.py:416
+#: models.py:415
 msgid "Medium power slot 1"
 msgstr ""
 
-#: models.py:417
+#: models.py:416
 msgid "Medium power slot 2"
 msgstr ""
 
-#: models.py:418
+#: models.py:417
 msgid "Medium power slot 3"
 msgstr ""
 
-#: models.py:419
+#: models.py:418
 msgid "Medium power slot 4"
 msgstr ""
 
-#: models.py:420
+#: models.py:419
 msgid "Medium power slot 5"
 msgstr ""
 
-#: models.py:421
+#: models.py:420
 msgid "Medium power slot 6"
 msgstr ""
 
-#: models.py:422
+#: models.py:421
 msgid "Medium power slot 7"
 msgstr ""
 
-#: models.py:423
+#: models.py:422
 msgid "Medium power slot 8"
 msgstr ""
 
-#: models.py:424
+#: models.py:423
 msgid "Office Folder"
 msgstr ""
 
-#: models.py:425
+#: models.py:424
 msgid "Pilot"
 msgstr ""
 
-#: models.py:426
+#: models.py:425
 msgid "Planet Surface"
 msgstr ""
 
-#: models.py:427
+#: models.py:426
 msgid "Quafe Bay"
 msgstr ""
 
-#: models.py:428
+#: models.py:427
 msgid "Quantum Core Room"
 msgstr ""
 
-#: models.py:429
+#: models.py:428
 msgid "Reward"
 msgstr ""
 
-#: models.py:430
+#: models.py:429
 msgid "Rig power slot 1"
 msgstr ""
 
-#: models.py:431
+#: models.py:430
 msgid "Rig power slot 2"
 msgstr ""
 
-#: models.py:432
+#: models.py:431
 msgid "Rig power slot 3"
 msgstr ""
 
-#: models.py:433
+#: models.py:432
 msgid "Rig power slot 4"
 msgstr ""
 
-#: models.py:434
+#: models.py:433
 msgid "Rig power slot 5"
 msgstr ""
 
-#: models.py:435
+#: models.py:434
 msgid "Rig power slot 6"
 msgstr ""
 
-#: models.py:436
+#: models.py:435
 msgid "Rig power slot 7"
 msgstr ""
 
-#: models.py:437
+#: models.py:436
 msgid "Rig power slot 8"
 msgstr ""
 
-#: models.py:438
+#: models.py:437
 msgid "Secondary Storage"
 msgstr ""
 
-#: models.py:439
+#: models.py:438
 msgid "Service Slot 0"
 msgstr ""
 
-#: models.py:440
+#: models.py:439
 msgid "Service Slot 1"
 msgstr ""
 
-#: models.py:441
+#: models.py:440
 msgid "Service Slot 2"
 msgstr ""
 
-#: models.py:442
+#: models.py:441
 msgid "Service Slot 3"
 msgstr ""
 
-#: models.py:443
+#: models.py:442
 msgid "Service Slot 4"
 msgstr ""
 
-#: models.py:444
+#: models.py:443
 msgid "Service Slot 5"
 msgstr ""
 
-#: models.py:445
+#: models.py:444
 msgid "Service Slot 6"
 msgstr ""
 
-#: models.py:446
+#: models.py:445
 msgid "Service Slot 7"
 msgstr ""
 
-#: models.py:447
+#: models.py:446
 msgid "Ship Hangar"
 msgstr ""
 
-#: models.py:448
+#: models.py:447
 msgid "Ship Offline"
 msgstr ""
 
-#: models.py:449
+#: models.py:448
 msgid "Skill"
 msgstr ""
 
-#: models.py:450
+#: models.py:449
 msgid "Skill In Training"
 msgstr ""
 
-#: models.py:451
+#: models.py:450
 msgid "Specialized Ammo Hold"
 msgstr ""
 
-#: models.py:454
+#: models.py:453
 msgid "Specialized Command Center Hold"
 msgstr ""
 
-#: models.py:456
+#: models.py:455
 msgid "Specialized Fuel Bay"
 msgstr ""
 
-#: models.py:457
+#: models.py:456
 msgid "Specialized Gas Hold"
 msgstr ""
 
-#: models.py:460
+#: models.py:459
 msgid "Specialized Industrial Ship Hold"
 msgstr ""
 
-#: models.py:464
+#: models.py:463
 msgid "Specialized Large Ship Hold"
 msgstr ""
 
-#: models.py:468
+#: models.py:467
 msgid "Specialized Material Bay"
 msgstr ""
 
-#: models.py:472
+#: models.py:471
 msgid "Specialized Medium Ship Hold"
 msgstr ""
 
-#: models.py:476
+#: models.py:475
 msgid "Specialized Mineral Hold"
 msgstr ""
 
-#: models.py:478
+#: models.py:477
 msgid "Specialized Ore Hold"
 msgstr ""
 
-#: models.py:481
+#: models.py:480
 msgid "Specialized Planetary Commodities Hold"
 msgstr ""
 
-#: models.py:485
+#: models.py:484
 msgid "Specialized Salvage Hold"
 msgstr ""
 
-#: models.py:487
+#: models.py:486
 msgid "Specialized Ship Hold"
 msgstr ""
 
-#: models.py:490
+#: models.py:489
 msgid "Specialized Small Ship Hold"
 msgstr ""
 
-#: models.py:492
+#: models.py:491
 msgid "Structure Active"
 msgstr ""
 
-#: models.py:493
+#: models.py:492
 msgid "Structure Fuel"
 msgstr ""
 
-#: models.py:494
+#: models.py:493
 msgid "Structure Inactive"
 msgstr ""
 
-#: models.py:495
+#: models.py:494
 msgid "Structure Offline"
 msgstr ""
 
-#: models.py:496
+#: models.py:495
 msgid "Sub System Bay"
 msgstr ""
 
-#: models.py:497
+#: models.py:496
 msgid "Sub System Slot 0"
 msgstr ""
 
-#: models.py:498
+#: models.py:497
 msgid "Sub System Slot 1"
 msgstr ""
 
-#: models.py:499
+#: models.py:498
 msgid "Sub System Slot 2"
 msgstr ""
 
-#: models.py:500
+#: models.py:499
 msgid "Sub System Slot 3"
 msgstr ""
 
-#: models.py:501
+#: models.py:500
 msgid "Sub System Slot 4"
 msgstr ""
 
-#: models.py:502
+#: models.py:501
 msgid "Sub System Slot 5"
 msgstr ""
 
-#: models.py:503
+#: models.py:502
 msgid "Sub System Slot 6"
 msgstr ""
 
-#: models.py:504
+#: models.py:503
 msgid "Sub System Slot 7"
 msgstr ""
 
-#: models.py:505
+#: models.py:504
 msgid "Unlocked item, can be moved"
 msgstr ""
 
-#: models.py:506
+#: models.py:505
 msgid "Wallet"
 msgstr ""
 
-#: models.py:507
+#: models.py:506
 msgid "Wardrobe"
 msgstr ""
 
-#: models.py:508
+#: models.py:507
 msgid "undefined"
 msgstr ""
 
-#: models.py:611
+#: models.py:610
 msgid "Manufacturing"
 msgstr "Производство"
 
-#: models.py:612
+#: models.py:611
 msgid "Researching Technology"
 msgstr "Исследовательские технологии"
 
-#: models.py:613
+#: models.py:612
 msgid "Researching Time Efficiency"
 msgstr "Исследование эффективности времени"
 
-#: models.py:614
+#: models.py:613
 msgid "Researching Material Efficiency"
 msgstr "Исследование эффективности материалов"
 
-#: models.py:615
+#: models.py:614
 msgid "Copying"
 msgstr "Копирование"
 
-#: models.py:616
+#: models.py:615
 msgid "Duplicating"
 msgstr "Дублирование"
 
-#: models.py:617
+#: models.py:616
 msgid "Reverse Engineering"
 msgstr "Обратное проектирование"
 
-#: models.py:618
+#: models.py:617
 msgid "Inventing"
 msgstr "Изобретение"
 
-#: models.py:619
+#: models.py:618
 msgid "Reacting"
 msgstr "Реакция"
 
-#: models.py:807
+#: models.py:806
 msgctxt "request status"
 msgid "Open"
 msgstr "Открыт"
 
-#: models.py:808
+#: models.py:807
 msgctxt "request status"
 msgid "In Progress"
 msgstr "Выполняется"
 
-#: models.py:809
+#: models.py:808
 msgctxt "request status"
 msgid "Fulfilled"
 msgstr "Выполнен"
 
-#: models.py:810
+#: models.py:809
 msgctxt "request status"
 msgid "Cancelled"
 msgstr "Отменён"
@@ -593,12 +593,12 @@ msgid "My Requests"
 msgstr "Мои запросы"
 
 #
-#: templates/blueprints/base.html:31 views/manage_requests.py:26
+#: templates/blueprints/base.html:34 views/manage_requests.py:26
 msgid "Manage Requests"
 msgstr "Управление запросами"
 
 #
-#: templates/blueprints/base.html:41 views/owners.py:36
+#: templates/blueprints/base.html:44 views/owners.py:36
 msgid "Owners"
 msgstr "Владельцы"
 
@@ -629,13 +629,15 @@ msgstr "Количество"
 msgid "Qty"
 msgstr "Кол-во"
 
-#: templates/blueprints/library.html:16 templates/blueprints/library.html:53
+#: templates/blueprints/library.html:16 templates/blueprints/library.html:54
+#: templates/blueprints/modals/view_blueprint_content.html:21
+#: templates/blueprints/modals/view_request_content.html:22
 msgid "Owner"
 msgstr "Владелец"
 
 #: templates/blueprints/library.html:17
-#: templates/blueprints/modals/view_blueprint_content.html:47
-#: templates/blueprints/modals/view_request_content.html:30
+#: templates/blueprints/modals/view_blueprint_content.html:33
+#: templates/blueprints/modals/view_request_content.html:39
 msgid "Material Efficiency"
 msgstr "Эффективность материалов"
 
@@ -645,8 +647,8 @@ msgid "ME"
 msgstr "ME"
 
 #: templates/blueprints/library.html:21
-#: templates/blueprints/modals/view_blueprint_content.html:51
-#: templates/blueprints/modals/view_request_content.html:38
+#: templates/blueprints/modals/view_blueprint_content.html:37
+#: templates/blueprints/modals/view_request_content.html:47
 msgid "Time Efficiency"
 msgstr "Эффективность времени"
 
@@ -664,48 +666,52 @@ msgid "BPO"
 msgstr "BPO"
 
 #: templates/blueprints/library.html:26
-#: templates/blueprints/modals/view_blueprint_content.html:56
+#: templates/blueprints/modals/view_blueprint_content.html:42
 msgid "Runs Remaining"
 msgstr "Осталось прогонов"
 
 #: templates/blueprints/library.html:26
 #: templates/blueprints/manage_requests.html:15
-#: templates/blueprints/modals/view_blueprint_content.html:74
-#: templates/blueprints/modals/view_blueprint_content.html:98
-#: templates/blueprints/modals/view_request_content.html:46
+#: templates/blueprints/modals/view_blueprint_content.html:63
+#: templates/blueprints/modals/view_request_content.html:55
 #: templates/blueprints/my_requests.html:15
 msgid "Runs"
 msgstr "Прогоны"
 
-#: templates/blueprints/library.html:50
+#: templates/blueprints/library.html:51
 msgid "Filter by"
 msgstr "Фильтровать по"
 
-#: templates/blueprints/library.html:51
+#: templates/blueprints/library.html:52
 msgid "Location"
 msgstr "Местоположение"
 
-#: templates/blueprints/library.html:52
+#: templates/blueprints/library.html:53
 msgid "Requestable?"
 msgstr "Можно запросить?"
 
-#: templates/blueprints/library.html:54
+#: templates/blueprints/library.html:55
 msgid "Is BPO?"
 msgstr "Является ли BPO?"
 
-#: templates/blueprints/library.html:55
+#: templates/blueprints/library.html:56
 msgid "In use?"
 msgstr "Используется?"
 
-#: templates/blueprints/library.html:56
+#: templates/blueprints/library.html:57
 msgid "In use"
 msgstr "Используется"
 
-#: templates/blueprints/library.html:57 views/library.py:249
+#: templates/blueprints/library.html:58 views/library.py:254
 msgid "Yes"
 msgstr "Да"
 
-#: templates/blueprints/library.html:58
+#: templates/blueprints/library.html:59
+#: templates/blueprints/modals/view_blueprint_content.html:7
+msgid "Request Blueprint Copy"
+msgstr "Запросить копию чертежа"
+
+#: templates/blueprints/library.html:60
 #: templates/blueprints/modals/view_blueprint_content.html:7
 msgid "View Blueprint"
 msgstr "Просмотр чертежа"
@@ -738,7 +744,7 @@ msgid "Mark Request as Open"
 msgstr "Пометить запрос как открытый"
 
 #: templates/blueprints/manage_requests.html:45
-#: templates/blueprints/modals/view_request_content.html:52
+#: templates/blueprints/modals/view_request_content.html:61
 #: templates/blueprints/my_requests.html:38
 msgid "Max"
 msgstr "Макс."
@@ -757,12 +763,12 @@ msgstr "Отменить запрос"
 #: templates/blueprints/modals/cancel_request.html:17
 #: templates/blueprints/modals/cancel_request.html:28
 #: templates/blueprints/modals/modal_dialog.html:9
-#: templates/blueprints/modals/modal_dialog.html:20
+#: templates/blueprints/modals/modal_dialog.html:22
 #: templates/blueprints/modals/remove_owner.html:17
 #: templates/blueprints/modals/view_blueprint_content.html:6
-#: templates/blueprints/modals/view_blueprint_content.html:115
+#: templates/blueprints/modals/view_blueprint_content.html:95
 #: templates/blueprints/modals/view_request_content.html:6
-#: templates/blueprints/modals/view_request_content.html:59
+#: templates/blueprints/modals/view_request_content.html:68
 msgid "Close"
 msgstr "Закрыть"
 
@@ -771,8 +777,8 @@ msgid "Are you sure you want to cancel this request? This can't be undone."
 msgstr ""
 "Вы действительно хотите отменить этот запрос? Это действие нельзя отменить."
 
-#: templates/blueprints/modals/modal_dialog.html:10
-#: templates/blueprints/modals/modal_dialog.html:15
+#: templates/blueprints/modals/modal_dialog.html:11
+#: templates/blueprints/modals/modal_dialog.html:17
 msgid "Loading..."
 msgstr "Загрузка..."
 
@@ -798,56 +804,70 @@ msgstr "Отмена"
 msgid "Remove"
 msgstr "Удалить"
 
+#: templates/blueprints/modals/view_blueprint_content.html:14
+msgctxt "blueprint"
+msgid "Details"
+msgstr "Подробности"
+
 #: templates/blueprints/modals/view_blueprint_content.html:17
-msgid "Summary"
-msgstr "Резюме"
+#: templates/blueprints/modals/view_request_content.html:13
+msgid "Blueprint Type"
+msgstr "Тип чертежа"
 
-#: templates/blueprints/modals/view_blueprint_content.html:23
-msgid "Current Job"
-msgstr "Текущее задание"
-
-#: templates/blueprints/modals/view_blueprint_content.html:30
-#: templates/blueprints/modals/view_blueprint_content.html:104
-msgid "Create Request"
-msgstr "Создать запрос"
-
-#: templates/blueprints/modals/view_blueprint_content.html:39
+#: templates/blueprints/modals/view_blueprint_content.html:25
 msgid "Location name"
 msgstr "Название местоположения"
 
-#: templates/blueprints/modals/view_blueprint_content.html:43
+#: templates/blueprints/modals/view_blueprint_content.html:29
 msgid "Location detail"
 msgstr "Подробности местоположения"
 
-#: templates/blueprints/modals/view_blueprint_content.html:66
+#: templates/blueprints/modals/view_blueprint_content.html:51
+msgid "Current Job"
+msgstr "Текущее задание"
+
+#: templates/blueprints/modals/view_blueprint_content.html:55
 msgid "Activity"
 msgstr "Деятельность"
 
-#: templates/blueprints/modals/view_blueprint_content.html:70
+#: templates/blueprints/modals/view_blueprint_content.html:59
 msgid "Installer"
 msgstr "Установщик"
 
-#: templates/blueprints/modals/view_blueprint_content.html:78
+#: templates/blueprints/modals/view_blueprint_content.html:67
 msgid "Start Date"
 msgstr "Дата начала"
 
-#: templates/blueprints/modals/view_blueprint_content.html:82
+#: templates/blueprints/modals/view_blueprint_content.html:71
 msgid "End Date"
 msgstr "Дата окончания"
 
-#: templates/blueprints/modals/view_blueprint_content.html:100
+#: templates/blueprints/modals/view_blueprint_content.html:75
+#: views/_common.py:69 views/library.py:170 views/library.py:265
+msgid "(no access)"
+msgstr "(нет доступа)"
+
+#: templates/blueprints/modals/view_blueprint_content.html:77
+msgid "No active job"
+msgstr "Нет активных заданий"
+
+#: templates/blueprints/modals/view_blueprint_content.html:87
+msgid "Runs to request"
+msgstr "Запрашиваемое число прогонов"
+
+#: templates/blueprints/modals/view_blueprint_content.html:89
 msgid "Leave blank for maximum runs."
 msgstr "Оставьте пустым для максимального числа прогонов."
+
+#: templates/blueprints/modals/view_blueprint_content.html:98
+msgid "Create Request"
+msgstr "Создать запрос"
 
 #: templates/blueprints/modals/view_request_content.html:7
 msgid "View Request"
 msgstr "Просмотр запроса"
 
-#: templates/blueprints/modals/view_request_content.html:13
-msgid "Blueprint Type"
-msgstr "Тип чертежа"
-
-#: templates/blueprints/modals/view_request_content.html:22
+#: templates/blueprints/modals/view_request_content.html:31
 msgid "Blueprint Location"
 msgstr "Расположение чертежа"
 
@@ -873,29 +893,21 @@ msgstr "%s не является допустимой эффективность
 msgid "%s is not a valid time efficiency"
 msgstr "%s не является допустимой эффективностью времени"
 
-#: views/_common.py:62 views/library.py:165
-msgid "(Unknown)"
-msgstr "(Неизвестно)"
-
-#: views/_common.py:107
+#: views/_common.py:114
 #, python-format
 msgid "The request for %(blueprint)s has been closed as cancelled."
 msgstr "Запрос на %(blueprint)s был закрыт как отмененный."
 
-#: views/_common.py:113
+#: views/_common.py:120
 #, python-format
 msgid "Cancelling the request for %(blueprint)s has failed."
 msgstr "Не удалось отменить запрос для %(blueprint)s."
 
-#: views/library.py:249
+#: views/library.py:254
 msgid "No"
 msgstr "Нет"
 
-#: views/library.py:260
-msgid "(no access)"
-msgstr "(нет доступа)"
-
-#: views/library.py:336
+#: views/library.py:347
 #, python-format
 msgid "A copy of %(blueprint)s has been requested."
 msgstr "Запрошена копия %(blueprint)s."
@@ -968,6 +980,12 @@ msgstr ""
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
 msgstr "%(owner)s был удален как владелец чертежей."
+
+#~ msgid "Summary"
+#~ msgstr "Резюме"
+
+#~ msgid "(Unknown)"
+#~ msgstr "(Неизвестно)"
 
 #~ msgid "Blueprint Library"
 #~ msgstr "Библиотека схем элементов"
