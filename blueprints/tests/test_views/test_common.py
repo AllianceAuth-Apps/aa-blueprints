@@ -52,7 +52,7 @@ class TestNameEscaping(NameEscapingTestCase):
 
 
 class TestRequestAccess(RequestWorkflowTestCase):
-    @patch("blueprints.views.open_requests.messages")
+    @patch("blueprints.views.manage_requests.messages")
     @patch("blueprints.views._common.messages")
     def test_should_refuse_changes_by_manager_of_other_corporation(
         self, mock_messages_cancel, mock_messages
@@ -65,7 +65,7 @@ class TestRequestAccess(RequestWorkflowTestCase):
             "request_in_progress",
             "request_open",
             "request_cancelled",
-            "open_request_cancelled",
+            "managed_request_cancelled",
         ):
             with self.subTest(action=action):
                 # given
@@ -150,7 +150,7 @@ class TestRequestModal(OtherViewsTestCase):
 class TestPages(NoSocketsTestCase):
     PAGES = {
         "my_requests": ["request_blueprints"],
-        "open_requests": ["manage_requests"],
+        "manage_requests": ["manage_requests"],
         "owners": [
             "add_personal_blueprint_owner",
             "add_corporate_blueprint_owner",
@@ -222,7 +222,7 @@ class TestPages(NoSocketsTestCase):
 
     def test_should_have_modal_to_confirm_cancelling_a_request(self):
         self._login_with("basic_access", "request_blueprints", "manage_requests")
-        for page in ["my_requests", "open_requests"]:
+        for page in ["my_requests", "manage_requests"]:
             with self.subTest(page=page):
                 # when
                 response = self.client.get(reverse(f"blueprints:{page}"))

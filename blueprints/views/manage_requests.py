@@ -1,4 +1,4 @@
-"""Views for the page with open requests."""
+"""Views for the page to manage requests."""
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -21,10 +21,10 @@ from blueprints.views._common import (
 @login_required
 @permissions_required("blueprints.basic_access")
 @permissions_required("blueprints.manage_requests")
-def open_requests(request: HttpRequest):
+def manage_requests(request: HttpRequest):
     """Render the page with the requests the user can work on."""
-    context = page_context(request, _("Open Requests"))
-    return render(request, "blueprints/open_requests.html", context)
+    context = page_context(request, _("Manage Requests"))
+    return render(request, "blueprints/manage_requests.html", context)
 
 
 @login_required
@@ -64,7 +64,7 @@ def mark_request_fulfilled(request: HttpRequest, request_id: int):
             _("Fulfilling the request for %(blueprint)s has failed.")
             % {"blueprint": user_request.blueprint.eve_type.name},
         )
-    return redirect("blueprints:open_requests")
+    return redirect("blueprints:manage_requests")
 
 
 @login_required
@@ -89,7 +89,7 @@ def mark_request_in_progress(request: HttpRequest, request_id: int):
             _("Marking the request for %(blueprint)s as in progress has failed.")
             % {"blueprint": user_request.blueprint.eve_type.name},
         )
-    return redirect("blueprints:open_requests")
+    return redirect("blueprints:manage_requests")
 
 
 @login_required
@@ -114,13 +114,13 @@ def mark_request_open(request: HttpRequest, request_id: int):
             _("Re-opening the request for %(blueprint)s has failed.")
             % {"blueprint": user_request.blueprint.eve_type.name},
         )
-    return redirect("blueprints:open_requests")
+    return redirect("blueprints:manage_requests")
 
 
 @login_required
 @permissions_required("blueprints.manage_requests")
 @require_POST
-def mark_open_request_cancelled(request: HttpRequest, request_id: int):
-    """Cancel a request from the page with the open requests."""
+def cancel_managed_request(request: HttpRequest, request_id: int):
+    """Cancel a request from the page for managing requests."""
     cancel_request(request, request_id)
-    return redirect("blueprints:open_requests")
+    return redirect("blueprints:manage_requests")

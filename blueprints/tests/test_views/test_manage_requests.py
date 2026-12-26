@@ -13,7 +13,7 @@ from blueprints.tests.test_views._base import (
 )
 from blueprints.tests.testdata.factory import RequestFactory as BlueprintRequestFactory
 
-VIEWS_PATH = "blueprints.views.open_requests"
+VIEWS_PATH = "blueprints.views.manage_requests"
 
 
 class TestListOpenRequests(RequestListsTestCase):
@@ -59,7 +59,7 @@ class TestMarkRequest(RequestWorkflowTestCase):
         )
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:open_requests"))
+        self.assertEqual(response.url, reverse("blueprints:manage_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_IN_PROGRESS)
@@ -81,7 +81,7 @@ class TestMarkRequest(RequestWorkflowTestCase):
         response = self.client.post(f"/blueprints/requests/{user_request.pk}/fulfill")
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:open_requests"))
+        self.assertEqual(response.url, reverse("blueprints:manage_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_FULFILLED)
@@ -105,7 +105,7 @@ class TestMarkRequest(RequestWorkflowTestCase):
         response = self.client.post(f"/blueprints/requests/{user_request.pk}/open")
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:open_requests"))
+        self.assertEqual(response.url, reverse("blueprints:manage_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_OPEN)
@@ -126,11 +126,11 @@ class TestMarkRequest(RequestWorkflowTestCase):
         self.client.force_login(self.user_owner)
         # when
         response = self.client.post(
-            reverse("blueprints:open_request_cancelled", args=[user_request.pk])
+            reverse("blueprints:managed_request_cancelled", args=[user_request.pk])
         )
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.url, reverse("blueprints:open_requests"))
+        self.assertEqual(response.url, reverse("blueprints:manage_requests"))
         self.assertTrue(mock_messages.info.called)
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_CANCELLED)
@@ -147,10 +147,10 @@ class TestMarkRequest(RequestWorkflowTestCase):
         self.client.force_login(self.user_requestor)
         # when
         response = self.client.post(
-            reverse("blueprints:open_request_cancelled", args=[user_request.pk])
+            reverse("blueprints:managed_request_cancelled", args=[user_request.pk])
         )
         # then
         self.assertEqual(response.status_code, 302)
-        self.assertNotEqual(response.url, reverse("blueprints:open_requests"))
+        self.assertNotEqual(response.url, reverse("blueprints:manage_requests"))
         user_request.refresh_from_db()
         self.assertEqual(user_request.status, Request.STATUS_OPEN)

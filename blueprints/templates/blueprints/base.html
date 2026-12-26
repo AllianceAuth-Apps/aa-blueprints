@@ -27,8 +27,8 @@
     {% endif %}
     {% if perms.blueprints.manage_requests %}
         <li class="nav-item">
-            <a class="nav-link {% navactive request 'blueprints:open_requests' %}" href="{% url 'blueprints:open_requests' %}">
-                {% translate "Open Requests" %}
+            <a class="nav-link {% navactive request 'blueprints:manage_requests' %}" href="{% url 'blueprints:manage_requests' %}">
+                {% translate "Manage Requests" %}
                 {% if request_count %}
                     <span class="badge text-bg-info">{{ request_count }}</span>
                 {% endif %}

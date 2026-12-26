@@ -5,8 +5,8 @@ from django.urls import path
 from blueprints.views import (
     _common,
     library,
+    manage_requests,
     my_requests,
-    open_requests,
     owners,
 )
 
@@ -15,7 +15,7 @@ app_name = "blueprints"
 urlpatterns = [
     path("", library.index, name="index"),
     path("my_requests", my_requests.my_requests, name="my_requests"),
-    path("open_requests", open_requests.open_requests, name="open_requests"),
+    path("manage_requests", manage_requests.manage_requests, name="manage_requests"),
     path("owners", owners.owners, name="owners"),
     path(
         "modals/view_blueprint",
@@ -49,21 +49,23 @@ urlpatterns = [
     ),
     path("blueprints", library.BlueprintListJson.as_view(), name="list_blueprints"),
     path("requests/user", my_requests.list_user_requests, name="list_user_requests"),
-    path("requests/open", open_requests.list_open_requests, name="list_open_requests"),
+    path(
+        "requests/open", manage_requests.list_open_requests, name="list_open_requests"
+    ),
     path("requests/add", library.create_request, name="create_request"),
     path(
         "requests/<int:request_id>/open",
-        open_requests.mark_request_open,
+        manage_requests.mark_request_open,
         name="request_open",
     ),
     path(
         "requests/<int:request_id>/fulfill",
-        open_requests.mark_request_fulfilled,
+        manage_requests.mark_request_fulfilled,
         name="request_fulfilled",
     ),
     path(
         "requests/<int:request_id>/in_progress",
-        open_requests.mark_request_in_progress,
+        manage_requests.mark_request_in_progress,
         name="request_in_progress",
     ),
     path(
@@ -72,9 +74,9 @@ urlpatterns = [
         name="request_cancelled",
     ),
     path(
-        "open_requests/<int:request_id>/cancel",
-        open_requests.mark_open_request_cancelled,
-        name="open_request_cancelled",
+        "manage_requests/<int:request_id>/cancel",
+        manage_requests.cancel_managed_request,
+        name="managed_request_cancelled",
     ),
     path(
         "list_blueprints_ffd",

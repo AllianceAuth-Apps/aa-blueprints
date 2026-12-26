@@ -24,7 +24,7 @@ $(document).ready(function () {
     var markRequestInProgressText = blueprintsSettings.translation.markRequestInProgress;
     var markRequestOpenText = blueprintsSettings.translation.markRequestOpen;
     /* dataTable def */
-    $("#table-open-requests").DataTable({
+    $("#table-manage-requests").DataTable({
         ajax: {
             url: openRequestListUrl,
             dataSrc: "",

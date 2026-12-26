@@ -44,14 +44,14 @@ form.inline {
 
 @media all {
   /* other */
-  #table-open-requests tbody td:nth-child(6) {
+  #table-manage-requests tbody td:nth-child(6) {
         white-space: nowrap;
     }
 
   /* keep the size of type icons in narrow columns */
   #table-blueprints td > img,
   #table-my-requests td > img,
-  #table-open-requests td > img {
+  #table-manage-requests td > img {
     max-width: none;
   }
 }
