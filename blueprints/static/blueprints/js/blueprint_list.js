@@ -34,6 +34,7 @@ $(document).ready(function () {
         autoSize: false,
         bootstrap: true,
         bootstrap_version: 5,
+        labelFilter: blueprintsSettings.translation.filterBy,
     }
 
     if (blueprintsSettings.canAddBlueprints) {
@@ -50,6 +51,9 @@ $(document).ready(function () {
         })
     }
 
+    filterDropDown.columns.forEach(function (column) {
+        column.labelDropdownAll = blueprintsSettings.translation.all;
+    });
 
     /* dataTable def */
     $("#table-blueprints").DataTable({
@@ -131,7 +135,7 @@ $(document).ready(function () {
 
         lengthMenu: [
             [10, 25, 50, 100, -1],
-            [10, 25, 50, 100, "All"],
+            [10, 25, 50, 100, blueprintsSettings.translation.all],
         ],
 
         paging: dataTablesPaging,

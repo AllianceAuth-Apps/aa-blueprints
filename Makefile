@@ -19,12 +19,10 @@ makemessages:
 		-l de \
 		-l en \
 		-l es \
-		-l fr_FR \
-		-l it_IT \
+		-l fr \
 		-l ja \
-		-l ko_KR \
+		-l ko \
 		-l ru \
-		-l uk \
 		-l zh_Hans \
 		--keep-pot \
 		--ignore 'build/*'
@@ -41,12 +39,10 @@ compilemessages:
 		-l de \
 		-l en \
 		-l es \
-		-l fr_FR \
-		-l it_IT \
+		-l fr \
 		-l ja \
-		-l ko_KR \
+		-l ko \
 		-l ru \
-		-l uk \
 		-l zh_Hans
 
 coverage:

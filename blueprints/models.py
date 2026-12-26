@@ -5,6 +5,7 @@ from django.core.exceptions import ObjectDoesNotExist
 from django.db import models
 from django.utils.timezone import now
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import pgettext_lazy
 from esi.errors import TokenError
 from esi.models import Token
 from eveuniverse.models import EveEntity, EveSolarSystem, EveType
@@ -796,10 +797,10 @@ class Request(models.Model):
     STATUS_CANCELLED = "CL"
 
     STATUS_CHOICES = [
-        (STATUS_OPEN, "Open"),
-        (STATUS_IN_PROGRESS, "In Progress"),
-        (STATUS_FULFILLED, "Fulfilled"),
-        (STATUS_CANCELLED, "Cancelled"),
+        (STATUS_OPEN, pgettext_lazy("request status", "Open")),
+        (STATUS_IN_PROGRESS, pgettext_lazy("request status", "In Progress")),
+        (STATUS_FULFILLED, pgettext_lazy("request status", "Fulfilled")),
+        (STATUS_CANCELLED, pgettext_lazy("request status", "Cancelled")),
     ]
     status = models.CharField(
         help_text="Status of the blueprint request",
