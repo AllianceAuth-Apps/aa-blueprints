@@ -50,7 +50,7 @@ form.inline {
 
   /* keep the size of type icons in narrow columns */
   #table-blueprints td > img,
-  #table-user-requests td > img,
+  #table-my-requests td > img,
   #table-open-requests td > img {
     max-width: none;
   }

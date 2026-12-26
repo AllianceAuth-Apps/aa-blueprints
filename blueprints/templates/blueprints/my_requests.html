@@ -1,0 +1,43 @@
+{% extends "blueprints/base.html" %}
+
+{% load i18n %}
+{% load sri %}
+
+{% block details %}
+    <div class="card border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="table-my-requests" style="width: 100%" class="table table-hover table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>{% translate "Type" %}</th>
+                            <th>{% translate "Runs" %}</th>
+                            <th>{% translate "Requested From" %}</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% include "blueprints/modals/modal_dialog.html" with name="ViewRequest" %}
+{% endblock %}
+
+{% block page_javascript %}
+    <script>
+        Object.assign(blueprintsSettings, {
+            userRequestListUrl: '{% url "blueprints:list_user_requests" %}',
+            cancelRequestUrl: '{% url "blueprints:request_cancelled" request_id=12345 %}',
+            viewRequestModalUrl: '{% url "blueprints:view_request_modal" %}'
+        });
+        Object.assign(blueprintsSettings.translation, {
+            markRequestCancelled: "{% translate 'Mark Request as Cancelled' %}",
+            maxRuns: "{% translate 'Max' %}",
+            requestInfo: "{% translate 'Request Information' %}"
+        });
+    </script>
+
+    {% sri_static 'blueprints/js/my_requests.js' %}
+{% endblock %}

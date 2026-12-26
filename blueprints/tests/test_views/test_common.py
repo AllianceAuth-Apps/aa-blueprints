@@ -3,6 +3,7 @@ from unittest.mock import patch
 from django.urls import reverse
 
 from app_utils.testdata_factories import EveCharacterFactory, UserMainFactory
+from app_utils.testing import NoSocketsTestCase
 
 from blueprints.models import Request
 from blueprints.tests.test_views._base import (
@@ -12,6 +13,7 @@ from blueprints.tests.test_views._base import (
     RequestWorkflowTestCase,
     notification_count,
 )
+from blueprints.tests.testdata.factory import BlueprintFactory, OwnerCorporationFactory
 from blueprints.tests.testdata.factory import RequestFactory as BlueprintRequestFactory
 
 
@@ -137,3 +139,77 @@ class TestRequestModal(OtherViewsTestCase):
                 )
                 # then
                 self.assertEqual(response.status_code, 404)
+
+
+class TestPages(NoSocketsTestCase):
+    PAGES = {
+        "my_requests": ["request_blueprints"],
+        "open_requests": ["manage_requests"],
+        "manage_blueprints": [
+            "add_personal_blueprint_owner",
+            "add_corporate_blueprint_owner",
+        ],
+    }
+
+    def _login_with(self, *permissions: str):
+        user = UserMainFactory(permissions__=[f"blueprints.{p}" for p in permissions])
+        self.client.force_login(user)
+        return user
+
+    def test_should_open_page_and_show_menu_entry_with_permission(self):
+        for page, permissions in self.PAGES.items():
+            for permission in permissions:
+                with self.subTest(page=page, permission=permission):
+                    self._login_with("basic_access", permission)
+                    # when
+                    response = self.client.get(reverse(f"blueprints:{page}"))
+                    # then
+                    self.assertTemplateUsed(response, f"blueprints/{page}.html")
+                    for other in self.PAGES:
+                        url = reverse(f"blueprints:{other}")
+                        self.assertIs(
+                            f'href="{url}"' in response.content.decode(), other == page
+                        )
+
+    def test_should_not_open_page_without_permission(self):
+        for page, permissions in self.PAGES.items():
+            for given in (["basic_access"], permissions):
+                with self.subTest(page=page, given=given):
+                    self._login_with(*given)
+                    # when
+                    response = self.client.get(reverse(f"blueprints:{page}"))
+                    # then
+                    self.assertEqual(response.status_code, 302)
+
+    def test_should_show_add_buttons_with_permission_only(self):
+        names = self.PAGES["manage_blueprints"]
+        for permission in names:
+            with self.subTest(permission=permission):
+                self._login_with("basic_access", permission)
+                # when
+                response = self.client.get(reverse("blueprints:manage_blueprints"))
+                # then
+                content = response.content.decode()
+                for name in names:
+                    self.assertIs(
+                        reverse(f"blueprints:{name}") in content, name == permission
+                    )
+
+    def test_should_show_number_of_open_requests_on_all_pages(self):
+        # given
+        user = self._login_with(
+            "basic_access",
+            "request_blueprints",
+            "manage_requests",
+            "add_personal_blueprint_owner",
+        )
+        blueprint = BlueprintFactory(owner=OwnerCorporationFactory(user=user))
+        BlueprintRequestFactory.create_batch(3, blueprint=blueprint)
+        for page in ["index", *self.PAGES]:
+            with self.subTest(page=page):
+                # when
+                response = self.client.get(reverse(f"blueprints:{page}"))
+                # then
+                self.assertContains(
+                    response, '<span class="badge text-bg-info">3</span>', html=True
+                )

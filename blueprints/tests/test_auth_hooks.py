@@ -1,4 +1,5 @@
 from django.test import RequestFactory
+from django.urls import reverse
 
 from app_utils.testdata_factories import UserMainFactory
 from app_utils.testing import NoSocketsTestCase
@@ -18,3 +19,15 @@ class TestBlueprintLibraryMenuItem(NoSocketsTestCase):
                 result = BlueprintLibraryMenuItem().render(request)
                 # then
                 self.assertIs("Blueprint Library" in result, is_visible)
+
+    def test_should_highlight_menu_item_on_all_pages(self):
+        user = UserMainFactory(permissions__=["blueprints.basic_access"])
+        for page in ["index", "my_requests", "open_requests", "manage_blueprints"]:
+            with self.subTest(page=page):
+                # given
+                request = RequestFactory().get(reverse(f"blueprints:{page}"))
+                request.user = user
+                # when
+                result = BlueprintLibraryMenuItem().render(request)
+                # then
+                self.assertRegex(result, r'<a\s+class="([^"]* )?active')

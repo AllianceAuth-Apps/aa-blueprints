@@ -16,15 +16,12 @@ $(document).ready(function () {
     var markRequestCancelledText = blueprintsSettings.translation.markRequestCancelled;
 
     /* dataTable def */
-    $("#table-user-requests").DataTable({
+    $("#table-my-requests").DataTable({
         ajax: {
             url: userRequestListUrl,
             dataSrc: "",
             cache: false,
         },
-
-        // the widths can't be calculated while the tab is hidden
-        autoWidth: false,
 
         columns: [
             { data: "type_icon" },

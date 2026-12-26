@@ -34,9 +34,6 @@ $(document).ready(function () {
             cache: false,
         },
 
-        // the widths can't be calculated while the tab is hidden
-        autoWidth: false,
-
         columns: [
             { data: "type_icon" },
             { data: "type_name" },

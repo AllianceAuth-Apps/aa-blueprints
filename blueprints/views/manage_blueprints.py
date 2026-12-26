@@ -5,7 +5,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import QuerySet
 from django.http import HttpRequest, JsonResponse
-from django.shortcuts import get_object_or_404, redirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import escape
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
@@ -20,6 +20,21 @@ from app_utils.allianceauth import notify_admins
 from blueprints import __title__, tasks
 from blueprints.app_settings import BLUEPRINTS_ADMIN_NOTIFICATIONS_ENABLED
 from blueprints.models import Owner
+from blueprints.views._common import page_context
+
+
+@login_required
+@permissions_required("blueprints.basic_access")
+@permissions_required(
+    (
+        "blueprints.add_personal_blueprint_owner",
+        "blueprints.add_corporate_blueprint_owner",
+    )
+)
+def manage_blueprints(request: HttpRequest):
+    """Render the page for adding and removing blueprint owners."""
+    context = page_context(request, _("Manage Blueprints"))
+    return render(request, "blueprints/manage_blueprints.html", context)
 
 
 @login_required

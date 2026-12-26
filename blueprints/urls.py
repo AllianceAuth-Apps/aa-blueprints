@@ -14,6 +14,13 @@ app_name = "blueprints"
 
 urlpatterns = [
     path("", library.index, name="index"),
+    path("my_requests", my_requests.my_requests, name="my_requests"),
+    path("open_requests", open_requests.open_requests, name="open_requests"),
+    path(
+        "manage_blueprints",
+        manage_blueprints.manage_blueprints,
+        name="manage_blueprints",
+    ),
     path(
         "modals/view_blueprint",
         library.view_blueprint_modal,

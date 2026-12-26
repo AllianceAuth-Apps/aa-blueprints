@@ -20,7 +20,7 @@ class BlueprintLibraryMenuItem(MenuItemHook):
             _("Blueprint Library"),
             "fas fa-scroll fa-fw",
             "blueprints:index",
-            navactive=["blueprints:index"],
+            navactive=["blueprints:"],
         )
 
     def render(self, request):

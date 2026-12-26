@@ -3,14 +3,27 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import HttpRequest, JsonResponse
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
 
 from allianceauth.authentication.decorators import permissions_required
 
 from blueprints.models import Request
-from blueprints.views._common import convert_request_for_template, get_request_or_404
+from blueprints.views._common import (
+    convert_request_for_template,
+    get_request_or_404,
+    page_context,
+)
+
+
+@login_required
+@permissions_required("blueprints.basic_access")
+@permissions_required("blueprints.request_blueprints")
+def my_requests(request: HttpRequest):
+    """Render the page with the requests of the current user."""
+    context = page_context(request, _("My Requests"))
+    return render(request, "blueprints/my_requests.html", context)
 
 
 @login_required

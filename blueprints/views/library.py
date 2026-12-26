@@ -20,31 +20,19 @@ from eveuniverse.models import EveType
 
 from allianceauth.authentication.decorators import permissions_required
 
-from blueprints import __title__
 from blueprints.app_settings import (
-    BLUEPRINTS_DEFAULT_PAGE_LENGTH,
     BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
-    BLUEPRINTS_PAGING_ENABLED,
 )
 from blueprints.models import Blueprint, Request
+from blueprints.views._common import page_context
 
 
 @login_required
 @permissions_required("blueprints.basic_access")
 def index(request: HttpRequest):
-    """Render index view."""
-    if request.user.has_perm("blueprints.manage_requests"):
-        request_count = Request.objects.open_requests_total_count(request.user)
-    else:
-        request_count = None
-    context = {
-        "app_title": _(__title__),
-        "page_title": _("Blueprints"),
-        "data_tables_page_length": BLUEPRINTS_DEFAULT_PAGE_LENGTH,
-        "data_tables_paging": BLUEPRINTS_PAGING_ENABLED,
-        "request_count": request_count,
-    }
-    return render(request, "blueprints/index.html", context)
+    """Render the library page."""
+    context = page_context(request, _("Library"))
+    return render(request, "blueprints/library.html", context)
 
 
 class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatableView):

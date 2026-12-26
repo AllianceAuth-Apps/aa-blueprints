@@ -678,7 +678,7 @@ class TestOpenLibrary(OtherViewsTestCase):
         # when
         response = self.client.get("/blueprints/")
         # then
-        self.assertTemplateUsed(response, "blueprints/index.html")
+        self.assertTemplateUsed(response, "blueprints/library.html")
 
     def test_can_open_index_by_owner(self):
         # given
@@ -686,7 +686,7 @@ class TestOpenLibrary(OtherViewsTestCase):
         # when
         response = self.client.get("/blueprints/")
         # then
-        self.assertTemplateUsed(response, "blueprints/index.html")
+        self.assertTemplateUsed(response, "blueprints/library.html")
 
     def test_can_open_blueprint_modal(self):
         # given

@@ -1,18 +1,41 @@
 """Views and helpers shared by the pages."""
 
+from typing import Any
+
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Q
 from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, render
+from django.utils.functional import Promise
 from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy as _
 from eveuniverse.models import EveType
 
 from allianceauth.authentication.decorators import permissions_required
 
-from blueprints.app_settings import BLUEPRINTS_LIST_ICON_OUTPUT_SIZE
+from blueprints import __title__
+from blueprints.app_settings import (
+    BLUEPRINTS_DEFAULT_PAGE_LENGTH,
+    BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
+    BLUEPRINTS_PAGING_ENABLED,
+)
 from blueprints.models import Blueprint, Request
+
+
+def page_context(request: HttpRequest, page_title: Promise) -> dict[str, Any]:
+    """Return the context which all pages need."""
+    if request.user.has_perm("blueprints.manage_requests"):
+        request_count = Request.objects.open_requests_total_count(request.user)
+    else:
+        request_count = None
+    return {
+        "app_title": _(__title__),
+        "page_title": page_title,
+        "data_tables_page_length": BLUEPRINTS_DEFAULT_PAGE_LENGTH,
+        "data_tables_paging": BLUEPRINTS_PAGING_ENABLED,
+        "request_count": request_count,
+    }
 
 
 def convert_request_for_template(request: Request, user: User) -> dict:
