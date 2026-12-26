@@ -1,0 +1,76 @@
+"""Views and helpers shared by the pages."""
+
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.models import User
+from django.db.models import Q
+from django.http import HttpRequest
+from django.shortcuts import get_object_or_404, render
+from django.utils.html import escape, format_html
+from django.utils.translation import gettext_lazy as _
+from eveuniverse.models import EveType
+
+from allianceauth.authentication.decorators import permissions_required
+
+from blueprints.app_settings import BLUEPRINTS_LIST_ICON_OUTPUT_SIZE
+from blueprints.models import Blueprint, Request
+
+
+def convert_request_for_template(request: Request, user: User) -> dict:
+    """Convert a blueprint request for a template."""
+    variant = (
+        EveType.IconVariant.BPC if request.blueprint.runs else EveType.IconVariant.BPO
+    )
+    icon = format_html(
+        '<img src="{}" width="{}" height="{}">',
+        request.blueprint.eve_type.icon_url(size=64, variant=variant),
+        BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
+        BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
+    )
+
+    if request.blueprint.owner.corporation:
+        owner_type = "corporation"
+    else:
+        owner_type = "character"
+
+    if user.has_perm("blueprints.view_blueprint_locations"):
+        location = request.blueprint.location.full_qualified_name()
+    else:
+        location = _("(Unknown)")
+
+    return {
+        "request_id": request.pk,
+        "type_icon": icon,
+        "type_name": request.blueprint.eve_type.name,
+        "owner_name": escape(request.blueprint.owner.name),
+        "owner_type": owner_type,
+        "requestor": escape(request.requesting_character_name()),
+        "location": location,
+        "material_efficiency": request.blueprint.material_efficiency,
+        "time_efficiency": request.blueprint.time_efficiency,
+        "runs": request.runs if request.runs else "",
+        "status": request.status,
+        "status_display": request.get_status_display(),
+    }
+
+
+def get_request_or_404(user: User, request_id: int) -> Request:
+    """Return own request or request for a blueprint the user has access to."""
+    return get_object_or_404(
+        Request.objects.filter(
+            Q(requesting_user=user)
+            | Q(blueprint__in=Blueprint.objects.user_has_access(user))
+        ),
+        pk=request_id,
+    )
+
+
+@login_required
+@permissions_required(("blueprints.request_blueprints", "blueprints.manage_requests"))
+def view_request_modal(request: HttpRequest):
+    """Render modal view for a blueprint request."""
+    user_request = get_object_or_404(
+        Request.objects.user_has_access(request.user),
+        pk=request.GET.get("request_id"),
+    )
+    context = {"request": convert_request_for_template(user_request, request.user)}
+    return render(request, "blueprints/modals/view_request_content.html", context)

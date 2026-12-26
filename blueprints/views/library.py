@@ -1,24 +1,50 @@
-"""Views for rending blueprint lists for Blueprints."""
+"""Views for the library page."""
 
 from typing import Any
 
 from dj_datatables_view.base_datatable_view import BaseDatatableView
 
+from django import forms
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db.models import QuerySet
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest, HttpResponseBadRequest, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import escape, format_html
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy as _
+from django.views.decorators.http import require_POST
 from eveuniverse.models import EveType
 
 from allianceauth.authentication.decorators import permissions_required
-from allianceauth.services.hooks import get_extension_logger
 
-from blueprints.app_settings import BLUEPRINTS_LIST_ICON_OUTPUT_SIZE
-from blueprints.models import Blueprint
+from blueprints import __title__
+from blueprints.app_settings import (
+    BLUEPRINTS_DEFAULT_PAGE_LENGTH,
+    BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
+    BLUEPRINTS_PAGING_ENABLED,
+)
+from blueprints.models import Blueprint, Request
 
-logger = get_extension_logger(__name__)
+
+@login_required
+@permissions_required("blueprints.basic_access")
+def index(request: HttpRequest):
+    """Render index view."""
+    if request.user.has_perm("blueprints.manage_requests"):
+        request_count = Request.objects.open_requests_total_count(request.user)
+    else:
+        request_count = None
+    context = {
+        "app_title": _(__title__),
+        "page_title": _("Blueprints"),
+        "data_tables_page_length": BLUEPRINTS_DEFAULT_PAGE_LENGTH,
+        "data_tables_paging": BLUEPRINTS_PAGING_ENABLED,
+        "request_count": request_count,
+    }
+    return render(request, "blueprints/index.html", context)
 
 
 class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatableView):
@@ -158,7 +184,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         if column == "location":
             if self._user_has_location_permission:
                 return escape(row.location_name)
-            return gettext_lazy("(Unknown)")
+            return _("(Unknown)")
 
         if column == "is_in_use":
             return row.has_industryjob()
@@ -233,3 +259,110 @@ def list_blueprints_ffd(request: HttpRequest) -> JsonResponse:
         for column in columns.split(",")
     }
     return JsonResponse(result, safe=False)
+
+
+def _convert_blueprint_for_template(
+    blueprint: Blueprint, user: User, include_details: bool = False
+) -> dict:
+    """Convert a blueprint for use in a template."""
+    variant = EveType.IconVariant.BPC if blueprint.runs else EveType.IconVariant.BPO
+    icon = format_html(
+        '<img src="{}" width="{}" height="{}">',
+        blueprint.eve_type.icon_url(size=64, variant=variant),
+        BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
+        BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
+    )
+    runs = "" if not blueprint.runs or blueprint.runs == -1 else blueprint.runs
+    original = "✓" if not blueprint.runs or blueprint.runs == -1 else ""
+    filter_is_original = (
+        _("Yes") if not blueprint.runs or blueprint.runs == -1 else _("No")
+    )
+    if blueprint.owner.corporation:
+        owner_type = "corporation"
+    else:
+        owner_type = "character"
+
+    if user.has_perm("blueprints.view_blueprint_locations"):
+        location_name = blueprint.location.full_qualified_name()
+        location_detail = blueprint.location_flag_obj.label
+    else:
+        location_name = location_detail = _("(no access)")
+    summary = {
+        "icn": icon,
+        "qty": blueprint.quantity,
+        "pk": blueprint.pk,
+        "nme": blueprint.eve_type.name,
+        "loc": location_name,
+        "lfg": location_detail,
+        "me": blueprint.material_efficiency,
+        "te": blueprint.time_efficiency,
+        "og": original,
+        "iog": filter_is_original,
+        "rns": runs,
+        "on": blueprint.owner.name,
+        "ot": owner_type,
+        "use": blueprint.has_industryjob(),
+    }
+    if include_details:
+        if blueprint.has_industryjob() and user.has_perm(
+            "blueprints.view_industry_jobs"
+        ):
+            job = {
+                "activity": blueprint.industryjob.get_activity_display(),
+                "installer": blueprint.industryjob.installer.character_name,
+                "runs": blueprint.industryjob.runs,
+                "start_date": blueprint.industryjob.start_date,
+                "end_date": blueprint.industryjob.end_date,
+            }
+            summary.update({"job": job})
+        summary.update({"is_requestable": blueprint.is_requestable})
+    return summary
+
+
+@login_required
+@permissions_required("blueprints.basic_access")
+def view_blueprint_modal(request: HttpRequest):
+    """Render modal view for a blueprint."""
+    blueprint = get_object_or_404(
+        Blueprint.objects.user_has_access(request.user),
+        pk=request.GET.get("blueprint_id"),
+    )
+    context = {
+        "blueprint": _convert_blueprint_for_template(
+            blueprint, request.user, include_details=True
+        )
+    }
+    return render(request, "blueprints/modals/view_blueprint_content.html", context)
+
+
+@login_required
+@permissions_required("blueprints.request_blueprints")
+@require_POST
+def create_request(request: HttpRequest):
+    """Render view to create a blueprint request."""
+    requested = get_object_or_404(
+        Blueprint.objects.user_has_access(request.user), pk=request.POST.get("pk")
+    )
+    if not requested.is_requestable:
+        return HttpResponseBadRequest("Blueprint can not be requested")
+    runs_field = forms.IntegerField(
+        required=False, min_value=1, max_value=2_147_483_647
+    )
+    try:
+        runs = runs_field.clean(request.POST.get("runs"))
+    except ValidationError:
+        return HttpResponseBadRequest("Invalid runs")
+    user = request.user
+    user_request = Request.objects.create(
+        blueprint=requested,
+        requesting_user=user,
+        status=Request.STATUS_OPEN,
+        runs=runs,
+    )
+    user_request.notify_new_request()
+    messages.info(
+        request,
+        _("A copy of %(blueprint)s has been requested.")
+        % {"blueprint": requested.eve_type.name},
+    )
+    return redirect("blueprints:index")
