@@ -11,7 +11,11 @@ from app_utils.testdata_factories import (
     EveCorporationInfoFactory,
     UserMainFactory,
 )
-from app_utils.testing import NoSocketsTestCase, json_response_to_python
+from app_utils.testing import (
+    NoSocketsTestCase,
+    add_character_to_user,
+    json_response_to_python,
+)
 
 from blueprints.constants import EveGroupId
 from blueprints.models import Owner, Request
@@ -783,6 +787,79 @@ class TestCreateRequest(RequestWorkflowTestCase):
         # then
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Request.objects.exists())
+
+
+class TestRequestOwnBlueprints(NoSocketsTestCase):
+    """Users must not request copies of their own personal blueprints."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        permissions = [
+            "blueprints.basic_access",
+            "blueprints.manage_requests",
+            "blueprints.request_blueprints",
+        ]
+        corporation = EveCorporationInfoFactory()
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
+        )
+        colleague = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
+        )
+        alt = add_character_to_user(
+            cls.user, EveCharacterFactory(corporation=corporation)
+        )
+        owners = [
+            ("own", OwnerCharacterFactory(user=cls.user), False),
+            ("own alt", OwnerCharacterFactory(character=alt), False),
+            ("colleague", OwnerCharacterFactory(user=colleague), True),
+            ("own corporation", OwnerCorporationFactory(user=cls.user), True),
+        ]
+        cls.cases = [
+            (name, BlueprintFactory(owner=owner, runs=None), want)
+            for name, owner, want in owners
+        ]
+
+    def setUp(self) -> None:
+        self.client.force_login(self.user)
+
+    def test_should_show_in_list_which_blueprints_can_be_requested(self):
+        # when
+        response = self.client.get(reverse("blueprints:list_blueprints"))
+        # then
+        data = json_response_to_python(response)["data"]
+        self.assertDictEqual(
+            {int(row[8]): row[11] for row in data},
+            {bp.pk: "yes" if want else "no" for _, bp, want in self.cases},
+        )
+
+    def test_should_not_show_request_form_for_own_blueprints(self):
+        for name, blueprint, want in self.cases:
+            with self.subTest(name):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk, "action": "request"},
+                )
+                # then
+                self.assertEqual(response.status_code, 200)
+                content = response.content.decode()
+                self.assertIs(reverse("blueprints:create_request") in content, want)
+
+    def test_should_not_create_request_for_own_blueprints(self):
+        for name, blueprint, want in self.cases:
+            with self.subTest(name):
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"), data={"pk": blueprint.pk}
+                )
+                # then
+                self.assertEqual(response.status_code, 302 if want else 400)
+                self.assertIs(
+                    Request.objects.filter(blueprint=blueprint).exists(), want
+                )
 
 
 class TestOpenLibrary(OtherViewsTestCase):

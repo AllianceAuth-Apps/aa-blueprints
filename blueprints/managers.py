@@ -68,12 +68,14 @@ class BlueprintQuerySet(models.QuerySet):
             )
         )
 
-    def annotate_can_be_requested(self) -> models.QuerySet:
-        """Same rules as Blueprint.is_requestable, but without a lookup per blueprint."""
-        ownerships = CharacterOwnership.objects.filter(
-            user__in=list(request_managers().values_list("pk", flat=True))
-        ).values_list("user_id", "character__corporation_id")
-        user_ids = {user_id for user_id, _ in ownerships}
+    def annotate_can_be_requested(self, user: User) -> models.QuerySet:
+        """Add annotation whether the user can request copies of the blueprint."""
+        managers = list(request_managers().values_list("pk", flat=True))
+        ownerships = CharacterOwnership.objects.filter(user__in=managers).values_list(
+            "user_id", "character__corporation_id"
+        )
+        # users must not request their own personal blueprints
+        user_ids = {user_id for user_id, _ in ownerships} - {user.pk}
         corporation_ids = {corporation_id for _, corporation_id in ownerships}
         has_approver = Q(owner__corporation__corporation_id__in=corporation_ids) | Q(
             owner__corporation=None, owner__character__user_id__in=user_ids

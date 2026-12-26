@@ -399,8 +399,9 @@ def create_requests(
 
     from blueprints.models import Request
 
-    def pick_originals(blueprints: list, count: int) -> list:
-        return rng.sample([obj for obj in blueprints if obj.is_requestable], k=count)
+    def pick_originals(blueprints: list, requestor, count: int) -> list:
+        requestable = [obj for obj in blueprints if obj.is_requestable_by(requestor)]
+        return rng.sample(requestable, k=count)
 
     # The user's own requests are for the blueprints of the pilots
     statuses = [
@@ -413,7 +414,7 @@ def create_requests(
     requests = [
         (user, obj, status)
         for obj, status in zip(
-            pick_originals(pilots_personal, len(statuses)), statuses, strict=True
+            pick_originals(pilots_personal, user, len(statuses)), statuses, strict=True
         )
     ]
 
@@ -425,9 +426,9 @@ def create_requests(
         Request.STATUS_IN_PROGRESS,
         Request.STATUS_IN_PROGRESS,
     ]
-    blueprints = pick_originals(corporate, len(statuses))
+    blueprints = pick_originals(corporate, pilots[0], len(statuses))
     if user.has_perm("blueprints.manage_requests"):
-        blueprints[0] = pick_originals(personal, 1)[0]
+        blueprints[0] = pick_originals(personal, pilots[0], 1)[0]
     requests += [
         (rng.choice(pilots), obj, status)
         for obj, status in zip(blueprints, statuses, strict=True)

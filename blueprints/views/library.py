@@ -139,7 +139,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         if self._user_has_location_permission:
             qs = apply_search_filter(qs, 9, "location_name")
         if self._user_has_request_permission:
-            qs = qs.annotate_can_be_requested()
+            qs = qs.annotate_can_be_requested(self.request.user)
             qs = apply_search_filter(qs, 11, "can_be_requested")
         qs = apply_search_filter(qs, 3, "owner_name")
         qs = apply_search_filter(qs, 4, "material_efficiency")
@@ -206,7 +206,7 @@ def _filter_options(user: User, blueprints: QuerySet[Blueprint], column: str):
                 "location_name", flat=True
             )
         case "can_be_requested" if user.has_perm("blueprints.request_blueprints"):
-            return blueprints.annotate_can_be_requested().values_list(
+            return blueprints.annotate_can_be_requested(user).values_list(
                 "can_be_requested", flat=True
             )
         case "is_in_use" if user.has_perm("blueprints.view_industry_jobs"):
@@ -306,7 +306,7 @@ def view_blueprint_modal(request: HttpRequest):
     show_request_form = (
         request.GET.get("action") == "request"
         and request.user.has_perm("blueprints.request_blueprints")
-        and blueprint.is_requestable
+        and blueprint.is_requestable_by(request.user)
     )
     context = {
         "blueprint": _convert_blueprint_for_template(
@@ -322,10 +322,10 @@ def view_blueprint_modal(request: HttpRequest):
 @require_POST
 def create_request(request: HttpRequest):
     """Render view to create a blueprint request."""
-    requested = get_object_or_404(
+    requested: Blueprint = get_object_or_404(
         Blueprint.objects.user_has_access(request.user), pk=request.POST.get("pk")
     )
-    if not requested.is_requestable:
+    if not requested.is_requestable_by(request.user):
         return HttpResponseBadRequest("Blueprint can not be requested")
     runs_field = forms.IntegerField(
         required=False, min_value=1, max_value=2_147_483_647

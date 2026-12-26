@@ -568,6 +568,7 @@ class TestBlueprint_IsRequestable(NoSocketsTestCase):
             permissions__=["blueprints.basic_access", "blueprints.manage_requests"]
         )
         member = UserMainDefaultFactory()
+        requester = UserMainDefaultFactory()
         cases = [
             ("personal with approver", OwnerCharacterFactory(user=manager), True),
             ("personal without approver", OwnerCharacterFactory(user=member), False),
@@ -579,7 +580,9 @@ class TestBlueprint_IsRequestable(NoSocketsTestCase):
                 # given
                 blueprint = BlueprintFactory(owner=owner, runs=None)
                 # when/then
-                self.assertIs(blueprint.is_requestable, want)
+                self.assertIs(blueprint.is_requestable_by(requester), want)
+                # the rule must match who can handle the request
+                self.assertIs(Request(blueprint=blueprint).approvers().exists(), want)
 
 
 class TestOwner_UpdateIndustryJobsEsi(TestCaseWithClearCache):
