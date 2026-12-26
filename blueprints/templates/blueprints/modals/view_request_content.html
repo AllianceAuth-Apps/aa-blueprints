@@ -12,9 +12,9 @@
             <label class="col-4 col-form-label">
                 {% translate "Blueprint Type" %}
             </label>
-            <div class="col-8 col-form-label">
+            <div class="col-8 col-form-label d-flex align-items-center gap-2">
                 {{ request.type_icon }}
-                {{ request.type_name }}
+                <span>{{ request.type_name }}</span>
             </div>
         </div>
         <div class="row">
