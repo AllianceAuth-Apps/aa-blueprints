@@ -10,8 +10,8 @@ from django.http import HttpRequest
 from django.shortcuts import get_object_or_404, render
 from django.utils.functional import Promise
 from django.utils.html import escape, format_html
+from django.utils.safestring import SafeString
 from django.utils.translation import gettext_lazy as _
-from eveuniverse.models import EveType
 
 from allianceauth.authentication.decorators import permissions_required
 
@@ -39,18 +39,18 @@ def page_context(request: HttpRequest, page_title: Promise) -> dict[str, Any]:
     }
 
 
-def convert_request_for_template(request: Request, user: User) -> dict:
-    """Convert a blueprint request for a template."""
-    variant = (
-        EveType.IconVariant.BPC if request.blueprint.runs else EveType.IconVariant.BPO
-    )
-    icon = format_html(
+def blueprint_icon(blueprint: Blueprint) -> SafeString:
+    """Return the HTML for the icon of a blueprint."""
+    return format_html(
         '<img src="{}" width="{}" height="{}">',
-        request.blueprint.eve_type.icon_url(size=64, variant=variant),
+        blueprint.icon_url(),
         BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
         BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
     )
 
+
+def convert_request_for_template(request: Request, user: User) -> dict:
+    """Convert a blueprint request for a template."""
     if request.blueprint.owner.corporation:
         owner_type = "corporation"
     else:
@@ -63,7 +63,7 @@ def convert_request_for_template(request: Request, user: User) -> dict:
 
     return {
         "request_id": request.pk,
-        "type_icon": icon,
+        "type_icon": blueprint_icon(request.blueprint),
         "type_name": request.blueprint.eve_type.name,
         "owner_name": escape(request.blueprint.owner.name),
         "owner_type": owner_type,

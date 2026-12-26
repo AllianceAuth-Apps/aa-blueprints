@@ -16,15 +16,11 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.html import escape, format_html
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.http import require_POST
-from eveuniverse.models import EveType
 
 from allianceauth.authentication.decorators import permissions_required
 
-from blueprints.app_settings import (
-    BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
-)
 from blueprints.models import Blueprint, Request
-from blueprints.views._common import page_context
+from blueprints.views._common import blueprint_icon, page_context
 
 
 @login_required
@@ -161,13 +157,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
             return ""
 
         if column == "eve_type_icon":
-            variant = EveType.IconVariant.BPC if row.runs else EveType.IconVariant.BPO
-            return format_html(
-                '<img src="{}" width="{}" height="{}">',
-                row.eve_type.icon_url(size=64, variant=variant),
-                BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
-                BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
-            )
+            return blueprint_icon(row)
 
         if column == "location":
             if self._user_has_location_permission:
@@ -253,13 +243,6 @@ def _convert_blueprint_for_template(
     blueprint: Blueprint, user: User, include_details: bool = False
 ) -> dict:
     """Convert a blueprint for use in a template."""
-    variant = EveType.IconVariant.BPC if blueprint.runs else EveType.IconVariant.BPO
-    icon = format_html(
-        '<img src="{}" width="{}" height="{}">',
-        blueprint.eve_type.icon_url(size=64, variant=variant),
-        BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
-        BLUEPRINTS_LIST_ICON_OUTPUT_SIZE,
-    )
     runs = "" if not blueprint.runs or blueprint.runs == -1 else blueprint.runs
     original = "✓" if not blueprint.runs or blueprint.runs == -1 else ""
     filter_is_original = (
@@ -276,7 +259,7 @@ def _convert_blueprint_for_template(
     else:
         location_name = location_detail = _("(no access)")
     summary = {
-        "icn": icon,
+        "icn": blueprint_icon(blueprint),
         "qty": blueprint.quantity,
         "pk": blueprint.pk,
         "nme": blueprint.eve_type.name,

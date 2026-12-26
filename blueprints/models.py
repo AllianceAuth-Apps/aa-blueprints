@@ -582,6 +582,13 @@ class Blueprint(models.Model):
         """Return the location flag object of this blueprint."""
         return self.LocationFlag(self.location_flag)
 
+    def icon_url(self, size: int = 64) -> str:
+        """Return the URL for the icon of this blueprint."""
+        variant = (
+            EveType.IconVariant.BPO if self.is_original else EveType.IconVariant.BPC
+        )
+        return self.eve_type.icon_url(size=size, variant=variant)
+
     def has_industryjob(self):
         """Return True if this blueprint has an industry job, else False."""
         try:
