@@ -279,19 +279,19 @@ def _convert_blueprint_for_template(
         "ot": owner_type,
         "use": blueprint.has_industryjob(),
     }
-    if include_details:
-        if blueprint.has_industryjob() and user.has_perm(
-            "blueprints.view_industry_jobs"
-        ):
-            job = {
-                "activity": blueprint.industryjob.get_activity_display(),
-                "installer": blueprint.industryjob.installer.character_name,
-                "runs": blueprint.industryjob.runs,
-                "start_date": blueprint.industryjob.start_date,
-                "end_date": blueprint.industryjob.end_date,
-            }
-            summary.update({"job": job})
-        summary.update({"is_requestable": blueprint.is_requestable})
+    if (
+        include_details
+        and blueprint.has_industryjob()
+        and user.has_perm("blueprints.view_industry_jobs")
+    ):
+        job = {
+            "activity": blueprint.industryjob.get_activity_display(),
+            "installer": blueprint.industryjob.installer.character_name,
+            "runs": blueprint.industryjob.runs,
+            "start_date": blueprint.industryjob.start_date,
+            "end_date": blueprint.industryjob.end_date,
+        }
+        summary.update({"job": job})
     return summary
 
 
@@ -303,10 +303,16 @@ def view_blueprint_modal(request: HttpRequest):
         Blueprint.objects.user_has_access(request.user),
         pk=request.GET.get("blueprint_id"),
     )
+    show_request_form = (
+        request.GET.get("action") == "request"
+        and request.user.has_perm("blueprints.request_blueprints")
+        and blueprint.is_requestable
+    )
     context = {
         "blueprint": _convert_blueprint_for_template(
             blueprint, request.user, include_details=True
-        )
+        ),
+        "show_request_form": show_request_form,
     }
     return render(request, "blueprints/modals/view_blueprint_content.html", context)
 

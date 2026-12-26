@@ -9,6 +9,7 @@ $(document).ready(function () {
     var dataTablesPageLength = blueprintsSettings.dataTablesPageLength;
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
     var viewBlueprintText = blueprintsSettings.translation.viewBlueprint;
+    var requestBlueprintText = blueprintsSettings.translation.requestBlueprint;
     var yesText = blueprintsSettings.translation.yes;
     var inUseText = blueprintsSettings.translation.inUse;
     var canViewLocations = blueprintsSettings.canViewLocations;
@@ -57,6 +58,19 @@ $(document).ready(function () {
     filterDropDown.columns.forEach(function (column) {
         column.labelDropdownAll = blueprintsSettings.translation.all;
     });
+
+    function modalButton(url, text, icon) {
+        return (
+            '<button type="button" class="btn btn-sm btn-secondary btn-square" ' +
+            'data-bs-toggle="modal" ' +
+            'data-bs-target="#modalViewBlueprintContainer" ' +
+            'data-ajax_url="' + url + '" ' +
+            'aria-label="' + text + '" ' +
+            'title="' + text + '">' +
+            '<span class="fas ' + icon + '"></span>' +
+            '</button>'
+        );
+    }
 
     /* dataTable def */
     $("#table-blueprints").DataTable({
@@ -129,7 +143,7 @@ $(document).ready(function () {
                 target: [7],
                 data: 'runs'
             },
-            { className: "text-end", name: "pk", target: [8], data: 'pk' },
+            { className: "text-end text-nowrap", name: "pk", target: [8], data: 'pk' },
             // hidden columns
             { name: "location", target: [9], data: 'location' },
             { name: "is_in_use", target: [10], data: 'is_in_use' },
@@ -152,16 +166,15 @@ $(document).ready(function () {
             {
                 render: function (data, type, row) {
                     if (type === "display") {
-                        return (
-                            '<button class="btn btn-sm btn-secondary btn-square" ' +
-                            'data-bs-toggle="modal" ' +
-                            'data-bs-target="#modalViewBlueprintContainer" ' +
-                            'data-ajax_url="' + viewBlueprintModalUrl + "?blueprint_id=" + data + '" ' +
-                            'aria-label="' + viewBlueprintText + '" ' +
-                            'title="' + viewBlueprintText + '">' +
-                            '<span class="fas fa-info"></span>' +
-                            '</button>'
-                        );
+                        var url = viewBlueprintModalUrl + "?blueprint_id=" + data;
+                        var buttons = modalButton(url, viewBlueprintText, "fa-info");
+                        if (row.can_be_requested === "yes") {
+                            buttons =
+                                modalButton(url + "&action=request", requestBlueprintText, "fa-copy") +
+                                " " +
+                                buttons;
+                        }
+                        return buttons;
                     }
 
                     return data;

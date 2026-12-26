@@ -736,12 +736,39 @@ class TestCreateRequest(RequestWorkflowTestCase):
                 # when
                 response = self.client.get(
                     reverse("blueprints:view_blueprint_modal"),
-                    data={"blueprint_id": blueprint.pk},
+                    data={"blueprint_id": blueprint.pk, "action": "request"},
                 )
                 # then
-                self.assertEqual(response.status_code, 200)
-                content = response.content.decode()
-                self.assertIs(reverse("blueprints:create_request") in content, want)
+                self._assert_request_form(response, want)
+
+    def _assert_request_form(self, response, is_shown: bool):
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIs(reverse("blueprints:create_request") in content, is_shown)
+        self.assertIs("Request Blueprint Copy" in content, is_shown)
+        self.assertIs("View Blueprint" in content, not is_shown)
+
+    def test_should_not_show_request_form_when_viewing_blueprint(self):
+        # given
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(
+            reverse("blueprints:view_blueprint_modal"),
+            data={"blueprint_id": self.blueprint.pk},
+        )
+        # then
+        self._assert_request_form(response, False)
+
+    def test_should_not_show_request_form_without_permission(self):
+        # given
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.get(
+            reverse("blueprints:view_blueprint_modal"),
+            data={"blueprint_id": self.blueprint.pk, "action": "request"},
+        )
+        # then
+        self._assert_request_form(response, False)
 
     def test_should_not_create_request_without_access_to_blueprint(self):
         # given a user from another corporation
