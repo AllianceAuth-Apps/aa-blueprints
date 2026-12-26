@@ -4,12 +4,8 @@ $(document).ready(function () {
     "use strict";
 
     var userRequestListUrl = blueprintsSettings.userRequestListUrl;
-    function cancelRequestUrl(id) {
-        return blueprintsSettings.cancelRequestUrl.replace("12345",id);
-    }
     var dataTablesPageLength = blueprintsSettings.dataTablesPageLength;
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
-    var csrfToken = blueprintsSettings.csrfToken;
     var viewRequestModalUrl = blueprintsSettings.viewRequestModalUrl;
     var maxRunsText = blueprintsSettings.translation.maxRuns;
     var requestInfoText = blueprintsSettings.translation.requestInfo;
@@ -81,9 +77,7 @@ $(document).ready(function () {
                             data +
                             '" aria-label="' + requestInfoText + '" title="' + requestInfoText + '"><span class="fas fa-info"></span></button>';
                         buttons +=
-                            '<form method="post" class="inline" action="' + cancelRequestUrl(data) + '">' +
-                            csrfToken +
-                            '<button type="submit" class="btn btn-danger btn-sm btn-square" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button></form>';
+                            '<button type="button" class="btn btn-danger btn-sm btn-square" data-bs-toggle="modal" data-bs-target="#modalCancelRequest" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button>';
                             return buttons;
                     }
 

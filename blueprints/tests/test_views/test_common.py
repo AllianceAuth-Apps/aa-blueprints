@@ -219,3 +219,12 @@ class TestPages(NoSocketsTestCase):
                 self.assertContains(
                     response, '<span class="badge text-bg-info">3</span>', html=True
                 )
+
+    def test_should_have_modal_to_confirm_cancelling_a_request(self):
+        self._login_with("basic_access", "request_blueprints", "manage_requests")
+        for page in ["my_requests", "open_requests"]:
+            with self.subTest(page=page):
+                # when
+                response = self.client.get(reverse(f"blueprints:{page}"))
+                # then
+                self.assertContains(response, 'id="modalCancelRequest"')

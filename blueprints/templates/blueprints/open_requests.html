@@ -24,6 +24,7 @@
     </div>
 
     {% include "blueprints/modals/modal_dialog.html" with name="ViewRequest" %}
+    {% include "blueprints/modals/cancel_request.html" with show_requestor=True %}
 {% endblock %}
 
 {% block page_javascript %}
@@ -47,4 +48,5 @@
     </script>
 
     {% sri_static 'blueprints/js/open_requests.js' %}
+    {% sri_static 'blueprints/js/cancel_request_modal.js' %}
 {% endblock %}

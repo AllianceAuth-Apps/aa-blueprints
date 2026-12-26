@@ -1,0 +1,37 @@
+{% load i18n %}
+
+<!-- modal to confirm cancelling a request -->
+<div
+    class="modal fade"
+    id="modalCancelRequest"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="modalCancelRequestLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalCancelRequestLabel">{% translate "Cancel Request" %}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+            </div>
+            <div class="modal-body">
+                <p>{% translate "Are you sure you want to cancel this request? This can't be undone." %}</p>
+                <p class="mb-0"><strong id="cancelRequestBlueprint"></strong></p>
+                {% if show_requestor %}
+                    <p class="mb-0">{% translate "Requestor" %}: <span id="cancelRequestRequestor"></span></p>
+                {% endif %}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {% translate "Close" %}
+                </button>
+                <form id="formCancelRequest" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">{% translate "Cancel Request" %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
