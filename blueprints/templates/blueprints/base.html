@@ -22,6 +22,9 @@
         <li class="nav-item">
             <a class="nav-link {% navactive request 'blueprints:my_requests' %}" href="{% url 'blueprints:my_requests' %}">
                 {% translate "My Requests" %}
+                {% if my_request_count %}
+                    <span class="badge text-bg-info">{{ my_request_count }}</span>
+                {% endif %}
             </a>
         </li>
     {% endif %}

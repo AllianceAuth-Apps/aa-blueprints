@@ -16,7 +16,6 @@ from allianceauth.eveonline.models import EveCharacter, EveCorporationInfo
 from allianceauth.notifications import notify
 from allianceauth.services.hooks import get_extension_logger
 
-from blueprints.constants import REACTION_FORMULA_GROUP_IDS
 from blueprints.managers import (
     BlueprintManager,
     LocationManager,
@@ -568,13 +567,13 @@ class Blueprint(models.Model):
         """Return True, when this is a BPO, else False"""
         return not self.runs
 
-    @property
-    def is_requestable(self) -> bool:
-        """Return True if copies of this blueprint can be requested, else False."""
+    def is_requestable_by(self, user: User) -> bool:
+        """Return True if the user can request copies of this blueprint, else False."""
         return (
-            self.is_original
-            and self.eve_type.eve_group_id not in REACTION_FORMULA_GROUP_IDS
-            and Request(blueprint=self).approvers().exists()
+            Blueprint.objects.filter(pk=self.pk)
+            .annotate_can_be_requested(user)
+            .filter(can_be_requested="yes")
+            .exists()
         )
 
     @property

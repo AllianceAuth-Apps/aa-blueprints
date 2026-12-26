@@ -79,8 +79,9 @@ class TestBlueprintQuerySet_AnnotateCanBeRequested(NoSocketsTestCase):
             permissions__=["blueprints.basic_access", "blueprints.manage_requests"]
         )
         cls.member = UserMainDefaultFactory()
+        cls.requester = UserMainDefaultFactory()
 
-    def test_should_match_is_requestable(self):
+    def test_should_annotate_which_blueprints_can_be_requested(self):
         # given
         personal = OwnerCharacterFactory(user=self.manager)
         corporate = OwnerCorporationFactory(user=self.manager)
@@ -118,10 +119,11 @@ class TestBlueprintQuerySet_AnnotateCanBeRequested(NoSocketsTestCase):
             with self.subTest(name):
                 blueprint = BlueprintFactory(**params)
                 # when
-                obj = Blueprint.objects.annotate_can_be_requested().get(pk=blueprint.pk)
+                obj = Blueprint.objects.annotate_can_be_requested(self.requester).get(
+                    pk=blueprint.pk
+                )
                 # then
                 self.assertEqual(obj.can_be_requested, want)
-                self.assertIs(blueprint.is_requestable, want == "yes")
 
     def test_should_include_corporations_of_alts(self):
         # given
@@ -130,7 +132,9 @@ class TestBlueprintQuerySet_AnnotateCanBeRequested(NoSocketsTestCase):
         owner = OwnerCorporationFactory(user=self.member, corporation=alt.corporation)
         blueprint = BlueprintFactory(owner=owner)
         # when
-        obj = Blueprint.objects.annotate_can_be_requested().get(pk=blueprint.pk)
+        obj = Blueprint.objects.annotate_can_be_requested(self.requester).get(
+            pk=blueprint.pk
+        )
         # then
         self.assertEqual(obj.can_be_requested, "yes")
 

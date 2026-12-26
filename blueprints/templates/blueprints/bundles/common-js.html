@@ -13,17 +13,39 @@
         }
     };
 
-    $('#modalViewBlueprintContainer, #modalViewRequestContainer').on('show.bs.modal', function (event) {
-        const content = $(this).find('.modal-dialog');
-        const ajaxUrl = $(event.relatedTarget).data('ajax_url');
+    $('#modalViewBlueprintContainer, #modalViewRequestContainer').each(function () {
+        const modal = $(this);
+        const content = modal.find('.modal-dialog');
+        const loadingHtml = content.html();
+        let currentRequest = null;
 
-        $.get(ajaxUrl)
-            .done(function (html) {
-                content.html(html);
-            })
-            .fail(function () {
-                content.find('.modal-title').text(blueprintsSettings.translation.error);
-                content.find('.modal-body').text(blueprintsSettings.translation.loadingFailed);
-            });
+        function setFocus() {
+            content.find('[autofocus]').trigger('focus');
+        }
+
+        modal.on('show.bs.modal', function (event) {
+            // the previous content must not stay, as its form could still be submitted
+            content.html(loadingHtml);
+
+            const request = $.get($(event.relatedTarget).data('ajax_url'));
+            currentRequest = request;
+            request
+                .done(function (html) {
+                    // ignore late responses for a modal which was opened before
+                    if (request === currentRequest) {
+                        content.html(html);
+                        setFocus();
+                    }
+                })
+                .fail(function () {
+                    if (request === currentRequest) {
+                        content.find('.modal-title').text(blueprintsSettings.translation.error);
+                        content.find('.modal-body').text(blueprintsSettings.translation.loadingFailed);
+                    }
+                });
+        });
+
+        // Bootstrap moves the focus to the modal when it has finished opening
+        modal.on('shown.bs.modal', setFocus);
     });
 </script>

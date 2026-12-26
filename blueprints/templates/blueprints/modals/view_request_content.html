@@ -4,7 +4,7 @@
 <div class="modal-content">
     <div class="modal-header">
         <button type="button" class="btn-close position-absolute top-0 end-0 m-3" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
-        <h4 class="modal-title" id="modalViewRequestTitle">{% translate 'View Request' %}</h4>
+        <h5 class="modal-title" id="modalViewRequestTitle">{% translate 'View Request' %}</h5>
     </div>
 
     <div class="modal-body">
@@ -12,9 +12,18 @@
             <label class="col-4 col-form-label">
                 {% translate "Blueprint Type" %}
             </label>
-            <div class="col-8 col-form-label">
+            <div class="col-8 col-form-label d-flex align-items-center gap-2">
                 {{ request.type_icon }}
-                {{ request.type_name }}
+                <span>{{ request.type_name }}</span>
+            </div>
+        </div>
+        <div class="row">
+            <label class="col-4 col-form-label">
+                {% translate "Owner" %}
+            </label>
+            <div class="col-8 col-form-label d-flex align-items-center gap-1">
+                <span class="icon-{{ request.owner_type }} flex-shrink-0"></span>
+                <span>{{ request.owner_name }}</span>
             </div>
         </div>
         <div class="row">

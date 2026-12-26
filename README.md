@@ -34,8 +34,8 @@ Built for Alliance Auth.
 Create a request | My requests
 :--: | :--:
 [![Create a request](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/create_request.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/create_request.png) | [![My requests](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/my_requests.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/my_requests.png)
-**Manage requests** | **Current job**
-[![Manage requests](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png) | [![Current job](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)
+**Manage requests** | **Blueprint details**
+[![Manage requests](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png) | [![Blueprint details](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)
 **Owners** |
 [![Owners](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/owners.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/owners.png) |
 
@@ -154,7 +154,7 @@ Can add personal blueprint owners | Add your own blueprints | `blueprints.add_pe
 Can request blueprints | Request copies of blueprints | `blueprints.request_blueprints`
 Can review and accept blueprint requests | Handle requests for the blueprints of your corporations and for your own blueprints | `blueprints.manage_requests`
 Can view alliance's blueprints | View the blueprints of all corporations in your alliance and their members | `blueprints.view_alliance_blueprints`
-Can view details about running industry jobs | View the details of the current job for all blueprints you can see, e.g. who installed it. Without it, you only see that a blueprint is in use. | `blueprints.view_industry_jobs`
+Can view details about running industry jobs | See which blueprints are in use and view the details of their current job, e.g. who installed it. | `blueprints.view_industry_jobs`
 Can view the location of all blueprints | View where the blueprints are stored, and filter the library by location | `blueprints.view_blueprint_locations`
 
 ## Settings

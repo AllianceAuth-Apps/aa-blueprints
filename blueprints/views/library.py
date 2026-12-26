@@ -81,12 +81,16 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
     def __init__(self, **kwargs: Any) -> None:
         """Initialize the view."""
         super().__init__(**kwargs)
+        self._user_has_job_permission = None
         self._user_has_location_permission = None
         self._user_has_request_permission = None
 
     def initialize(self, *args, **kwargs):
         """Remember the permissions of the user."""
         super().initialize(*args, **kwargs)
+        self._user_has_job_permission = self.request.user.has_perm(
+            "blueprints.view_industry_jobs"
+        )
         self._user_has_location_permission = self.request.user.has_perm(
             "blueprints.view_blueprint_locations"
         )
@@ -107,14 +111,14 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
 
     def get_order_columns(self):
         """Return the columns used for sorting."""
-        if self._user_has_location_permission:
-            return self.order_columns
-        # The order would show which blueprints are stored together
-        by_type, by_location = self.order_columns[1], self.order_columns[9]
-        return [
-            by_type if column == by_location else column
-            for column in self.order_columns
-        ]
+        order_columns = self.order_columns.copy()
+        if not self._user_has_location_permission:
+            # The order would show which blueprints are stored together
+            order_columns[9] = order_columns[1]
+        if not self._user_has_job_permission:
+            # The order would show which blueprints are in use
+            order_columns[10] = order_columns[1]
+        return order_columns
 
     def filter_queryset(self, qs):
         """Apply the column filters and the search."""
@@ -135,13 +139,14 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         if self._user_has_location_permission:
             qs = apply_search_filter(qs, 9, "location_name")
         if self._user_has_request_permission:
-            qs = qs.annotate_can_be_requested()
+            qs = qs.annotate_can_be_requested(self.request.user)
             qs = apply_search_filter(qs, 11, "can_be_requested")
         qs = apply_search_filter(qs, 3, "owner_name")
         qs = apply_search_filter(qs, 4, "material_efficiency")
         qs = apply_search_filter(qs, 5, "time_efficiency")
         qs = apply_search_filter(qs, 6, "is_bpo")
-        qs = apply_search_filter(qs, 10, "in_use")
+        if self._user_has_job_permission:
+            qs = apply_search_filter(qs, 10, "in_use")
 
         search = self.request.GET.get("search[value]", None)
         if search:
@@ -162,10 +167,10 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         if column == "location":
             if self._user_has_location_permission:
                 return escape(row.location_name)
-            return _("(Unknown)")
+            return _("(no access)")
 
         if column == "is_in_use":
-            return row.has_industryjob()
+            return row.has_industryjob() if self._user_has_job_permission else ""
 
         if column == "can_be_requested":
             return row.can_be_requested if self._user_has_request_permission else ""
@@ -201,10 +206,12 @@ def _filter_options(user: User, blueprints: QuerySet[Blueprint], column: str):
                 "location_name", flat=True
             )
         case "can_be_requested" if user.has_perm("blueprints.request_blueprints"):
-            return blueprints.annotate_can_be_requested().values_list(
+            return blueprints.annotate_can_be_requested(user).values_list(
                 "can_be_requested", flat=True
             )
-        case "location" | "can_be_requested":
+        case "is_in_use" if user.has_perm("blueprints.view_industry_jobs"):
+            return blueprints.annotate_in_use().values_list("in_use", flat=True)
+        case "location" | "can_be_requested" | "is_in_use":
             return []
         case "material_efficiency" | "time_efficiency":
             return blueprints.values_list(column, flat=True)
@@ -212,8 +219,6 @@ def _filter_options(user: User, blueprints: QuerySet[Blueprint], column: str):
             return blueprints.annotate_owner_name().values_list("owner_name", flat=True)
         case "is_original":
             return blueprints.annotate_is_bpo().values_list("is_bpo", flat=True)
-        case "is_in_use":
-            return blueprints.annotate_in_use().values_list("in_use", flat=True)
         case _:
             return [f"** ERROR: Invalid column name '{column}' **"]
 
@@ -274,19 +279,19 @@ def _convert_blueprint_for_template(
         "ot": owner_type,
         "use": blueprint.has_industryjob(),
     }
-    if include_details:
-        if blueprint.has_industryjob() and user.has_perm(
-            "blueprints.view_industry_jobs"
-        ):
-            job = {
-                "activity": blueprint.industryjob.get_activity_display(),
-                "installer": blueprint.industryjob.installer.character_name,
-                "runs": blueprint.industryjob.runs,
-                "start_date": blueprint.industryjob.start_date,
-                "end_date": blueprint.industryjob.end_date,
-            }
-            summary.update({"job": job})
-        summary.update({"is_requestable": blueprint.is_requestable})
+    if (
+        include_details
+        and blueprint.has_industryjob()
+        and user.has_perm("blueprints.view_industry_jobs")
+    ):
+        job = {
+            "activity": blueprint.industryjob.get_activity_display(),
+            "installer": blueprint.industryjob.installer.character_name,
+            "runs": blueprint.industryjob.runs,
+            "start_date": blueprint.industryjob.start_date,
+            "end_date": blueprint.industryjob.end_date,
+        }
+        summary.update({"job": job})
     return summary
 
 
@@ -298,10 +303,16 @@ def view_blueprint_modal(request: HttpRequest):
         Blueprint.objects.user_has_access(request.user),
         pk=request.GET.get("blueprint_id"),
     )
+    show_request_form = (
+        request.GET.get("action") == "request"
+        and request.user.has_perm("blueprints.request_blueprints")
+        and blueprint.is_requestable_by(request.user)
+    )
     context = {
         "blueprint": _convert_blueprint_for_template(
             blueprint, request.user, include_details=True
-        )
+        ),
+        "show_request_form": show_request_form,
     }
     return render(request, "blueprints/modals/view_blueprint_content.html", context)
 
@@ -311,10 +322,10 @@ def view_blueprint_modal(request: HttpRequest):
 @require_POST
 def create_request(request: HttpRequest):
     """Render view to create a blueprint request."""
-    requested = get_object_or_404(
+    requested: Blueprint = get_object_or_404(
         Blueprint.objects.user_has_access(request.user), pk=request.POST.get("pk")
     )
-    if not requested.is_requestable:
+    if not requested.is_requestable_by(request.user):
         return HttpResponseBadRequest("Blueprint can not be requested")
     runs_field = forms.IntegerField(
         required=False, min_value=1, max_value=2_147_483_647

@@ -26,20 +26,8 @@ form.inline {
   padding-bottom: 4px;
 }
 
-.modal-tab {
-  min-height: 300px;
-}
-
 .pad-right {
   padding-right: 5px;
-}
-
-#blueprint-title {
-  margin: 15px;
-  margin-top: 0px;
-}
-#blueprint-title > img {
-  margin: 5px;
 }
 
 @media all {

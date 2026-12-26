@@ -1,6 +1,7 @@
 from unittest.mock import patch
 
 from django.urls import reverse
+from django.utils.timezone import now
 
 from app_utils.testdata_factories import EveCharacterFactory, UserMainFactory
 from app_utils.testing import NoSocketsTestCase
@@ -49,6 +50,23 @@ class TestNameEscaping(NameEscapingTestCase):
                 self.assertEqual(
                     [row["requestor"] for row in data], [self.CHARACTER] * 2
                 )
+
+    def test_should_show_owner_in_request_modal(self):
+        self.client.force_login(self.user)
+        cases = [("character", self.CHARACTER), ("corporation", self.CORPORATION)]
+        for owner_type, name in cases:
+            with self.subTest(owner_type):
+                req = Request.objects.get(
+                    blueprint__owner__corporation__isnull=owner_type == "character"
+                )
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_request_modal"),
+                    data={"request_id": req.pk},
+                )
+                # then
+                self.assertContains(response, f"icon-{owner_type}")
+                self.assertContains(response, f"<span>{name}</span>")
 
 
 class TestRequestAccess(RequestWorkflowTestCase):
@@ -219,6 +237,34 @@ class TestPages(NoSocketsTestCase):
                 self.assertContains(
                     response, '<span class="badge text-bg-info">3</span>', html=True
                 )
+
+    def test_should_show_number_of_own_active_requests_on_all_pages(self):
+        # given
+        user = self._login_with(
+            "basic_access", "request_blueprints", "add_personal_blueprint_owner"
+        )
+        BlueprintRequestFactory(requesting_user=user, status=Request.STATUS_OPEN)
+        BlueprintRequestFactory(requesting_user=user, status=Request.STATUS_IN_PROGRESS)
+        BlueprintRequestFactory(
+            requesting_user=user, status=Request.STATUS_FULFILLED, closed_at=now()
+        )
+        BlueprintRequestFactory()  # from another user
+        for page in ["index", "my_requests", "owners"]:
+            with self.subTest(page=page):
+                # when
+                response = self.client.get(reverse(f"blueprints:{page}"))
+                # then
+                self.assertContains(
+                    response, '<span class="badge text-bg-info">2</span>', html=True
+                )
+
+    def test_should_not_show_badge_without_active_requests(self):
+        # given
+        self._login_with("basic_access", "request_blueprints")
+        # when
+        response = self.client.get(reverse("blueprints:index"))
+        # then
+        self.assertNotContains(response, "badge text-bg-info")
 
     def test_should_have_modal_to_confirm_cancelling_a_request(self):
         self._login_with("basic_access", "request_blueprints", "manage_requests")

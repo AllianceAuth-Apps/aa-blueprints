@@ -4,13 +4,18 @@ from django.db import connection
 from django.test import RequestFactory, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils.html import escape
 
 from app_utils.testdata_factories import (
     EveCharacterFactory,
     EveCorporationInfoFactory,
     UserMainFactory,
 )
-from app_utils.testing import NoSocketsTestCase, json_response_to_python
+from app_utils.testing import (
+    NoSocketsTestCase,
+    add_character_to_user,
+    json_response_to_python,
+)
 
 from blueprints.constants import EveGroupId
 from blueprints.models import Owner, Request
@@ -126,7 +131,9 @@ class TestBlueprintListFilters(NoSocketsTestCase):
 class TestBlueprintListInUse(NoSocketsTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
-        cls.user = UserMainFactory(permissions__=["blueprints.basic_access"])
+        cls.user = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.view_industry_jobs"]
+        )
         cls.owner = OwnerCharacterFactory(user=cls.user)
         cls.free = BlueprintFactory(owner=cls.owner)
 
@@ -340,7 +347,7 @@ class TestBlueprintDetailPermissions(DetailPermissionsTestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_should_show_location_in_list_with_permission_only(self):
-        cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(Unknown)")]
+        cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(no access)")]
         for user, want in cases:
             with self.subTest(want=want):
                 self.client.force_login(user)
@@ -350,18 +357,77 @@ class TestBlueprintDetailPermissions(DetailPermissionsTestCase):
                 data = json_response_to_python(response)["data"]
                 self.assertEqual([row[9] for row in data], [want])
 
-    def test_should_show_which_blueprints_are_in_use_without_job_details(self):
+    def test_should_show_which_blueprints_are_in_use_with_permission_only(self):
         idle = BlueprintFactory(owner=self.owner)
-        self.client.force_login(self.user_restricted)
-        # when
-        response = self.client.get(
-            reverse("blueprints:list_blueprints"),
-            data=self._column_params("pk", "is_in_use"),
+        cases = [
+            (self.user_full, {self.blueprint.pk: True, idle.pk: False}),
+            (self.user_restricted, {self.blueprint.pk: "", idle.pk: ""}),
+        ]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data=self._column_params("pk", "is_in_use"),
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = {int(row["pk"]): row["is_in_use"] for row in data}
+                self.assertEqual(got, want)
+
+    def test_should_filter_by_in_use_with_permission_only(self):
+        idle = BlueprintFactory(owner=self.owner)
+        cases = [
+            (self.user_full, {self.blueprint.pk}),
+            (self.user_restricted, {self.blueprint.pk, idle.pk}),
+        ]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"columns[10][search][value]": "yes"},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertSetEqual({int(row[8]) for row in data}, want)
+
+    def test_should_not_sort_by_in_use_without_permission(self):
+        idle = BlueprintFactory(
+            owner=self.owner, eve_type=FrigateBlueprintTypeFactory(name="AAA Blueprint")
         )
-        # then
-        data = json_response_to_python(response)["data"]
-        got = {int(row["pk"]): row["is_in_use"] for row in data}
-        self.assertEqual(got, {self.blueprint.pk: True, idle.pk: False})
+        used = BlueprintFactory(
+            owner=self.owner, eve_type=FrigateBlueprintTypeFactory(name="BBB Blueprint")
+        )
+        IndustryJobFactory(blueprint=used, owner=self.owner)
+        cases = {"asc": [idle.pk, used.pk], "desc": [used.pk, idle.pk]}
+        for direction, want in cases.items():
+            with self.subTest(direction):
+                self.client.force_login(self.user_restricted)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"order[0][column]": 10, "order[0][dir]": direction},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = [int(row[8]) for row in data if int(row[8]) in want]
+                self.assertEqual(got, want)
+
+    def test_should_return_in_use_options_with_permission_only(self):
+        for user, want in [(self.user_full, ["yes"]), (self.user_restricted, [])]:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints_ffd"),
+                    data={"columns": "is_in_use"},
+                )
+                # then
+                data = json_response_to_python(response)
+                self.assertEqual(data, {"is_in_use": want})
 
     def test_should_not_return_columns_which_are_not_part_of_the_list(self):
         self.client.force_login(self.user_restricted)
@@ -462,6 +528,30 @@ class TestBlueprintDetailPermissions(DetailPermissionsTestCase):
                 content = response.content.decode()
                 self.assertIs("Secret Base" in content, is_visible)
                 self.assertIs("Clark Kent" in content, is_visible)
+
+    def test_should_show_state_of_current_job_in_blueprint_modal(self):
+        free = BlueprintFactory(owner=self.owner)
+        no_access = (
+            '<p class="description-row text-body-secondary mb-0">(no access)</p>'
+        )
+        cases = [
+            ("job", self.user_full, self.blueprint, "Clark Kent"),
+            ("job without permission", self.user_restricted, self.blueprint, no_access),
+            ("no job", self.user_full, free, "No active job"),
+            ("no job without permission", self.user_restricted, free, no_access),
+        ]
+        for name, user, blueprint, want in cases:
+            with self.subTest(name):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk},
+                )
+                # then
+                content = response.content.decode()
+                for text in ("Clark Kent", "No active job", no_access):
+                    self.assertIs(text in content, text == want)
 
 
 class TestNameEscaping(NameEscapingTestCase):
@@ -650,12 +740,39 @@ class TestCreateRequest(RequestWorkflowTestCase):
                 # when
                 response = self.client.get(
                     reverse("blueprints:view_blueprint_modal"),
-                    data={"blueprint_id": blueprint.pk},
+                    data={"blueprint_id": blueprint.pk, "action": "request"},
                 )
                 # then
-                self.assertEqual(response.status_code, 200)
-                content = response.content.decode()
-                self.assertIs(reverse("blueprints:create_request") in content, want)
+                self._assert_request_form(response, want)
+
+    def _assert_request_form(self, response, is_shown: bool):
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIs(reverse("blueprints:create_request") in content, is_shown)
+        self.assertIs("Request Blueprint Copy" in content, is_shown)
+        self.assertIs("View Blueprint" in content, not is_shown)
+
+    def test_should_not_show_request_form_when_viewing_blueprint(self):
+        # given
+        self.client.force_login(self.user_requestor)
+        # when
+        response = self.client.get(
+            reverse("blueprints:view_blueprint_modal"),
+            data={"blueprint_id": self.blueprint.pk},
+        )
+        # then
+        self._assert_request_form(response, False)
+
+    def test_should_not_show_request_form_without_permission(self):
+        # given
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.get(
+            reverse("blueprints:view_blueprint_modal"),
+            data={"blueprint_id": self.blueprint.pk, "action": "request"},
+        )
+        # then
+        self._assert_request_form(response, False)
 
     def test_should_not_create_request_without_access_to_blueprint(self):
         # given a user from another corporation
@@ -670,6 +787,79 @@ class TestCreateRequest(RequestWorkflowTestCase):
         # then
         self.assertEqual(response.status_code, 404)
         self.assertFalse(Request.objects.exists())
+
+
+class TestRequestOwnBlueprints(NoSocketsTestCase):
+    """Users must not request copies of their own personal blueprints."""
+
+    @classmethod
+    def setUpTestData(cls) -> None:
+        permissions = [
+            "blueprints.basic_access",
+            "blueprints.manage_requests",
+            "blueprints.request_blueprints",
+        ]
+        corporation = EveCorporationInfoFactory()
+        cls.user = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
+        )
+        colleague = UserMainFactory(
+            main_character__character=EveCharacterFactory(corporation=corporation),
+            permissions__=permissions,
+        )
+        alt = add_character_to_user(
+            cls.user, EveCharacterFactory(corporation=corporation)
+        )
+        owners = [
+            ("own", OwnerCharacterFactory(user=cls.user), False),
+            ("own alt", OwnerCharacterFactory(character=alt), False),
+            ("colleague", OwnerCharacterFactory(user=colleague), True),
+            ("own corporation", OwnerCorporationFactory(user=cls.user), True),
+        ]
+        cls.cases = [
+            (name, BlueprintFactory(owner=owner, runs=None), want)
+            for name, owner, want in owners
+        ]
+
+    def setUp(self) -> None:
+        self.client.force_login(self.user)
+
+    def test_should_show_in_list_which_blueprints_can_be_requested(self):
+        # when
+        response = self.client.get(reverse("blueprints:list_blueprints"))
+        # then
+        data = json_response_to_python(response)["data"]
+        self.assertDictEqual(
+            {int(row[8]): row[11] for row in data},
+            {bp.pk: "yes" if want else "no" for _, bp, want in self.cases},
+        )
+
+    def test_should_not_show_request_form_for_own_blueprints(self):
+        for name, blueprint, want in self.cases:
+            with self.subTest(name):
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk, "action": "request"},
+                )
+                # then
+                self.assertEqual(response.status_code, 200)
+                content = response.content.decode()
+                self.assertIs(reverse("blueprints:create_request") in content, want)
+
+    def test_should_not_create_request_for_own_blueprints(self):
+        for name, blueprint, want in self.cases:
+            with self.subTest(name):
+                # when
+                response = self.client.post(
+                    reverse("blueprints:create_request"), data={"pk": blueprint.pk}
+                )
+                # then
+                self.assertEqual(response.status_code, 302 if want else 400)
+                self.assertIs(
+                    Request.objects.filter(blueprint=blueprint).exists(), want
+                )
 
 
 class TestOpenLibrary(OtherViewsTestCase):
@@ -688,6 +878,22 @@ class TestOpenLibrary(OtherViewsTestCase):
         response = self.client.get("/blueprints/")
         # then
         self.assertTemplateUsed(response, "blueprints/library.html")
+
+    def test_should_show_owner_in_blueprint_modal(self):
+        character_owner = OwnerCharacterFactory(user=self.user_owner)
+        cases = [("character", character_owner), ("corporation", self.owner)]
+        self.client.force_login(self.user_owner)
+        for owner_type, owner in cases:
+            with self.subTest(owner_type):
+                blueprint = BlueprintFactory(owner=owner)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk},
+                )
+                # then
+                self.assertContains(response, f"icon-{owner_type}")
+                self.assertContains(response, escape(owner.name))
 
     def test_can_open_blueprint_modal(self):
         # given
