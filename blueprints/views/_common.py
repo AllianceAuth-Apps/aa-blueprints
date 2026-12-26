@@ -30,12 +30,19 @@ def page_context(request: HttpRequest, page_title: Promise) -> dict[str, Any]:
         request_count = Request.objects.open_requests_total_count(request.user)
     else:
         request_count = None
+    if request.user.has_perm("blueprints.request_blueprints"):
+        my_request_count = Request.objects.active_requests_from_user(
+            request.user
+        ).count()
+    else:
+        my_request_count = None
     return {
         "app_title": _(__title__),
         "page_title": page_title,
         "data_tables_page_length": BLUEPRINTS_DEFAULT_PAGE_LENGTH,
         "data_tables_paging": BLUEPRINTS_PAGING_ENABLED,
         "request_count": request_count,
+        "my_request_count": my_request_count,
     }
 
 

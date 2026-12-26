@@ -419,6 +419,10 @@ class RequestQuerySet(models.QuerySet):
             query |= self.requests_being_fulfilled_by_user(user)
         return query
 
+    def active_requests_from_user(self, user: User) -> models.QuerySet:
+        """Add filter to only include requests by the given user which are not closed."""
+        return self.filter(requesting_user=user, closed_at=None)
+
     def requests_fulfillable_by_user(
         self, user: User, character_ownerships=None
     ) -> models.QuerySet:

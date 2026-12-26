@@ -30,8 +30,8 @@ def my_requests(request: HttpRequest):
 def list_user_requests(request: HttpRequest):
     """Render view to list the blueprint requests of the current user."""
 
-    request_query = Request.objects.select_related_default().filter(
-        requesting_user=request.user, closed_at=None
+    request_query = Request.objects.select_related_default().active_requests_from_user(
+        request.user
     )
     request_rows = [
         convert_request_for_template(req, request.user) for req in request_query
