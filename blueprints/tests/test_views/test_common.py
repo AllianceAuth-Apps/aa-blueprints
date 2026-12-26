@@ -51,6 +51,23 @@ class TestNameEscaping(NameEscapingTestCase):
                     [row["requestor"] for row in data], [self.CHARACTER] * 2
                 )
 
+    def test_should_show_owner_in_request_modal(self):
+        self.client.force_login(self.user)
+        cases = [("character", self.CHARACTER), ("corporation", self.CORPORATION)]
+        for owner_type, name in cases:
+            with self.subTest(owner_type):
+                req = Request.objects.get(
+                    blueprint__owner__corporation__isnull=owner_type == "character"
+                )
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_request_modal"),
+                    data={"request_id": req.pk},
+                )
+                # then
+                self.assertContains(response, f"icon-{owner_type}")
+                self.assertContains(response, f"<span>{name}</span>")
+
 
 class TestRequestAccess(RequestWorkflowTestCase):
     @patch("blueprints.views.manage_requests.messages")

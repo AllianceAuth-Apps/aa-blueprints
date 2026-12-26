@@ -19,6 +19,15 @@
         </div>
         <div class="row">
             <label class="col-4 col-form-label">
+                {% translate "Owner" %}
+            </label>
+            <div class="col-8 col-form-label d-flex align-items-center gap-1">
+                <span class="icon-{{ request.owner_type }} flex-shrink-0"></span>
+                <span>{{ request.owner_name }}</span>
+            </div>
+        </div>
+        <div class="row">
+            <label class="col-4 col-form-label">
                 {% translate "Blueprint Location" %}
             </label>
             <div class="col-8 col-form-label">
