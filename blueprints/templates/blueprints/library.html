@@ -44,6 +44,7 @@
             listDataFddUrl: '{% url "blueprints:list_blueprints_ffd" %}',
             viewBlueprintModalUrl: '{% url "blueprints:view_blueprint_modal" %}',
             canAddBlueprints: {% if perms.blueprints.request_blueprints %} true {% else %} false {% endif %},
+            canViewIndustryJobs: {% if perms.blueprints.view_industry_jobs %} true {% else %} false {% endif %},
             canViewLocations: {% if perms.blueprints.view_blueprint_locations %} true {% else %} false {% endif %}
         });
         Object.assign(blueprintsSettings.translation, {

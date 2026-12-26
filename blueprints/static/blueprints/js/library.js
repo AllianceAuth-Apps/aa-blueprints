@@ -25,16 +25,19 @@ $(document).ready(function () {
                 idx: 6,
                 title: blueprintsSettings.translation.filterIsOriginal,
             },
-            {
-                idx: 10,
-                title: blueprintsSettings.translation.filterInUse,
-            },
         ],
         ajax: listDataFddUrl,
         autoSize: false,
         bootstrap: true,
         bootstrap_version: 5,
         labelFilter: blueprintsSettings.translation.filterBy,
+    }
+
+    if (blueprintsSettings.canViewIndustryJobs) {
+        filterDropDown.columns.push({
+            idx: 10,
+            title: blueprintsSettings.translation.filterInUse,
+        })
     }
 
     if (blueprintsSettings.canAddBlueprints) {

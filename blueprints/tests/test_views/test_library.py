@@ -127,7 +127,9 @@ class TestBlueprintListFilters(NoSocketsTestCase):
 class TestBlueprintListInUse(NoSocketsTestCase):
     @classmethod
     def setUpTestData(cls) -> None:
-        cls.user = UserMainFactory(permissions__=["blueprints.basic_access"])
+        cls.user = UserMainFactory(
+            permissions__=["blueprints.basic_access", "blueprints.view_industry_jobs"]
+        )
         cls.owner = OwnerCharacterFactory(user=cls.user)
         cls.free = BlueprintFactory(owner=cls.owner)
 
@@ -351,18 +353,77 @@ class TestBlueprintDetailPermissions(DetailPermissionsTestCase):
                 data = json_response_to_python(response)["data"]
                 self.assertEqual([row[9] for row in data], [want])
 
-    def test_should_show_which_blueprints_are_in_use_without_job_details(self):
+    def test_should_show_which_blueprints_are_in_use_with_permission_only(self):
         idle = BlueprintFactory(owner=self.owner)
-        self.client.force_login(self.user_restricted)
-        # when
-        response = self.client.get(
-            reverse("blueprints:list_blueprints"),
-            data=self._column_params("pk", "is_in_use"),
+        cases = [
+            (self.user_full, {self.blueprint.pk: True, idle.pk: False}),
+            (self.user_restricted, {self.blueprint.pk: "", idle.pk: ""}),
+        ]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data=self._column_params("pk", "is_in_use"),
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = {int(row["pk"]): row["is_in_use"] for row in data}
+                self.assertEqual(got, want)
+
+    def test_should_filter_by_in_use_with_permission_only(self):
+        idle = BlueprintFactory(owner=self.owner)
+        cases = [
+            (self.user_full, {self.blueprint.pk}),
+            (self.user_restricted, {self.blueprint.pk, idle.pk}),
+        ]
+        for user, want in cases:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"columns[10][search][value]": "yes"},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                self.assertSetEqual({int(row[8]) for row in data}, want)
+
+    def test_should_not_sort_by_in_use_without_permission(self):
+        idle = BlueprintFactory(
+            owner=self.owner, eve_type=FrigateBlueprintTypeFactory(name="AAA Blueprint")
         )
-        # then
-        data = json_response_to_python(response)["data"]
-        got = {int(row["pk"]): row["is_in_use"] for row in data}
-        self.assertEqual(got, {self.blueprint.pk: True, idle.pk: False})
+        used = BlueprintFactory(
+            owner=self.owner, eve_type=FrigateBlueprintTypeFactory(name="BBB Blueprint")
+        )
+        IndustryJobFactory(blueprint=used, owner=self.owner)
+        cases = {"asc": [idle.pk, used.pk], "desc": [used.pk, idle.pk]}
+        for direction, want in cases.items():
+            with self.subTest(direction):
+                self.client.force_login(self.user_restricted)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints"),
+                    data={"order[0][column]": 10, "order[0][dir]": direction},
+                )
+                # then
+                data = json_response_to_python(response)["data"]
+                got = [int(row[8]) for row in data if int(row[8]) in want]
+                self.assertEqual(got, want)
+
+    def test_should_return_in_use_options_with_permission_only(self):
+        for user, want in [(self.user_full, ["yes"]), (self.user_restricted, [])]:
+            with self.subTest(want=want):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:list_blueprints_ffd"),
+                    data={"columns": "is_in_use"},
+                )
+                # then
+                data = json_response_to_python(response)
+                self.assertEqual(data, {"is_in_use": want})
 
     def test_should_not_return_columns_which_are_not_part_of_the_list(self):
         self.client.force_login(self.user_restricted)
