@@ -34,8 +34,8 @@ Built for Alliance Auth.
 Create a request | My requests
 :--: | :--:
 [![Create a request](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/create_request.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/create_request.png) | [![My requests](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/my_requests.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/my_requests.png)
-**Manage requests** | **Current job**
-[![Manage requests](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png) | [![Current job](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)
+**Manage requests** | **Blueprint details**
+[![Manage requests](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/manage_requests.png) | [![Blueprint details](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/blueprint_details.png)
 **Owners** |
 [![Owners](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/owners.png)](https://raw.githubusercontent.com/AllianceAuth-Apps/aa-blueprints/main/assets/owners.png) |
 
