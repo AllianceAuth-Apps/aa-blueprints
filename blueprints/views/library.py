@@ -167,7 +167,7 @@ class BlueprintListJson(LoginRequiredMixin, PermissionRequiredMixin, BaseDatatab
         if column == "location":
             if self._user_has_location_permission:
                 return escape(row.location_name)
-            return _("(Unknown)")
+            return _("(no access)")
 
         if column == "is_in_use":
             return row.has_industryjob() if self._user_has_job_permission else ""

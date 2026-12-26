@@ -66,7 +66,7 @@ def convert_request_for_template(request: Request, user: User) -> dict:
     if user.has_perm("blueprints.view_blueprint_locations"):
         location = request.blueprint.location.full_qualified_name()
     else:
-        location = _("(Unknown)")
+        location = _("(no access)")
 
     return {
         "request_id": request.pk,

@@ -347,7 +347,7 @@ class TestBlueprintDetailPermissions(DetailPermissionsTestCase):
         self.assertEqual(response.status_code, 403)
 
     def test_should_show_location_in_list_with_permission_only(self):
-        cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(Unknown)")]
+        cases = [(self.user_full, "Secret Base"), (self.user_restricted, "(no access)")]
         for user, want in cases:
             with self.subTest(want=want):
                 self.client.force_login(user)
