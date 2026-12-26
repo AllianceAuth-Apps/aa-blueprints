@@ -1,4 +1,4 @@
-"""An app for listing blueprints and managing member usage in an organization with Alliance Auth."""
+"""Share your organization's blueprints with its members. Built for Alliance Auth."""
 
 default_app_config = "blueprints.apps.BlueprintsConfig"
 
