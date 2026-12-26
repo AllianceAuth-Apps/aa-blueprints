@@ -12,10 +12,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:27+0100\n"
+"POT-Creation-Date: 2026-12-26 19:26+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
-"Language-Team: German (https://www.transifex.com/alliance-auth/teams/107430/de/)\n"
+"Language-Team: German (https://www.transifex.com/alliance-auth/teams/107430/"
+"de/)\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -51,8 +52,8 @@ msgid "has name"
 msgstr "hat einen Namen"
 
 #: auth_hooks.py:20
-msgid "Blueprint Library"
-msgstr "Blaupausenbibliothek"
+msgid "Blueprints"
+msgstr "Blueprints"
 
 #: models.py:358
 msgid "Asset Safety"
@@ -526,175 +527,238 @@ msgstr ""
 msgid "undefined"
 msgstr ""
 
-#: models.py:604
+#: models.py:611
 msgid "Manufacturing"
 msgstr "Fertigung"
 
-#: models.py:605
+#: models.py:612
 msgid "Researching Technology"
 msgstr "Technologie erforschen"
 
-#: models.py:606
+#: models.py:613
 msgid "Researching Time Efficiency"
 msgstr "Erforschen der Zeiteffizienz"
 
-#: models.py:607
+#: models.py:614
 msgid "Researching Material Efficiency"
 msgstr "Erforschen der Materialeffizienz"
 
-#: models.py:608
+#: models.py:615
 msgid "Copying"
 msgstr "Kopieren"
 
-#: models.py:609
+#: models.py:616
 msgid "Duplicating"
 msgstr "Duplizieren"
 
-#: models.py:610
+#: models.py:617
 msgid "Reverse Engineering"
 msgstr "Reverse Engineering"
 
-#: models.py:611
+#: models.py:618
 msgid "Inventing"
 msgstr "Erfinden"
 
-#: models.py:612
+#: models.py:619
 msgid "Reacting"
 msgstr "Reagieren"
 
-#: models.py:800
+#: models.py:807
 msgctxt "request status"
 msgid "Open"
 msgstr "Offen"
 
-#: models.py:801
+#: models.py:808
 msgctxt "request status"
 msgid "In Progress"
 msgstr "In Bearbeitung"
 
-#: models.py:802
+#: models.py:809
 msgctxt "request status"
 msgid "Fulfilled"
 msgstr "Erfüllt"
 
-#: models.py:803
+#: models.py:810
 msgctxt "request status"
 msgid "Cancelled"
 msgstr "Storniert"
 
-#: templates/blueprints/base.html:17
-msgid "Add My Blueprints"
-msgstr "Meine Blueprints hinzufügen"
+#: templates/blueprints/base.html:18 views/library.py:30
+msgid "Library"
+msgstr "Bibliothek"
 
-#: templates/blueprints/base.html:24
-msgid "Add Corporation Blueprints"
-msgstr "Corporation Blueprints hinzufügen"
+#: templates/blueprints/base.html:24 views/my_requests.py:24
+msgid "My Requests"
+msgstr "Meine Anfragen"
 
-#: templates/blueprints/bundles/settings.html:26
+#
+#: templates/blueprints/base.html:31 views/manage_requests.py:26
+msgid "Manage Requests"
+msgstr "Anfragen verwalten"
+
+#
+#: templates/blueprints/base.html:41 views/owners.py:36
+msgid "Owners"
+msgstr "Eigentümer"
+
+#: templates/blueprints/bundles/common-js.html:10
 msgid "All"
 msgstr "Alle"
 
-#: templates/blueprints/bundles/settings.html:27
-msgid "Filter by"
-msgstr "Filtern nach"
-
-#: templates/blueprints/bundles/settings.html:28
-msgid "Location"
-msgstr "Standort"
-
-#: templates/blueprints/bundles/settings.html:29
-msgid "Requestable?"
-msgstr "Anfragbar?"
-
-#: templates/blueprints/bundles/settings.html:30
-#: templates/blueprints/partials/tabs/libary.html:12
-msgid "Owner"
-msgstr "Inhaber"
-
-#: templates/blueprints/bundles/settings.html:31
-msgid "Is BPO?"
-msgstr "Ist BPO?"
-
-#: templates/blueprints/bundles/settings.html:32
-msgid "In use?"
-msgstr "In Benutzung?"
-
-#: templates/blueprints/bundles/settings.html:33
-msgid "In use"
-msgstr "In Benutzung"
-
-#: templates/blueprints/bundles/settings.html:34 views/regular_views.py:204
-msgid "Yes"
-msgstr "Ja"
-
-#: templates/blueprints/bundles/settings.html:35
-#: templates/blueprints/modals/view_blueprint_content.html:7
-msgid "View Blueprint"
-msgstr "Blueprint ansehen"
-
-#: templates/blueprints/bundles/settings.html:36
-msgid "Mark Request as Cancelled"
-msgstr "Antrag als storniert markieren"
-
-#: templates/blueprints/bundles/settings.html:37
-msgid "Mark Request as Fulfilled"
-msgstr "Antrag als erfüllt markieren"
-
-#: templates/blueprints/bundles/settings.html:38
-msgid "Mark Request as In Progress"
-msgstr "Antrag als in Bearbeitung markieren"
-
-#: templates/blueprints/bundles/settings.html:39
-msgid "Mark Request as Open"
-msgstr "Antrag als offen markieren"
-
-#: templates/blueprints/bundles/settings.html:40
-#: templates/blueprints/modals/view_blueprint_content.html:30
-#: templates/blueprints/modals/view_blueprint_content.html:104
-msgid "Create Request"
-msgstr "Anfrage erstellen"
-
-#: templates/blueprints/bundles/settings.html:41
-#: templates/blueprints/modals/view_request_content.html:52
-msgid "Max"
-msgstr "Max."
-
-#: templates/blueprints/bundles/settings.html:42
-msgid "Request Information"
-msgstr "Informationen zur Anfrage"
-
-#: templates/blueprints/bundles/settings.html:43
-msgid "Remove Blueprints"
-msgstr "Blueprints entfernen"
-
-#: templates/blueprints/bundles/settings.html:44
+#: templates/blueprints/bundles/common-js.html:11
 msgid "Error"
 msgstr "Fehler"
 
-#: templates/blueprints/bundles/settings.html:45
+#: templates/blueprints/bundles/common-js.html:12
 msgid "The details could not be loaded. Please reload the page and try again."
 msgstr ""
 "Die Details konnten nicht geladen werden. Bitte lade die Seite neu und "
 "versuche es erneut."
 
-#: templates/blueprints/index.html:11
-msgid "Library"
-msgstr "Bibliothek"
+#: templates/blueprints/library.html:14
+#: templates/blueprints/manage_requests.html:14
+#: templates/blueprints/my_requests.html:14
+msgid "Type"
+msgstr "Typ"
 
-#: templates/blueprints/index.html:17
-msgid "My Requests"
-msgstr "Meine Anfragen"
+#: templates/blueprints/library.html:15 templates/blueprints/owners.html:27
+msgid "Quantity"
+msgstr "Menge"
 
-#: templates/blueprints/index.html:24
-msgid "Open Requests"
-msgstr "Offene Anfragen"
+#: templates/blueprints/library.html:15
+msgid "Qty"
+msgstr "Menge"
 
-#: templates/blueprints/index.html:34
-msgid "Manage Blueprints"
-msgstr "Verwalten von Blueprints"
+#: templates/blueprints/library.html:16 templates/blueprints/library.html:53
+msgid "Owner"
+msgstr "Eigentümer"
 
+#: templates/blueprints/library.html:17
+#: templates/blueprints/modals/view_blueprint_content.html:47
+#: templates/blueprints/modals/view_request_content.html:30
+msgid "Material Efficiency"
+msgstr "Materialeffizienz"
+
+#. Translators: Abbreviation for "Material Efficiency"
+#: templates/blueprints/library.html:19
+msgid "ME"
+msgstr "ME"
+
+#: templates/blueprints/library.html:21
+#: templates/blueprints/modals/view_blueprint_content.html:51
+#: templates/blueprints/modals/view_request_content.html:38
+msgid "Time Efficiency"
+msgstr "Zeiteffizienz"
+
+#. Translators: Abbreviation for "Time Efficiency"
+#: templates/blueprints/library.html:23
+msgid "TE"
+msgstr "TE"
+
+#: templates/blueprints/library.html:25
+msgid "Blueprint Original"
+msgstr "Blueprint-Original"
+
+#: templates/blueprints/library.html:25
+msgid "BPO"
+msgstr "BPO"
+
+#: templates/blueprints/library.html:26
+#: templates/blueprints/modals/view_blueprint_content.html:56
+msgid "Runs Remaining"
+msgstr "Verbleibende Durchläufe"
+
+#: templates/blueprints/library.html:26
+#: templates/blueprints/manage_requests.html:15
+#: templates/blueprints/modals/view_blueprint_content.html:74
+#: templates/blueprints/modals/view_blueprint_content.html:98
+#: templates/blueprints/modals/view_request_content.html:46
+#: templates/blueprints/my_requests.html:15
+msgid "Runs"
+msgstr "Durchläufe"
+
+#: templates/blueprints/library.html:50
+msgid "Filter by"
+msgstr "Filtern nach"
+
+#: templates/blueprints/library.html:51
+msgid "Location"
+msgstr "Standort"
+
+#: templates/blueprints/library.html:52
+msgid "Requestable?"
+msgstr "Anfragbar?"
+
+#: templates/blueprints/library.html:54
+msgid "Is BPO?"
+msgstr "Ist BPO?"
+
+#: templates/blueprints/library.html:55
+msgid "In use?"
+msgstr "In Benutzung?"
+
+#: templates/blueprints/library.html:56
+msgid "In use"
+msgstr "In Benutzung"
+
+#: templates/blueprints/library.html:57 views/library.py:249
+msgid "Yes"
+msgstr "Ja"
+
+#: templates/blueprints/library.html:58
+#: templates/blueprints/modals/view_blueprint_content.html:7
+msgid "View Blueprint"
+msgstr "Blueprint ansehen"
+
+#: templates/blueprints/manage_requests.html:16
+#: templates/blueprints/modals/cancel_request.html:23
+msgid "Requestor"
+msgstr "Anforderer"
+
+#: templates/blueprints/manage_requests.html:17
+#: templates/blueprints/my_requests.html:16
+msgid "Requested From"
+msgstr "Angefragt bei"
+
+#: templates/blueprints/manage_requests.html:41
+#: templates/blueprints/my_requests.html:37
+msgid "Mark Request as Cancelled"
+msgstr "Antrag als storniert markieren"
+
+#: templates/blueprints/manage_requests.html:42
+msgid "Mark Request as Fulfilled"
+msgstr "Antrag als erfüllt markieren"
+
+#: templates/blueprints/manage_requests.html:43
+msgid "Mark Request as In Progress"
+msgstr "Antrag als in Bearbeitung markieren"
+
+#: templates/blueprints/manage_requests.html:44
+msgid "Mark Request as Open"
+msgstr "Antrag als offen markieren"
+
+#: templates/blueprints/manage_requests.html:45
+#: templates/blueprints/modals/view_request_content.html:52
+#: templates/blueprints/my_requests.html:38
+msgid "Max"
+msgstr "Max."
+
+#: templates/blueprints/manage_requests.html:46
+#: templates/blueprints/my_requests.html:39
+msgid "Request Information"
+msgstr "Informationen zur Anfrage"
+
+#
+#: templates/blueprints/modals/cancel_request.html:16
+#: templates/blueprints/modals/cancel_request.html:32
+msgid "Cancel Request"
+msgstr "Anfrage stornieren"
+
+#: templates/blueprints/modals/cancel_request.html:17
+#: templates/blueprints/modals/cancel_request.html:28
 #: templates/blueprints/modals/modal_dialog.html:9
 #: templates/blueprints/modals/modal_dialog.html:20
+#: templates/blueprints/modals/remove_owner.html:17
 #: templates/blueprints/modals/view_blueprint_content.html:6
 #: templates/blueprints/modals/view_blueprint_content.html:115
 #: templates/blueprints/modals/view_request_content.html:6
@@ -702,10 +766,38 @@ msgstr "Verwalten von Blueprints"
 msgid "Close"
 msgstr "Schließen"
 
+#: templates/blueprints/modals/cancel_request.html:20
+msgid "Are you sure you want to cancel this request? This can't be undone."
+msgstr ""
+"Möchtest du diese Anfrage wirklich stornieren? Das kann nicht rückgängig "
+"gemacht werden."
+
 #: templates/blueprints/modals/modal_dialog.html:10
 #: templates/blueprints/modals/modal_dialog.html:15
 msgid "Loading..."
 msgstr "Wird geladen..."
+
+#: templates/blueprints/modals/remove_owner.html:16
+#: templates/blueprints/owners.html:46
+msgid "Remove Blueprints"
+msgstr "Blueprints entfernen"
+
+#: templates/blueprints/modals/remove_owner.html:20
+msgid ""
+"Are you sure you want to remove all blueprints of this owner? This will also "
+"delete all requests for them."
+msgstr ""
+"Möchtest du wirklich alle Blueprints dieses Eigentümers entfernen? Dabei "
+"werden auch alle Anfragen dafür gelöscht."
+
+#
+#: templates/blueprints/modals/remove_owner.html:25
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: templates/blueprints/modals/remove_owner.html:29
+msgid "Remove"
+msgstr "Entfernen"
 
 #: templates/blueprints/modals/view_blueprint_content.html:17
 msgid "Summary"
@@ -715,6 +807,11 @@ msgstr "Zusammenfassung"
 msgid "Current Job"
 msgstr "Derzeitiger Job"
 
+#: templates/blueprints/modals/view_blueprint_content.html:30
+#: templates/blueprints/modals/view_blueprint_content.html:104
+msgid "Create Request"
+msgstr "Anfrage erstellen"
+
 #: templates/blueprints/modals/view_blueprint_content.html:39
 msgid "Location name"
 msgstr "Standortname"
@@ -723,23 +820,6 @@ msgstr "Standortname"
 msgid "Location detail"
 msgstr "Standortdetail"
 
-#: templates/blueprints/modals/view_blueprint_content.html:47
-#: templates/blueprints/modals/view_request_content.html:30
-#: templates/blueprints/partials/tabs/libary.html:13
-msgid "Material Efficiency"
-msgstr "Materialeffizienz"
-
-#: templates/blueprints/modals/view_blueprint_content.html:51
-#: templates/blueprints/modals/view_request_content.html:38
-#: templates/blueprints/partials/tabs/libary.html:17
-msgid "Time Efficiency"
-msgstr "Zeiteffizienz"
-
-#: templates/blueprints/modals/view_blueprint_content.html:56
-#: templates/blueprints/partials/tabs/libary.html:22
-msgid "Runs Remaining"
-msgstr "Verbleibende Durchläufe"
-
 #: templates/blueprints/modals/view_blueprint_content.html:66
 msgid "Activity"
 msgstr "Aktivität"
@@ -747,15 +827,6 @@ msgstr "Aktivität"
 #: templates/blueprints/modals/view_blueprint_content.html:70
 msgid "Installer"
 msgstr "Installateur"
-
-#: templates/blueprints/modals/view_blueprint_content.html:74
-#: templates/blueprints/modals/view_blueprint_content.html:98
-#: templates/blueprints/modals/view_request_content.html:46
-#: templates/blueprints/partials/tabs/libary.html:22
-#: templates/blueprints/partials/tabs/open-requests.html:11
-#: templates/blueprints/partials/tabs/user-requests.html:11
-msgid "Runs"
-msgstr "Durchläufe"
 
 #: templates/blueprints/modals/view_blueprint_content.html:78
 msgid "Start Date"
@@ -781,51 +852,17 @@ msgstr "Blueprint-Typ"
 msgid "Blueprint Location"
 msgstr "Blueprint-Standort"
 
-#: templates/blueprints/partials/tabs/libary.html:10
-#: templates/blueprints/partials/tabs/open-requests.html:10
-#: templates/blueprints/partials/tabs/user-requests.html:10
-msgid "Type"
-msgstr "Typ"
+#: templates/blueprints/owners.html:12
+msgid "Add My Blueprints"
+msgstr "Meine Blueprints hinzufügen"
 
-#: templates/blueprints/partials/tabs/libary.html:11
-#: templates/blueprints/partials/tabs/manage-blueprints.html:10
-msgid "Quantity"
-msgstr "Menge"
+#: templates/blueprints/owners.html:17
+msgid "Add Corporation Blueprints"
+msgstr "Corporation Blueprints hinzufügen"
 
-#: templates/blueprints/partials/tabs/libary.html:11
-msgid "Qty"
-msgstr "Menge"
-
-#. Translators: Abbreviation for "Material Efficiency"
-#: templates/blueprints/partials/tabs/libary.html:15
-msgid "ME"
-msgstr "ME"
-
-#. Translators: Abbreviation for "Time Efficiency"
-#: templates/blueprints/partials/tabs/libary.html:19
-msgid "TE"
-msgstr "TE"
-
-#: templates/blueprints/partials/tabs/libary.html:21
-msgid "Blueprint Original"
-msgstr "Blueprint-Original"
-
-#: templates/blueprints/partials/tabs/libary.html:21
-msgid "BPO"
-msgstr "BPO"
-
-#: templates/blueprints/partials/tabs/manage-blueprints.html:9
+#: templates/blueprints/owners.html:26
 msgid "Name"
 msgstr "Name"
-
-#: templates/blueprints/partials/tabs/open-requests.html:12
-msgid "Requestor"
-msgstr "Anforderer"
-
-#: templates/blueprints/partials/tabs/open-requests.html:13
-#: templates/blueprints/partials/tabs/user-requests.html:12
-msgid "Requested From"
-msgstr "Angefragt bei"
 
 #: validators.py:13
 #, python-format
@@ -837,34 +874,93 @@ msgstr "%s ist keine gültige Materialeffizienz"
 msgid "%s is not a valid time efficiency"
 msgstr "%s ist keine gültige Zeiteffizienz"
 
-#: views/blueprint_list.py:161 views/regular_views.py:363
+#: views/_common.py:62 views/library.py:165
 msgid "(Unknown)"
 msgstr "(Unbekannt)"
 
-#: views/regular_views.py:47
-msgid "Blueprints"
-msgstr "Blueprints"
-
-#: views/regular_views.py:77 views/regular_views.py:149
+#: views/_common.py:107
 #, python-format
-msgid ""
-"You can only use your main or alt characters to add corporations. However, "
-"character %s is neither. "
+msgid "The request for %(blueprint)s has been closed as cancelled."
+msgstr "Die Anfrage für %(blueprint)s wurde als storniert geschlossen."
+
+#: views/_common.py:113
+#, python-format
+msgid "Cancelling the request for %(blueprint)s has failed."
+msgstr "Das Abbrechen der Anfrage für %(blueprint)s ist fehlgeschlagen."
+
+#: views/library.py:249
+msgid "No"
+msgstr "Nein"
+
+#: views/library.py:260
+msgid "(no access)"
+msgstr "(kein Zugriff)"
+
+#: views/library.py:336
+#, python-format
+msgid "A copy of %(blueprint)s has been requested."
+msgstr "Eine Kopie von %(blueprint)s wurde angefordert."
+
+#: views/manage_requests.py:58
+#, python-format
+msgid "The request for %(blueprint)s has been closed as fulfilled."
+msgstr "Die Anfrage für %(blueprint)s wurde als erfüllt geschlossen."
+
+#: views/manage_requests.py:64
+#, python-format
+msgid "Fulfilling the request for %(blueprint)s has failed."
+msgstr "Das Erfüllen der Anfrage für %(blueprint)s ist fehlgeschlagen."
+
+#: views/manage_requests.py:83
+#, python-format
+msgid "The request for %(blueprint)s has been marked as in progress."
+msgstr "Der Antrag auf %(blueprint)s wurde als in Bearbeitung markiert."
+
+#: views/manage_requests.py:89
+#, python-format
+msgid "Marking the request for %(blueprint)s as in progress has failed."
 msgstr ""
-"Du kannst nur deine Haupt- oder Alt-Charaktere verwenden, um Corporations "
-"hinzuzufügen. Der Charakter %s ist jedoch keines von beiden."
+"Das Markieren der Anfrage für %(blueprint)s als in Bearbeitung ist "
+"fehlgeschlagen."
 
-#: views/regular_views.py:106
+#: views/manage_requests.py:108
+#, python-format
+msgid "The request for %(blueprint)s has been re-opened."
+msgstr "Die Anfrage für %(blueprint)s wurde erneut geöffnet."
+
+#: views/manage_requests.py:114
+#, python-format
+msgid "Re-opening the request for %(blueprint)s has failed."
+msgstr "Das erneute Öffnen der Anfrage für %(blueprint)s ist fehlgeschlagen."
+
+#: views/owners.py:56
+msgid "Corporate"
+msgstr "Corporate"
+
+#: views/owners.py:60
+msgid "Personal"
+msgstr "Persönlich"
+
+#: views/owners.py:96 views/owners.py:167
 #, python-format
 msgid ""
-"%(corporation)s has been added with %(character)s as sync character. We have"
-" started fetching blueprints for this corporation."
+"You can only use your main or alt characters. However, character %s is "
+"neither."
+msgstr ""
+"Du kannst nur deine Haupt- oder Alt-Charaktere verwenden. Der Charakter %s "
+"ist jedoch keines von beiden."
+
+#: views/owners.py:124
+#, python-format
+msgid ""
+"%(corporation)s has been added with %(character)s as sync character. We have "
+"started fetching blueprints for this corporation."
 msgstr ""
 "%(corporation)s wurde mit %(character)s als Synchronisierungscharakter "
 "hinzugefügt. Wir haben damit begonnen, die Blueprints dieser Corporation zu "
 "laden."
 
-#: views/regular_views.py:169
+#: views/owners.py:186
 #, python-format
 msgid ""
 "%(character)s has been added. We have started fetching blueprints for this "
@@ -873,70 +969,16 @@ msgstr ""
 "%(character)s wurde hinzugefügt. Wir haben damit begonnen, die Blueprints "
 "dieses Charakters zu laden."
 
-#: views/regular_views.py:204
-msgid "No"
-msgstr "Nein"
-
-#: views/regular_views.py:215
-msgid "(no access)"
-msgstr "(kein Zugriff)"
-
-#: views/regular_views.py:264
-msgid "Corporate"
-msgstr "Corporate"
-
-#: views/regular_views.py:268
-msgid "Personal"
-msgstr "Persönlich"
-
-#: views/regular_views.py:337
-#, python-format
-msgid "A copy of %(blueprint)s has been requested."
-msgstr "Eine Kopie von %(blueprint)s wurde angefordert."
-
-#: views/regular_views.py:437
-#, python-format
-msgid "The request for %(blueprint)s has been closed as fulfilled."
-msgstr "Die Anfrage für %(blueprint)s wurde als erfüllt geschlossen."
-
-#: views/regular_views.py:443
-#, python-format
-msgid "Fulfilling the request for %(blueprint)s has failed."
-msgstr "Das Erfüllen der Anfrage für %(blueprint)s ist fehlgeschlagen."
-
-#: views/regular_views.py:462
-#, python-format
-msgid "The request for %(blueprint)s has been marked as in progress."
-msgstr "Der Antrag auf %(blueprint)s wurde als in Bearbeitung markiert."
-
-#: views/regular_views.py:468
-#, python-format
-msgid "Marking the request for %(blueprint)s as in progress has failed."
-msgstr ""
-"Das Markieren der Anfrage für %(blueprint)s als in Bearbeitung ist "
-"fehlgeschlagen."
-
-#: views/regular_views.py:487
-#, python-format
-msgid "The request for %(blueprint)s has been re-opened."
-msgstr "Die Anfrage für %(blueprint)s wurde erneut geöffnet."
-
-#: views/regular_views.py:493
-#, python-format
-msgid "Re-opening the request for %(blueprint)s has failed."
-msgstr "Das erneute Öffnen der Anfrage für %(blueprint)s ist fehlgeschlagen."
-
-#: views/regular_views.py:518
-#, python-format
-msgid "The request for %(blueprint)s has been closed as cancelled."
-msgstr "Die Anfrage für %(blueprint)s wurde als storniert geschlossen."
-
-#: views/regular_views.py:524
-#, python-format
-msgid "Cancelling the request for %(blueprint)s has failed."
-msgstr "Das Abbrechen der Anfrage für %(blueprint)s ist fehlgeschlagen."
-
-#: views/regular_views.py:545
+#: views/owners.py:222
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
-msgstr "%(owner)s wurde als Blueprint-Inhaber entfernt."
+msgstr "%(owner)s wurde als Blueprint-Eigentümer entfernt."
+
+#~ msgid "Blueprint Library"
+#~ msgstr "Blaupausenbibliothek"
+
+#~ msgid "Open Requests"
+#~ msgstr "Offene Anfragen"
+
+#~ msgid "Manage Blueprints"
+#~ msgstr "Verwalten von Blueprints"

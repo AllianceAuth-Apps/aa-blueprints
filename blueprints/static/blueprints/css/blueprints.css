@@ -44,14 +44,35 @@ form.inline {
 
 @media all {
   /* other */
-  #table-open-requests tbody td:nth-child(6) {
+  #table-manage-requests tbody td:nth-child(6) {
         white-space: nowrap;
     }
 
   /* keep the size of type icons in narrow columns */
   #table-blueprints td > img,
-  #table-user-requests td > img,
-  #table-open-requests td > img {
+  #table-my-requests td > img,
+  #table-manage-requests td > img {
     max-width: none;
   }
+}
+
+/* icons for owners, shown in the color of the text
+------------------------------------------------------------------------------------- */
+.icon-character,
+.icon-corporation {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.2em;
+  vertical-align: -0.24em;
+  background-color: currentColor;
+}
+
+.icon-character {
+  -webkit-mask: url("../img/mdi/account.svg") center / contain no-repeat;
+  mask: url("../img/mdi/account.svg") center / contain no-repeat;
+}
+
+.icon-corporation {
+  -webkit-mask: url("../img/mdi/star-circle-outline.svg") center / contain no-repeat;
+  mask: url("../img/mdi/star-circle-outline.svg") center / contain no-repeat;
 }

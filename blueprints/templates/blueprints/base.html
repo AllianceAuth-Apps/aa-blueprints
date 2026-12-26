@@ -1,6 +1,8 @@
 {% extends 'allianceauth/base-bs5.html' %}
 
 {% load i18n %}
+{% load navactive %}
+{% load sri %}
 
 {% block page_title %}{{ page_title }} - {{ app_title }}{% endblock %}
 
@@ -10,22 +12,37 @@
     </a>
 {% endblock %}
 
-{% block header_nav_collapse_right %}
-    {% if perms.blueprints.add_personal_blueprint_owner %}
+{% block header_nav_collapse_left %}
+    <li class="nav-item">
+        <a class="nav-link {% navactive request 'blueprints:index' %}" href="{% url 'blueprints:index' %}">
+            {% translate "Library" %}
+        </a>
+    </li>
+    {% if perms.blueprints.request_blueprints %}
         <li class="nav-item">
-            <a class="btn btn-outline-light me-2" href="{% url 'blueprints:add_personal_blueprint_owner' %}">
-                <i class="fa-solid fa-plus"></i>&nbsp;{% translate "Add My Blueprints" %}
+            <a class="nav-link {% navactive request 'blueprints:my_requests' %}" href="{% url 'blueprints:my_requests' %}">
+                {% translate "My Requests" %}
             </a>
         </li>
     {% endif %}
-    {% if perms.blueprints.add_corporate_blueprint_owner %}
+    {% if perms.blueprints.manage_requests %}
         <li class="nav-item">
-            <a class="btn btn-outline-light me-2" href="{% url 'blueprints:add_corporate_blueprint_owner' %}">
-                <i class="fa-solid fa-plus"></i>&nbsp;{% translate "Add Corporation Blueprints" %}
+            <a class="nav-link {% navactive request 'blueprints:manage_requests' %}" href="{% url 'blueprints:manage_requests' %}">
+                {% translate "Manage Requests" %}
+                {% if request_count %}
+                    <span class="badge text-bg-info">{{ request_count }}</span>
+                {% endif %}
             </a>
         </li>
     {% endif %}
-{% endblock header_nav_collapse_right %}
+    {% if perms.blueprints.add_personal_blueprint_owner or perms.blueprints.add_corporate_blueprint_owner %}
+        <li class="nav-item">
+            <a class="nav-link {% navactive request 'blueprints:owners' %}" href="{% url 'blueprints:owners' %}">
+                {% translate "Owners" %}
+            </a>
+        </li>
+    {% endif %}
+{% endblock header_nav_collapse_left %}
 
 {% block content %}
     {% include "framework/header/page-header.html" with title=page_title %}
@@ -37,4 +54,17 @@
     {% comment %}
         Leave empty to remove user control nav items for this app
     {% endcomment %}
+{% endblock %}
+
+{% block extra_css %}
+    {% include 'bundles/datatables-css-bs5.html' %}
+
+    {% sri_static 'blueprints/css/blueprints.css' %}
+{% endblock %}
+
+{% block extra_javascript %}
+    {% include 'bundles/datatables-js-bs5.html' %}
+    {% include 'blueprints/bundles/common-js.html' %}
+
+    {% block page_javascript %}{% endblock %}
 {% endblock %}

@@ -11,10 +11,11 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 16:27+0100\n"
+"POT-Creation-Date: 2026-12-26 19:26+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
-"Language-Team: Chinese (China) (https://www.transifex.com/alliance-auth/teams/107430/zh_CN/)\n"
+"Language-Team: Chinese (China) (https://www.transifex.com/alliance-auth/"
+"teams/107430/zh_CN/)\n"
 "Language: zh_CN\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -50,8 +51,8 @@ msgid "has name"
 msgstr "有名称"
 
 #: auth_hooks.py:20
-msgid "Blueprint Library"
-msgstr "蓝图库"
+msgid "Blueprints"
+msgstr "蓝图"
 
 #: models.py:358
 msgid "Asset Safety"
@@ -525,173 +526,236 @@ msgstr ""
 msgid "undefined"
 msgstr ""
 
-#: models.py:604
+#: models.py:611
 msgid "Manufacturing"
 msgstr "制造"
 
-#: models.py:605
+#: models.py:612
 msgid "Researching Technology"
 msgstr "研究科技"
 
-#: models.py:606
+#: models.py:613
 msgid "Researching Time Efficiency"
 msgstr "研究时间效率"
 
-#: models.py:607
+#: models.py:614
 msgid "Researching Material Efficiency"
 msgstr "研究材料效率"
 
-#: models.py:608
+#: models.py:615
 msgid "Copying"
 msgstr "复制"
 
-#: models.py:609
+#: models.py:616
 msgid "Duplicating"
 msgstr "正在复制"
 
-#: models.py:610
+#: models.py:617
 msgid "Reverse Engineering"
 msgstr "逆向工程"
 
-#: models.py:611
+#: models.py:618
 msgid "Inventing"
 msgstr "发明"
 
-#: models.py:612
+#: models.py:619
 msgid "Reacting"
 msgstr "反应"
 
-#: models.py:800
+#: models.py:807
 msgctxt "request status"
 msgid "Open"
 msgstr "待处理"
 
-#: models.py:801
+#: models.py:808
 msgctxt "request status"
 msgid "In Progress"
 msgstr "进行中"
 
-#: models.py:802
+#: models.py:809
 msgctxt "request status"
 msgid "Fulfilled"
 msgstr "已完成"
 
-#: models.py:803
+#: models.py:810
 msgctxt "request status"
 msgid "Cancelled"
 msgstr "已取消"
 
-#: templates/blueprints/base.html:17
-msgid "Add My Blueprints"
-msgstr "添加我的蓝图"
+#: templates/blueprints/base.html:18 views/library.py:30
+msgid "Library"
+msgstr "蓝图库"
 
-#: templates/blueprints/base.html:24
-msgid "Add Corporation Blueprints"
-msgstr "添加公司蓝图"
+#: templates/blueprints/base.html:24 views/my_requests.py:24
+msgid "My Requests"
+msgstr "我的请求"
 
-#: templates/blueprints/bundles/settings.html:26
+#
+#: templates/blueprints/base.html:31 views/manage_requests.py:26
+msgid "Manage Requests"
+msgstr "管理请求"
+
+#
+#: templates/blueprints/base.html:41 views/owners.py:36
+msgid "Owners"
+msgstr "所有者"
+
+#: templates/blueprints/bundles/common-js.html:10
 msgid "All"
 msgstr "全部"
 
-#: templates/blueprints/bundles/settings.html:27
-msgid "Filter by"
-msgstr "筛选条件"
+#: templates/blueprints/bundles/common-js.html:11
+msgid "Error"
+msgstr "错误"
 
-#: templates/blueprints/bundles/settings.html:28
-msgid "Location"
-msgstr "位置"
+#: templates/blueprints/bundles/common-js.html:12
+msgid "The details could not be loaded. Please reload the page and try again."
+msgstr "无法加载详细信息。请刷新页面后重试。"
 
-#: templates/blueprints/bundles/settings.html:29
-msgid "Requestable?"
-msgstr "可请求？"
+#: templates/blueprints/library.html:14
+#: templates/blueprints/manage_requests.html:14
+#: templates/blueprints/my_requests.html:14
+msgid "Type"
+msgstr "类型"
 
-#: templates/blueprints/bundles/settings.html:30
-#: templates/blueprints/partials/tabs/libary.html:12
+#: templates/blueprints/library.html:15 templates/blueprints/owners.html:27
+msgid "Quantity"
+msgstr "数量"
+
+#: templates/blueprints/library.html:15
+msgid "Qty"
+msgstr "数量"
+
+#: templates/blueprints/library.html:16 templates/blueprints/library.html:53
 msgid "Owner"
 msgstr "所有者"
 
-#: templates/blueprints/bundles/settings.html:31
+#: templates/blueprints/library.html:17
+#: templates/blueprints/modals/view_blueprint_content.html:47
+#: templates/blueprints/modals/view_request_content.html:30
+msgid "Material Efficiency"
+msgstr "材料效率"
+
+#. Translators: Abbreviation for "Material Efficiency"
+#: templates/blueprints/library.html:19
+msgid "ME"
+msgstr "ME"
+
+#: templates/blueprints/library.html:21
+#: templates/blueprints/modals/view_blueprint_content.html:51
+#: templates/blueprints/modals/view_request_content.html:38
+msgid "Time Efficiency"
+msgstr "时间效率"
+
+#. Translators: Abbreviation for "Time Efficiency"
+#: templates/blueprints/library.html:23
+msgid "TE"
+msgstr "TE"
+
+#: templates/blueprints/library.html:25
+msgid "Blueprint Original"
+msgstr "蓝图原图"
+
+#: templates/blueprints/library.html:25
+msgid "BPO"
+msgstr "BPO"
+
+#: templates/blueprints/library.html:26
+#: templates/blueprints/modals/view_blueprint_content.html:56
+msgid "Runs Remaining"
+msgstr "剩余流程数"
+
+#: templates/blueprints/library.html:26
+#: templates/blueprints/manage_requests.html:15
+#: templates/blueprints/modals/view_blueprint_content.html:74
+#: templates/blueprints/modals/view_blueprint_content.html:98
+#: templates/blueprints/modals/view_request_content.html:46
+#: templates/blueprints/my_requests.html:15
+msgid "Runs"
+msgstr "流程数"
+
+#: templates/blueprints/library.html:50
+msgid "Filter by"
+msgstr "筛选条件"
+
+#: templates/blueprints/library.html:51
+msgid "Location"
+msgstr "位置"
+
+#: templates/blueprints/library.html:52
+msgid "Requestable?"
+msgstr "可请求？"
+
+#: templates/blueprints/library.html:54
 msgid "Is BPO?"
 msgstr "是否为 BPO？"
 
-#: templates/blueprints/bundles/settings.html:32
+#: templates/blueprints/library.html:55
 msgid "In use?"
 msgstr "使用中？"
 
-#: templates/blueprints/bundles/settings.html:33
+#: templates/blueprints/library.html:56
 msgid "In use"
 msgstr "使用中"
 
-#: templates/blueprints/bundles/settings.html:34 views/regular_views.py:204
+#: templates/blueprints/library.html:57 views/library.py:249
 msgid "Yes"
 msgstr "是"
 
-#: templates/blueprints/bundles/settings.html:35
+#: templates/blueprints/library.html:58
 #: templates/blueprints/modals/view_blueprint_content.html:7
 msgid "View Blueprint"
 msgstr "查看蓝图"
 
-#: templates/blueprints/bundles/settings.html:36
+#: templates/blueprints/manage_requests.html:16
+#: templates/blueprints/modals/cancel_request.html:23
+msgid "Requestor"
+msgstr "请求者"
+
+#: templates/blueprints/manage_requests.html:17
+#: templates/blueprints/my_requests.html:16
+msgid "Requested From"
+msgstr "请求对象"
+
+#: templates/blueprints/manage_requests.html:41
+#: templates/blueprints/my_requests.html:37
 msgid "Mark Request as Cancelled"
 msgstr "将请求标记为已取消"
 
-#: templates/blueprints/bundles/settings.html:37
+#: templates/blueprints/manage_requests.html:42
 msgid "Mark Request as Fulfilled"
 msgstr "将请求标记为已完成"
 
-#: templates/blueprints/bundles/settings.html:38
+#: templates/blueprints/manage_requests.html:43
 msgid "Mark Request as In Progress"
 msgstr "将请求标记为正在进行"
 
-#: templates/blueprints/bundles/settings.html:39
+#: templates/blueprints/manage_requests.html:44
 msgid "Mark Request as Open"
 msgstr "将请求标记为打开"
 
-#: templates/blueprints/bundles/settings.html:40
-#: templates/blueprints/modals/view_blueprint_content.html:30
-#: templates/blueprints/modals/view_blueprint_content.html:104
-msgid "Create Request"
-msgstr "创建请求"
-
-#: templates/blueprints/bundles/settings.html:41
+#: templates/blueprints/manage_requests.html:45
 #: templates/blueprints/modals/view_request_content.html:52
+#: templates/blueprints/my_requests.html:38
 msgid "Max"
 msgstr "最大"
 
-#: templates/blueprints/bundles/settings.html:42
+#: templates/blueprints/manage_requests.html:46
+#: templates/blueprints/my_requests.html:39
 msgid "Request Information"
 msgstr "请求信息"
 
-#: templates/blueprints/bundles/settings.html:43
-msgid "Remove Blueprints"
-msgstr "删除蓝图"
+#
+#: templates/blueprints/modals/cancel_request.html:16
+#: templates/blueprints/modals/cancel_request.html:32
+msgid "Cancel Request"
+msgstr "取消请求"
 
-#: templates/blueprints/bundles/settings.html:44
-msgid "Error"
-msgstr "错误"
-
-#: templates/blueprints/bundles/settings.html:45
-msgid "The details could not be loaded. Please reload the page and try again."
-msgstr "无法加载详细信息。请刷新页面后重试。"
-
-#: templates/blueprints/index.html:11
-msgid "Library"
-msgstr "蓝图库"
-
-#: templates/blueprints/index.html:17
-msgid "My Requests"
-msgstr "我的请求"
-
-#: templates/blueprints/index.html:24
-msgid "Open Requests"
-msgstr "打开的请求"
-
-#: templates/blueprints/index.html:34
-msgid "Manage Blueprints"
-msgstr "管理蓝图"
-
+#: templates/blueprints/modals/cancel_request.html:17
+#: templates/blueprints/modals/cancel_request.html:28
 #: templates/blueprints/modals/modal_dialog.html:9
 #: templates/blueprints/modals/modal_dialog.html:20
+#: templates/blueprints/modals/remove_owner.html:17
 #: templates/blueprints/modals/view_blueprint_content.html:6
 #: templates/blueprints/modals/view_blueprint_content.html:115
 #: templates/blueprints/modals/view_request_content.html:6
@@ -699,10 +763,34 @@ msgstr "管理蓝图"
 msgid "Close"
 msgstr "关闭"
 
+#: templates/blueprints/modals/cancel_request.html:20
+msgid "Are you sure you want to cancel this request? This can't be undone."
+msgstr "确定要取消此请求吗？此操作无法撤销。"
+
 #: templates/blueprints/modals/modal_dialog.html:10
 #: templates/blueprints/modals/modal_dialog.html:15
 msgid "Loading..."
 msgstr "正在加载..."
+
+#: templates/blueprints/modals/remove_owner.html:16
+#: templates/blueprints/owners.html:46
+msgid "Remove Blueprints"
+msgstr "删除蓝图"
+
+#: templates/blueprints/modals/remove_owner.html:20
+msgid ""
+"Are you sure you want to remove all blueprints of this owner? This will also "
+"delete all requests for them."
+msgstr "确定要移除此所有者的所有蓝图吗？针对这些蓝图的所有请求也将被删除。"
+
+#
+#: templates/blueprints/modals/remove_owner.html:25
+msgid "Cancel"
+msgstr "取消"
+
+#: templates/blueprints/modals/remove_owner.html:29
+msgid "Remove"
+msgstr "移除"
 
 #: templates/blueprints/modals/view_blueprint_content.html:17
 msgid "Summary"
@@ -712,6 +800,11 @@ msgstr "摘要"
 msgid "Current Job"
 msgstr "当前工作"
 
+#: templates/blueprints/modals/view_blueprint_content.html:30
+#: templates/blueprints/modals/view_blueprint_content.html:104
+msgid "Create Request"
+msgstr "创建请求"
+
 #: templates/blueprints/modals/view_blueprint_content.html:39
 msgid "Location name"
 msgstr "位置名称"
@@ -720,23 +813,6 @@ msgstr "位置名称"
 msgid "Location detail"
 msgstr "位置详情"
 
-#: templates/blueprints/modals/view_blueprint_content.html:47
-#: templates/blueprints/modals/view_request_content.html:30
-#: templates/blueprints/partials/tabs/libary.html:13
-msgid "Material Efficiency"
-msgstr "材料效率"
-
-#: templates/blueprints/modals/view_blueprint_content.html:51
-#: templates/blueprints/modals/view_request_content.html:38
-#: templates/blueprints/partials/tabs/libary.html:17
-msgid "Time Efficiency"
-msgstr "时间效率"
-
-#: templates/blueprints/modals/view_blueprint_content.html:56
-#: templates/blueprints/partials/tabs/libary.html:22
-msgid "Runs Remaining"
-msgstr "剩余流程数"
-
 #: templates/blueprints/modals/view_blueprint_content.html:66
 msgid "Activity"
 msgstr "活动"
@@ -744,15 +820,6 @@ msgstr "活动"
 #: templates/blueprints/modals/view_blueprint_content.html:70
 msgid "Installer"
 msgstr "安装者"
-
-#: templates/blueprints/modals/view_blueprint_content.html:74
-#: templates/blueprints/modals/view_blueprint_content.html:98
-#: templates/blueprints/modals/view_request_content.html:46
-#: templates/blueprints/partials/tabs/libary.html:22
-#: templates/blueprints/partials/tabs/open-requests.html:11
-#: templates/blueprints/partials/tabs/user-requests.html:11
-msgid "Runs"
-msgstr "流程数"
 
 #: templates/blueprints/modals/view_blueprint_content.html:78
 msgid "Start Date"
@@ -778,51 +845,17 @@ msgstr "蓝图类型"
 msgid "Blueprint Location"
 msgstr "蓝图位置"
 
-#: templates/blueprints/partials/tabs/libary.html:10
-#: templates/blueprints/partials/tabs/open-requests.html:10
-#: templates/blueprints/partials/tabs/user-requests.html:10
-msgid "Type"
-msgstr "类型"
+#: templates/blueprints/owners.html:12
+msgid "Add My Blueprints"
+msgstr "添加我的蓝图"
 
-#: templates/blueprints/partials/tabs/libary.html:11
-#: templates/blueprints/partials/tabs/manage-blueprints.html:10
-msgid "Quantity"
-msgstr "数量"
+#: templates/blueprints/owners.html:17
+msgid "Add Corporation Blueprints"
+msgstr "添加公司蓝图"
 
-#: templates/blueprints/partials/tabs/libary.html:11
-msgid "Qty"
-msgstr "数量"
-
-#. Translators: Abbreviation for "Material Efficiency"
-#: templates/blueprints/partials/tabs/libary.html:15
-msgid "ME"
-msgstr "ME"
-
-#. Translators: Abbreviation for "Time Efficiency"
-#: templates/blueprints/partials/tabs/libary.html:19
-msgid "TE"
-msgstr "TE"
-
-#: templates/blueprints/partials/tabs/libary.html:21
-msgid "Blueprint Original"
-msgstr "蓝图原图"
-
-#: templates/blueprints/partials/tabs/libary.html:21
-msgid "BPO"
-msgstr "BPO"
-
-#: templates/blueprints/partials/tabs/manage-blueprints.html:9
+#: templates/blueprints/owners.html:26
 msgid "Name"
 msgstr "名称"
-
-#: templates/blueprints/partials/tabs/open-requests.html:12
-msgid "Requestor"
-msgstr "请求者"
-
-#: templates/blueprints/partials/tabs/open-requests.html:13
-#: templates/blueprints/partials/tabs/user-requests.html:12
-msgid "Requested From"
-msgstr "请求对象"
 
 #: validators.py:13
 #, python-format
@@ -834,97 +867,104 @@ msgstr "%s 不是有效的材料效率"
 msgid "%s is not a valid time efficiency"
 msgstr "%s 不是有效的时间效率"
 
-#: views/blueprint_list.py:161 views/regular_views.py:363
+#: views/_common.py:62 views/library.py:165
 msgid "(Unknown)"
 msgstr "（未知）"
 
-#: views/regular_views.py:47
-msgid "Blueprints"
-msgstr "蓝图"
+#: views/_common.py:107
+#, python-format
+msgid "The request for %(blueprint)s has been closed as cancelled."
+msgstr "%(blueprint)s 的请求已因取消而被关闭。"
 
-#: views/regular_views.py:77 views/regular_views.py:149
+#: views/_common.py:113
+#, python-format
+msgid "Cancelling the request for %(blueprint)s has failed."
+msgstr "取消 %(blueprint)s 的请求失败。"
+
+#: views/library.py:249
+msgid "No"
+msgstr "否"
+
+#: views/library.py:260
+msgid "(no access)"
+msgstr "（无权限）"
+
+#: views/library.py:336
+#, python-format
+msgid "A copy of %(blueprint)s has been requested."
+msgstr "已请求提供 %(blueprint)s 的副本。"
+
+#: views/manage_requests.py:58
+#, python-format
+msgid "The request for %(blueprint)s has been closed as fulfilled."
+msgstr "%(blueprint)s 的请求已经在完成后关闭。"
+
+#: views/manage_requests.py:64
+#, python-format
+msgid "Fulfilling the request for %(blueprint)s has failed."
+msgstr "完成 %(blueprint)s 的请求失败。"
+
+#: views/manage_requests.py:83
+#, python-format
+msgid "The request for %(blueprint)s has been marked as in progress."
+msgstr "对 %(blueprint)s 的请求已被标记为正在进行中。"
+
+#: views/manage_requests.py:89
+#, python-format
+msgid "Marking the request for %(blueprint)s as in progress has failed."
+msgstr "将 %(blueprint)s 的请求标记为正在进行中失败。"
+
+#: views/manage_requests.py:108
+#, python-format
+msgid "The request for %(blueprint)s has been re-opened."
+msgstr "对 %(blueprint)s 的请求已重新打开。"
+
+#: views/manage_requests.py:114
+#, python-format
+msgid "Re-opening the request for %(blueprint)s has failed."
+msgstr "重新打开 %(blueprint)s 的请求失败。"
+
+#: views/owners.py:56
+msgid "Corporate"
+msgstr "公司"
+
+#: views/owners.py:60
+msgid "Personal"
+msgstr "个人"
+
+#: views/owners.py:96 views/owners.py:167
 #, python-format
 msgid ""
-"You can only use your main or alt characters to add corporations. However, "
-"character %s is neither. "
-msgstr "你只能使用自己的主角色或小号来添加公司。但是，角色 %s 两者都不是。"
+"You can only use your main or alt characters. However, character %s is "
+"neither."
+msgstr "您只能使用自己的主角色或小号。但角色 %s 两者都不是。"
 
-#: views/regular_views.py:106
+#: views/owners.py:124
 #, python-format
 msgid ""
-"%(corporation)s has been added with %(character)s as sync character. We have"
-" started fetching blueprints for this corporation."
-msgstr "已添加 %(corporation)s，并以 %(character)s 作为同步角色。我们已开始获取该公司的蓝图。"
+"%(corporation)s has been added with %(character)s as sync character. We have "
+"started fetching blueprints for this corporation."
+msgstr ""
+"已添加 %(corporation)s，并以 %(character)s 作为同步角色。我们已开始获取该公司"
+"的蓝图。"
 
-#: views/regular_views.py:169
+#: views/owners.py:186
 #, python-format
 msgid ""
 "%(character)s has been added. We have started fetching blueprints for this "
 "character."
 msgstr "已添加 %(character)s。我们已开始获取该角色的蓝图。"
 
-#: views/regular_views.py:204
-msgid "No"
-msgstr "否"
-
-#: views/regular_views.py:215
-msgid "(no access)"
-msgstr "（无权限）"
-
-#: views/regular_views.py:264
-msgid "Corporate"
-msgstr "公司"
-
-#: views/regular_views.py:268
-msgid "Personal"
-msgstr "个人"
-
-#: views/regular_views.py:337
-#, python-format
-msgid "A copy of %(blueprint)s has been requested."
-msgstr "已请求提供 %(blueprint)s 的副本。"
-
-#: views/regular_views.py:437
-#, python-format
-msgid "The request for %(blueprint)s has been closed as fulfilled."
-msgstr "%(blueprint)s 的请求已经在完成后关闭。"
-
-#: views/regular_views.py:443
-#, python-format
-msgid "Fulfilling the request for %(blueprint)s has failed."
-msgstr "完成 %(blueprint)s 的请求失败。"
-
-#: views/regular_views.py:462
-#, python-format
-msgid "The request for %(blueprint)s has been marked as in progress."
-msgstr "对 %(blueprint)s 的请求已被标记为正在进行中。"
-
-#: views/regular_views.py:468
-#, python-format
-msgid "Marking the request for %(blueprint)s as in progress has failed."
-msgstr "将 %(blueprint)s 的请求标记为正在进行中失败。"
-
-#: views/regular_views.py:487
-#, python-format
-msgid "The request for %(blueprint)s has been re-opened."
-msgstr "对 %(blueprint)s 的请求已重新打开。"
-
-#: views/regular_views.py:493
-#, python-format
-msgid "Re-opening the request for %(blueprint)s has failed."
-msgstr "重新打开 %(blueprint)s 的请求失败。"
-
-#: views/regular_views.py:518
-#, python-format
-msgid "The request for %(blueprint)s has been closed as cancelled."
-msgstr "%(blueprint)s 的请求已因取消而被关闭。"
-
-#: views/regular_views.py:524
-#, python-format
-msgid "Cancelling the request for %(blueprint)s has failed."
-msgstr "取消 %(blueprint)s 的请求失败。"
-
-#: views/regular_views.py:545
+#: views/owners.py:222
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
 msgstr "%(owner)s 作为蓝图所有者已被删除。"
+
+#~ msgid "Blueprint Library"
+#~ msgstr "蓝图库"
+
+#~ msgid "Open Requests"
+#~ msgstr "打开的请求"
+
+#~ msgid "Manage Blueprints"
+#~ msgstr "管理蓝图"

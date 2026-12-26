@@ -7,9 +7,6 @@ $(document).ready(function () {
     function openRequestUrl(id) {
         return blueprintsSettings.openRequestUrl.replace("12345", id);
     }
-    function cancelRequestUrl(id) {
-        return blueprintsSettings.cancelRequestUrl.replace("12345", id);
-    }
     function fulfillRequestUrl(id) {
         return blueprintsSettings.fulfillRequestUrl.replace("12345", id);
     }
@@ -27,15 +24,12 @@ $(document).ready(function () {
     var markRequestInProgressText = blueprintsSettings.translation.markRequestInProgress;
     var markRequestOpenText = blueprintsSettings.translation.markRequestOpen;
     /* dataTable def */
-    $("#table-open-requests").DataTable({
+    $("#table-manage-requests").DataTable({
         ajax: {
             url: openRequestListUrl,
             dataSrc: "",
             cache: false,
         },
-
-        // the widths can't be calculated while the tab is hidden
-        autoWidth: false,
 
         columns: [
             { data: "type_icon" },
@@ -99,9 +93,7 @@ $(document).ready(function () {
                                 data +
                                 '" aria-label="' + requestInfoText + '" title="' + requestInfoText + '"><span class="fas fa-info"></span></button>';
                             buttons +=
-                                '<form class="inline" method="post" action="' + cancelRequestUrl(data) + '">' +
-                                csrfToken +
-                                '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button></form>';
+                                '<button type="button" class="btn btn-danger btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalCancelRequest" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button>';
                             buttons +=
                                 '<form class="inline" method="post" action="' + inProgressRequestUrl(data) + '">' +
                                 csrfToken +
@@ -119,9 +111,7 @@ $(document).ready(function () {
                                 csrfToken +
                                 '<button type="submit" class="btn btn-secondary btn-sm btn-square me-1" aria-label="' + markRequestOpenText + '" title="' + markRequestOpenText + '"><span class="fas fa-undo"></span></button></form>';
                             buttons +=
-                                '<form class="inline" method="post" action="' + cancelRequestUrl(data) + '">' +
-                                csrfToken +
-                                '<button type="submit" class="btn btn-danger btn-sm btn-square me-1" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button></form>';
+                                '<button type="button" class="btn btn-danger btn-sm btn-square me-1" data-bs-toggle="modal" data-bs-target="#modalCancelRequest" aria-label="' + markRequestCancelledText + '" title="' + markRequestCancelledText + '"><span class="fas fa-xmark"></span></button>';
                             buttons +=
                                 '<form class="inline" method="post" action="' +fulfillRequestUrl(data) +'">' +
                                 csrfToken +
@@ -140,9 +130,9 @@ $(document).ready(function () {
                 render: function (data, type, row) {
                     if (type === "display") {
                         if (row.owner_type === "corporation") {
-                            return '<span class="fas fa-briefcase"></span> ' + data;
+                            return '<span class="icon-corporation"></span> ' + data;
                         } else if (row.owner_type === "character") {
-                            return '<span class="fas fa-user"></span> ' + data;
+                            return '<span class="icon-character"></span> ' + data;
                         } else {
                             return "";
                         }

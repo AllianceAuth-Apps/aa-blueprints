@@ -536,6 +536,18 @@ class TestOwner_UpdateBlueprintsESI_Conversions(TestCaseWithClearCache):
         self.assertEqual(obj.quantity, 1)
 
 
+class TestBlueprint_IconUrl(NoSocketsTestCase):
+    def test_should_return_icon_for_originals_and_copies(self):
+        cases = [("original", None, "bp"), ("copy", 5, "bpc")]
+        for name, runs, want in cases:
+            with self.subTest(name):
+                blueprint = BlueprintFactory(runs=runs)
+                # when
+                result = blueprint.icon_url(size=32)
+                # then
+                self.assertIn(f"/{want}?size=32", result)
+
+
 class TestBlueprint_LocationFlag(NoSocketsTestCase):
     def test_should_convert_esi_data(self):
         cases = [

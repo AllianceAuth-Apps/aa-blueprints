@@ -17,10 +17,10 @@ class BlueprintLibraryMenuItem(MenuItemHook):
         # setup menu entry for sidebar
         MenuItemHook.__init__(
             self,
-            _("Blueprint Library"),
+            _("Blueprints"),
             "fas fa-scroll fa-fw",
             "blueprints:index",
-            navactive=["blueprints:index"],
+            navactive=["blueprints:"],
         )
 
     def render(self, request):

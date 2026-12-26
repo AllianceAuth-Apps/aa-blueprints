@@ -2,71 +2,85 @@
 
 from django.urls import path
 
-from blueprints.views import blueprint_list, regular_views
+from blueprints.views import (
+    _common,
+    library,
+    manage_requests,
+    my_requests,
+    owners,
+)
 
 app_name = "blueprints"
 
 urlpatterns = [
-    path("", regular_views.index, name="index"),
+    path("", library.index, name="index"),
+    path("my_requests", my_requests.my_requests, name="my_requests"),
+    path("manage_requests", manage_requests.manage_requests, name="manage_requests"),
+    path("owners", owners.owners, name="owners"),
     path(
         "modals/view_blueprint",
-        regular_views.view_blueprint_modal,
+        library.view_blueprint_modal,
         name="view_blueprint_modal",
     ),
     path(
         "modals/view_request",
-        regular_views.view_request_modal,
+        _common.view_request_modal,
         name="view_request_modal",
     ),
     path(
         "owners/add/character",
-        regular_views.add_personal_blueprint_owner,
+        owners.add_personal_blueprint_owner,
         name="add_personal_blueprint_owner",
     ),
     path(
         "owners/add/corporation",
-        regular_views.add_corporation_blueprint_owner,
+        owners.add_corporation_blueprint_owner,
         name="add_corporate_blueprint_owner",
     ),
     path(
         "owners/user",
-        regular_views.list_user_owners,
+        owners.list_user_owners,
         name="list_user_owners",
     ),
     path(
         "owners/<int:owner_id>/remove",
-        regular_views.remove_owner,
+        owners.remove_owner,
         name="remove_owner",
     ),
+    path("blueprints", library.BlueprintListJson.as_view(), name="list_blueprints"),
+    path("requests/user", my_requests.list_user_requests, name="list_user_requests"),
     path(
-        "blueprints", blueprint_list.BlueprintListJson.as_view(), name="list_blueprints"
+        "requests/open", manage_requests.list_open_requests, name="list_open_requests"
     ),
-    path("requests/user", regular_views.list_user_requests, name="list_user_requests"),
-    path("requests/open", regular_views.list_open_requests, name="list_open_requests"),
-    path("requests/add", regular_views.create_request, name="create_request"),
+    path("requests/add", library.create_request, name="create_request"),
     path(
         "requests/<int:request_id>/open",
-        regular_views.mark_request_open,
+        manage_requests.mark_request_open,
         name="request_open",
     ),
     path(
         "requests/<int:request_id>/fulfill",
-        regular_views.mark_request_fulfilled,
+        manage_requests.mark_request_fulfilled,
         name="request_fulfilled",
     ),
     path(
         "requests/<int:request_id>/in_progress",
-        regular_views.mark_request_in_progress,
+        manage_requests.mark_request_in_progress,
         name="request_in_progress",
     ),
     path(
         "requests/<int:request_id>/cancel",
-        regular_views.mark_request_cancelled,
+        my_requests.mark_request_cancelled,
         name="request_cancelled",
     ),
     path(
+        "manage_requests/<int:request_id>/cancel",
+        manage_requests.cancel_managed_request,
+        name="managed_request_cancelled",
+    ),
+    path(
         "list_blueprints_ffd",
-        blueprint_list.list_blueprints_ffd,
+        library.list_blueprints_ffd,
         name="list_blueprints_ffd",
     ),
 ]

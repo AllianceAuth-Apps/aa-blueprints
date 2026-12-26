@@ -1,0 +1,63 @@
+{% extends "blueprints/base.html" %}
+
+{% load i18n %}
+{% load sri %}
+
+{% block details %}
+    <div class="card border-0">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="table-blueprints" style="width: 100%" class="table table-hover table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>{% translate "Type" %}</th>
+                            <th><abbr title="{% translate 'Quantity' %}">{% translate "Qty" %}</abbr></th>
+                            <th>{% translate "Owner" %}</th>
+                            <th><span class="fas fa-gem pad-right"></span><abbr title="{% translate 'Material Efficiency' %}">
+                                {% comment %}Translators: Abbreviation for "Material Efficiency"{% endcomment %}
+                                {% translate 'ME' %}
+                            </abbr></th>
+                            <th><span class="fas fa-hourglass pad-right"></span><abbr title="{% translate 'Time Efficiency' %}">
+                                {% comment %}Translators: Abbreviation for "Time Efficiency"{% endcomment %}
+                                {% translate 'TE' %}
+                            </abbr></th>
+                            <th><abbr title="{% translate 'Blueprint Original' %}">{% translate "BPO" %}</abbr></th>
+                            <th><abbr title="{% translate 'Runs Remaining' %}">{% translate "Runs" %}</abbr></th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% include "blueprints/modals/modal_dialog.html" with name="ViewBlueprint" %}
+{% endblock %}
+
+{% block page_javascript %}
+    {% include 'bundles/filterdropdown-js.html' %}
+
+    <script>
+        Object.assign(blueprintsSettings, {
+            listDataUrl: '{% url "blueprints:list_blueprints" %}',
+            listDataFddUrl: '{% url "blueprints:list_blueprints_ffd" %}',
+            viewBlueprintModalUrl: '{% url "blueprints:view_blueprint_modal" %}',
+            canAddBlueprints: {% if perms.blueprints.request_blueprints %} true {% else %} false {% endif %},
+            canViewLocations: {% if perms.blueprints.view_blueprint_locations %} true {% else %} false {% endif %}
+        });
+        Object.assign(blueprintsSettings.translation, {
+            filterBy: "{% translate 'Filter by' %}",
+            filterLocation: "{% translate 'Location' %}",
+            filterCanBeRequested: "{% translate 'Requestable?' %}",
+            filterOwner: "{% translate 'Owner' %}",
+            filterIsOriginal: "{% translate 'Is BPO?' %}",
+            filterInUse: "{% translate 'In use?' %}",
+            inUse: "{% translate 'In use' %}",
+            yes: "{% translate 'Yes' %}",
+            viewBlueprint: "{% translate 'View Blueprint' %}"
+        });
+    </script>
+
+    {% sri_static 'blueprints/js/library.js' %}
+{% endblock %}
