@@ -9,8 +9,14 @@ $(document).ready(function () {
     }
     var dataTablesPageLength = blueprintsSettings.dataTablesPageLength;
     var dataTablesPaging = blueprintsSettings.dataTablesPaging;
-    var csrfToken = blueprintsSettings.csrfToken;
     var removeBlueprintsText = blueprintsSettings.translation.removeBlueprints;
+
+    /* show the owner of the clicked button in the modal */
+    $("#modalRemoveOwner").on("show.bs.modal", function (event) {
+        const button = $(event.relatedTarget);
+        $("#formRemoveOwner").attr("action", button.attr("data-url"));
+        $("#removeOwnerName").text(button.attr("data-name"));
+    });
 
     /* dataTable def */
     $("#table-manage-blueprints").DataTable({
@@ -50,9 +56,12 @@ $(document).ready(function () {
                 // this case `data: 0`.
                 render: function (data, type, row) {
                     if (type === "display") {
-                        return '<form method="post" class="inline" action="' + removeOwnerUrl(data) + '">' +
-                            csrfToken +
-                            '<button type="submit" class="btn btn-danger btn-sm btn-square" aria-label="' + removeBlueprintsText + '" title="' + removeBlueprintsText + '"><span class="fas fa-trash"></span></button></form>';
+                        // the server has already escaped the name
+                        return '<button type="button" class="btn btn-danger btn-sm btn-square" ' +
+                            'data-bs-toggle="modal" data-bs-target="#modalRemoveOwner" ' +
+                            'data-url="' + removeOwnerUrl(data) + '" data-name="' + row.name + '" ' +
+                            'aria-label="' + removeBlueprintsText + '" title="' + removeBlueprintsText + '">' +
+                            '<span class="fas fa-trash"></span></button>';
                     }
 
                     return data;

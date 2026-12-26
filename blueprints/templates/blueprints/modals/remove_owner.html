@@ -1,0 +1,34 @@
+{% load i18n %}
+
+<!-- modal to confirm removing the blueprints of an owner -->
+<div
+    class="modal fade"
+    id="modalRemoveOwner"
+    data-bs-backdrop="static"
+    data-bs-keyboard="false"
+    tabindex="-1"
+    aria-labelledby="modalRemoveOwnerLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalRemoveOwnerLabel">{% translate "Remove Blueprints" %}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{% translate 'Close' %}"></button>
+            </div>
+            <div class="modal-body">
+                <p>{% translate "Are you sure you want to remove all blueprints of this owner? This will also delete all requests for them." %}</p>
+                <p><strong id="removeOwnerName"></strong></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {% translate "Cancel" %}
+                </button>
+                <form id="formRemoveOwner" method="post" action="">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">{% translate "Remove" %}</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

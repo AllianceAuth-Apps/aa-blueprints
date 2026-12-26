@@ -53,6 +53,14 @@ class TestManageOwners(BlueprintsDataTestCase):
         self.assertEqual(row["name"], owner.eve_character_strict.character_name)
         self.assertEqual(row["quantity"], 1)
 
+    def test_should_have_modal_to_confirm_removing_an_owner(self):
+        # given
+        self.client.force_login(self.user_owner)
+        # when
+        response = self.client.get(reverse("blueprints:manage_blueprints"))
+        # then
+        self.assertContains(response, 'id="modalRemoveOwner"')
+
     @patch(VIEWS_PATH + ".messages")
     def test_remove_owner(self, mock_messages):
         request = self.factory.post(
