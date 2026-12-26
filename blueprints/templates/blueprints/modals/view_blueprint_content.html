@@ -8,110 +8,95 @@
     </div>
 
     <div class="modal-body">
-        <div class="row description-row">
-            <h4 id="blueprint-title">{{ blueprint.icn }} {{ blueprint.nme }}</h4>
-        </div>
-        <ul class="nav nav-tabs" role="tablist">
-            <li class="nav-item" role="presentation">
-                <button class="nav-link active" aria-controls="tab-summary" role="tab" data-bs-toggle="tab" data-bs-target="#tab-summary">
-                    {% translate "Summary" %}
-                </button>
-            </li>
-            {% if blueprint.job %}
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" aria-controls="tab-current-job" role="tab" data-bs-toggle="tab" data-bs-target="#tab-current-job">
-                    {% translate "Current Job" %}
-                </button>
-            </li>
-            {% endif %}
-            {% if perms.blueprints.request_blueprints and blueprint.is_requestable %}
-            <li class="nav-item" role="presentation">
-                <button class="nav-link" aria-controls="tab-create-request" role="tab" data-bs-toggle="tab" data-bs-target="#tab-create-request">
-                    {% translate "Create Request" %}
-                </button>
-            </li>
-            {% endif %}
-        </ul>
-        <div class="tab-content">
-            <div class="tab-pane card active border-top-0 rounded-top-0" id="tab-summary">
-                <div class="card-body modal-tab">
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <h5 class="card-header tr-group fs-6 fw-bold bg-secondary">{% translate "Details" %}</h5>
+                    <div class="card-body">
+                        <div class="row description-row align-items-center">
+                            <div class="col-sm-4">{% translate "Blueprint Type" %}</div>
+                            <div class="col-sm-8 d-flex align-items-center gap-2">{{ blueprint.icn }} <span>{{ blueprint.nme }}</span></div>
+                        </div>
+                        <div class="row description-row">
+                            <div class="col-sm-4">{% translate "Owner" %}</div>
+                            <div class="col-sm-8 d-flex align-items-center gap-1"><span class="icon-{{ blueprint.ot }} flex-shrink-0"></span> <span>{{ blueprint.on }}</span></div>
+                        </div>
                         <div class="row description-row">
                             <div class="col-sm-4">{% translate "Location name" %}</div>
-                            <div class='col-sm-8'>{{ blueprint.loc }}</div>
+                            <div class="col-sm-8">{{ blueprint.loc }}</div>
                         </div>
                         <div class="row description-row">
                             <div class="col-sm-4">{% translate "Location detail" %}</div>
-                            <div class='col-sm-8'>{{ blueprint.lfg }}</div>
+                            <div class="col-sm-8">{{ blueprint.lfg }}</div>
                         </div>
                         <div class="row description-row">
                             <div class="col-sm-4">{% translate "Material Efficiency" %}</div>
-                            <div class='col-sm-8'>{{ blueprint.me }}</div>
+                            <div class="col-sm-8">{{ blueprint.me }}</div>
                         </div>
                         <div class="row description-row">
                             <div class="col-sm-4">{% translate "Time Efficiency" %}</div>
-                            <div class='col-sm-8'>{{ blueprint.te }}</div>
+                            <div class="col-sm-8">{{ blueprint.te }}</div>
                         </div>
-                        {% if blueprint.rns and blueprint.rns != "" %}
+                        {% if blueprint.rns %}
                             <div class="row description-row">
                                 <div class="col-sm-4">{% translate "Runs Remaining" %}</div>
-                                <div class='col-sm-8'>{{ blueprint.rns|intcomma }}</div>
+                                <div class="col-sm-8">{{ blueprint.rns|intcomma }}</div>
                             </div>
                         {% endif %}
-                </div>
-            </div>
-            {% if blueprint.job %}
-            <div class="tab-pane card border-top-0 rounded-top-0" id="tab-current-job">
-                <div class="card-body modal-tab">
-                    <div class="row description-row">
-                        <div class="col-sm-4">{% translate "Activity" %}</div>
-                        <div class='col-sm-8'>{{ blueprint.job.activity }}</div>
-                    </div>
-                    <div class="row description-row">
-                        <div class="col-sm-4">{% translate "Installer" %}</div>
-                        <div class='col-sm-8'>{{ blueprint.job.installer }}</div>
-                    </div>
-                    <div class="row description-row">
-                        <div class="col-sm-4">{% translate "Runs" %}</div>
-                        <div class='col-sm-8'>{{ blueprint.job.runs }}</div>
-                    </div>
-                    <div class="row description-row">
-                        <div class="col-sm-4">{% translate "Start Date" %}</div>
-                        <div class='col-sm-8'>{{ blueprint.job.start_date }}</div>
-                    </div>
-                    <div class="row description-row">
-                        <div class="col-sm-4">{% translate "End Date" %}</div>
-                        <div class='col-sm-8'>{{ blueprint.job.end_date }}</div>
                     </div>
                 </div>
             </div>
-            {% endif %}
-            {% if perms.blueprints.request_blueprints and blueprint.is_requestable %}
-
-            <div class="tab-pane card border-top-0 rounded-top-0" id="tab-create-request">
-                <div class="card-body modal-tab">
-                    <form action="{% url 'blueprints:create_request' %}" method="POST">
-
-                        <input type=hidden name="pk" value="{{ blueprint.pk }}">
-
-                        {% csrf_token %}
-                        <div class="mb-3">
-                            <label for="runs" class="form-label">{% translate "Runs" %}</label>
-                            <input type="number" min="1" max="2147483647" class="form-control" id="runs" name="runs" aria-describedby="runs-help">
-                            <div class="form-text" id="runs-help">{% translate "Leave blank for maximum runs." %}</div>
-                        </div>
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-success">
-                                {% translate 'Create Request' %}
-                            </button>
-                        </div>
-                    </form>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <h5 class="card-header tr-group fs-6 fw-bold bg-secondary">{% translate "Current Job" %}</h5>
+                    <div class="card-body">
+                        {% if blueprint.job %}
+                            <div class="row description-row">
+                                <div class="col-sm-4">{% translate "Activity" %}</div>
+                                <div class="col-sm-8">{{ blueprint.job.activity }}</div>
+                            </div>
+                            <div class="row description-row">
+                                <div class="col-sm-4">{% translate "Installer" %}</div>
+                                <div class="col-sm-8">{{ blueprint.job.installer }}</div>
+                            </div>
+                            <div class="row description-row">
+                                <div class="col-sm-4">{% translate "Runs" %}</div>
+                                <div class="col-sm-8">{{ blueprint.job.runs }}</div>
+                            </div>
+                            <div class="row description-row">
+                                <div class="col-sm-4">{% translate "Start Date" %}</div>
+                                <div class="col-sm-8">{{ blueprint.job.start_date }}</div>
+                            </div>
+                            <div class="row description-row">
+                                <div class="col-sm-4">{% translate "End Date" %}</div>
+                                <div class="col-sm-8">{{ blueprint.job.end_date }}</div>
+                            </div>
+                        {% elif not perms.blueprints.view_industry_jobs %}
+                            <p class="description-row text-body-secondary mb-0">{% translate "(no access)" %}</p>
+                        {% else %}
+                            <p class="description-row text-body-secondary mb-0">{% translate "No active job" %}</p>
+                        {% endif %}
+                    </div>
                 </div>
             </div>
-            {% endif %}
         </div>
+        {% if perms.blueprints.request_blueprints and blueprint.is_requestable %}
+        <form id="create-request-form" class="mt-3" action="{% url 'blueprints:create_request' %}" method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="pk" value="{{ blueprint.pk }}">
+            <label for="runs" class="form-label">{% translate "Runs to request" %}</label>
+            <input type="number" min="1" max="2147483647" class="form-control" id="runs" name="runs" aria-describedby="runs-help">
+            <div class="form-text" id="runs-help">{% translate "Leave blank for maximum runs." %}</div>
+        </form>
+        {% endif %}
     </div>
 
     <div class="modal-footer d-flex justify-content-between">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{% trans "Close" %}</button>
+        {% if perms.blueprints.request_blueprints and blueprint.is_requestable %}
+        <button type="submit" form="create-request-form" class="btn btn-success">
+            {% translate "Create Request" %}
+        </button>
+        {% endif %}
     </div>
 </div>

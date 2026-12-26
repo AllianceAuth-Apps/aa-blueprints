@@ -4,6 +4,7 @@ from django.db import connection
 from django.test import RequestFactory, TestCase
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils.html import escape
 
 from app_utils.testdata_factories import (
     EveCharacterFactory,
@@ -463,6 +464,30 @@ class TestBlueprintDetailPermissions(DetailPermissionsTestCase):
                 self.assertIs("Secret Base" in content, is_visible)
                 self.assertIs("Clark Kent" in content, is_visible)
 
+    def test_should_show_state_of_current_job_in_blueprint_modal(self):
+        free = BlueprintFactory(owner=self.owner)
+        no_access = (
+            '<p class="description-row text-body-secondary mb-0">(no access)</p>'
+        )
+        cases = [
+            ("job", self.user_full, self.blueprint, "Clark Kent"),
+            ("job without permission", self.user_restricted, self.blueprint, no_access),
+            ("no job", self.user_full, free, "No active job"),
+            ("no job without permission", self.user_restricted, free, no_access),
+        ]
+        for name, user, blueprint, want in cases:
+            with self.subTest(name):
+                self.client.force_login(user)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk},
+                )
+                # then
+                content = response.content.decode()
+                for text in ("Clark Kent", "No active job", no_access):
+                    self.assertIs(text in content, text == want)
+
 
 class TestNameEscaping(NameEscapingTestCase):
     def test_should_escape_names_in_library(self):
@@ -688,6 +713,22 @@ class TestOpenLibrary(OtherViewsTestCase):
         response = self.client.get("/blueprints/")
         # then
         self.assertTemplateUsed(response, "blueprints/library.html")
+
+    def test_should_show_owner_in_blueprint_modal(self):
+        character_owner = OwnerCharacterFactory(user=self.user_owner)
+        cases = [("character", character_owner), ("corporation", self.owner)]
+        self.client.force_login(self.user_owner)
+        for owner_type, owner in cases:
+            with self.subTest(owner_type):
+                blueprint = BlueprintFactory(owner=owner)
+                # when
+                response = self.client.get(
+                    reverse("blueprints:view_blueprint_modal"),
+                    data={"blueprint_id": blueprint.pk},
+                )
+                # then
+                self.assertContains(response, f"icon-{owner_type}")
+                self.assertContains(response, escape(owner.name))
 
     def test_can_open_blueprint_modal(self):
         # given
