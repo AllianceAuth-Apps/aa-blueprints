@@ -14,7 +14,8 @@ msgstr ""
 "POT-Creation-Date: 2026-12-26 16:27+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
-"Language-Team: French (France) (https://www.transifex.com/alliance-auth/teams/107430/fr_FR/)\n"
+"Language-Team: French (France) (https://www.transifex.com/alliance-auth/"
+"teams/107430/fr_FR/)\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,7 +44,7 @@ msgstr "indicateur d'emplacement"
 
 #: admin.py:138
 msgid "has blueprints"
-msgstr "a des blueprints"
+msgstr "a des plans de construction"
 
 #: admin.py:154
 msgid "has name"
@@ -583,11 +584,11 @@ msgstr "Annulée"
 
 #: templates/blueprints/base.html:17
 msgid "Add My Blueprints"
-msgstr "Ajouter Mes Blueprints"
+msgstr "Ajouter mes plans de construction"
 
 #: templates/blueprints/base.html:24
 msgid "Add Corporation Blueprints"
-msgstr "Ajouter des plans de construction de société"
+msgstr "Ajouter les plans de construction de la corporation"
 
 #: templates/blueprints/bundles/settings.html:26
 msgid "All"
@@ -629,7 +630,7 @@ msgstr "Oui"
 #: templates/blueprints/bundles/settings.html:35
 #: templates/blueprints/modals/view_blueprint_content.html:7
 msgid "View Blueprint"
-msgstr "Voir le Plan"
+msgstr "Voir le plan de construction"
 
 #: templates/blueprints/bundles/settings.html:36
 msgid "Mark Request as Cancelled"
@@ -664,7 +665,7 @@ msgstr "Informations sur la demande"
 
 #: templates/blueprints/bundles/settings.html:43
 msgid "Remove Blueprints"
-msgstr "Supprimer les Blueprints"
+msgstr "Supprimer les plans de construction"
 
 #: templates/blueprints/bundles/settings.html:44
 msgid "Error"
@@ -774,11 +775,11 @@ msgstr "Voir la demande"
 
 #: templates/blueprints/modals/view_request_content.html:13
 msgid "Blueprint Type"
-msgstr "Type de plan"
+msgstr "Type de plan de construction"
 
 #: templates/blueprints/modals/view_request_content.html:22
 msgid "Blueprint Location"
-msgstr "Emplacement du plan"
+msgstr "Emplacement du plan de construction"
 
 #: templates/blueprints/partials/tabs/libary.html:10
 #: templates/blueprints/partials/tabs/open-requests.html:10
@@ -807,7 +808,7 @@ msgstr "TE"
 
 #: templates/blueprints/partials/tabs/libary.html:21
 msgid "Blueprint Original"
-msgstr "Plan original"
+msgstr "Plan de construction original"
 
 #: templates/blueprints/partials/tabs/libary.html:21
 msgid "BPO"
@@ -842,7 +843,7 @@ msgstr "(Inconnu)"
 
 #: views/regular_views.py:47
 msgid "Blueprints"
-msgstr "Blueprints"
+msgstr "Plans de construction"
 
 #: views/regular_views.py:77 views/regular_views.py:149
 #, python-format
@@ -851,18 +852,18 @@ msgid ""
 "character %s is neither. "
 msgstr ""
 "Vous ne pouvez utiliser que votre personnage principal ou vos personnages "
-"secondaires pour ajouter des corporations. Cependant, le personnage %s n'est"
-" ni l'un ni l'autre."
+"secondaires pour ajouter des corporations. Cependant, le personnage %s n'est "
+"ni l'un ni l'autre."
 
 #: views/regular_views.py:106
 #, python-format
 msgid ""
-"%(corporation)s has been added with %(character)s as sync character. We have"
-" started fetching blueprints for this corporation."
+"%(corporation)s has been added with %(character)s as sync character. We have "
+"started fetching blueprints for this corporation."
 msgstr ""
 "%(corporation)s a été ajoutée avec %(character)s comme personnage de "
-"synchronisation. Nous avons commencé à récupérer les blueprints de cette "
-"corporation."
+"synchronisation. Nous avons commencé à récupérer les plans de construction "
+"de cette corporation."
 
 #: views/regular_views.py:169
 #, python-format
@@ -870,8 +871,8 @@ msgid ""
 "%(character)s has been added. We have started fetching blueprints for this "
 "character."
 msgstr ""
-"%(character)s a été ajouté. Nous avons commencé à récupérer les blueprints "
-"de ce personnage."
+"%(character)s a été ajouté. Nous avons commencé à récupérer les plans de "
+"construction de ce personnage."
 
 #: views/regular_views.py:204
 msgid "No"
@@ -938,4 +939,5 @@ msgstr "L'annulation de la demande pour %(blueprint)s a échoué."
 #: views/regular_views.py:545
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
-msgstr "%(owner)s a été supprimé en tant que propriétaire du Blueprint."
+msgstr ""
+"%(owner)s a été supprimé en tant que propriétaire de plans de construction."

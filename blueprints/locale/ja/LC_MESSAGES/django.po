@@ -14,7 +14,8 @@ msgstr ""
 "POT-Creation-Date: 2026-12-26 16:27+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
-"Language-Team: Japanese (https://www.transifex.com/alliance-auth/teams/107430/ja/)\n"
+"Language-Team: Japanese (https://www.transifex.com/alliance-auth/"
+"teams/107430/ja/)\n"
 "Language: ja\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -672,7 +673,8 @@ msgstr "エラー"
 
 #: templates/blueprints/bundles/settings.html:45
 msgid "The details could not be loaded. Please reload the page and try again."
-msgstr "詳細を読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
+msgstr ""
+"詳細を読み込めませんでした。ページを再読み込みして、もう一度お試しください。"
 
 #: templates/blueprints/index.html:11
 msgid "Library"
@@ -848,23 +850,26 @@ msgid ""
 "You can only use your main or alt characters to add corporations. However, "
 "character %s is neither. "
 msgstr ""
-"コーポレーションの追加に使用できるのは、自分のメインキャラクターまたはサブキャラクターだけです。キャラクター %s はどちらでもありません。"
+"コーポレーションの追加に使用できるのは、自分のメインキャラクターまたはサブ"
+"キャラクターだけです。キャラクター %s はどちらでもありません。"
 
 #: views/regular_views.py:106
 #, python-format
 msgid ""
-"%(corporation)s has been added with %(character)s as sync character. We have"
-" started fetching blueprints for this corporation."
+"%(corporation)s has been added with %(character)s as sync character. We have "
+"started fetching blueprints for this corporation."
 msgstr ""
-"%(corporation)s を、%(character)s "
-"を同期キャラクターとして追加しました。このコーポレーションのブループリントの取得を開始しました。"
+"%(corporation)s を、%(character)s を同期キャラクターとして追加しました。この"
+"コーポレーションのブループリントの取得を開始しました。"
 
 #: views/regular_views.py:169
 #, python-format
 msgid ""
 "%(character)s has been added. We have started fetching blueprints for this "
 "character."
-msgstr "%(character)s を追加しました。このキャラクターのブループリントの取得を開始しました。"
+msgstr ""
+"%(character)s を追加しました。このキャラクターのブループリントの取得を開始し"
+"ました。"
 
 #: views/regular_views.py:204
 msgid "No"
@@ -930,4 +935,4 @@ msgstr "%(blueprint)s の要求のキャンセルに失敗しました。"
 #: views/regular_views.py:545
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
-msgstr "%(owner)s は、設計図の所有者として削除されました。"
+msgstr "%(owner)s は、ブループリントの所有者として削除されました。"

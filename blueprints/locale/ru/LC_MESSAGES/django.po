@@ -14,12 +14,15 @@ msgstr ""
 "POT-Creation-Date: 2026-12-26 16:27+0100\n"
 "PO-Revision-Date: 2020-12-07 04:19+0000\n"
 "Last-Translator: Rebecca Murphy <rebecca@rcmurphy.me>, 2020\n"
-"Language-Team: Russian (https://www.transifex.com/alliance-auth/teams/107430/ru/)\n"
+"Language-Team: Russian (https://www.transifex.com/alliance-auth/teams/107430/"
+"ru/)\n"
 "Language: ru\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || (n%100>=11 && n%100<=14)? 2 : 3);\n"
+"Plural-Forms: nplurals=4; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<12 || n%100>14) ? 1 : n%10==0 || (n%10>=5 && n%10<=9) || "
+"(n%100>=11 && n%100<=14)? 2 : 3);\n"
 
 #: admin.py:24
 msgid "location name"
@@ -43,7 +46,7 @@ msgstr "флаг местоположения"
 
 #: admin.py:138
 msgid "has blueprints"
-msgstr "есть схемы элементов"
+msgstr "есть чертежи"
 
 #: admin.py:154
 msgid "has name"
@@ -583,11 +586,11 @@ msgstr "Отменён"
 
 #: templates/blueprints/base.html:17
 msgid "Add My Blueprints"
-msgstr "Добавить мои схемы элементов"
+msgstr "Добавить мои чертежи"
 
 #: templates/blueprints/base.html:24
 msgid "Add Corporation Blueprints"
-msgstr "Добавление схем элементов корпорации"
+msgstr "Добавить чертежи корпорации"
 
 #: templates/blueprints/bundles/settings.html:26
 msgid "All"
@@ -629,7 +632,7 @@ msgstr "Да"
 #: templates/blueprints/bundles/settings.html:35
 #: templates/blueprints/modals/view_blueprint_content.html:7
 msgid "View Blueprint"
-msgstr "Просмотр схемы элементов"
+msgstr "Просмотр чертежа"
 
 #: templates/blueprints/bundles/settings.html:36
 msgid "Mark Request as Cancelled"
@@ -664,7 +667,7 @@ msgstr "Информация о запросе"
 
 #: templates/blueprints/bundles/settings.html:43
 msgid "Remove Blueprints"
-msgstr "Удаление схем элементов"
+msgstr "Удаление чертежей"
 
 #: templates/blueprints/bundles/settings.html:44
 msgid "Error"
@@ -673,8 +676,7 @@ msgstr "Ошибка"
 #: templates/blueprints/bundles/settings.html:45
 msgid "The details could not be loaded. Please reload the page and try again."
 msgstr ""
-"Не удалось загрузить подробности. Перезагрузите страницу и повторите "
-"попытку."
+"Не удалось загрузить подробности. Перезагрузите страницу и повторите попытку."
 
 #: templates/blueprints/index.html:11
 msgid "Library"
@@ -774,11 +776,11 @@ msgstr "Просмотр запроса"
 
 #: templates/blueprints/modals/view_request_content.html:13
 msgid "Blueprint Type"
-msgstr "Тип схемы элементов"
+msgstr "Тип чертежа"
 
 #: templates/blueprints/modals/view_request_content.html:22
 msgid "Blueprint Location"
-msgstr "Расположение схемы элементов"
+msgstr "Расположение чертежа"
 
 #: templates/blueprints/partials/tabs/libary.html:10
 #: templates/blueprints/partials/tabs/open-requests.html:10
@@ -807,7 +809,7 @@ msgstr "TE"
 
 #: templates/blueprints/partials/tabs/libary.html:21
 msgid "Blueprint Original"
-msgstr "Оригинал схемы элементов"
+msgstr "Оригинал чертежа"
 
 #: templates/blueprints/partials/tabs/libary.html:21
 msgid "BPO"
@@ -842,7 +844,7 @@ msgstr "(Неизвестно)"
 
 #: views/regular_views.py:47
 msgid "Blueprints"
-msgstr "Схемы элементов"
+msgstr "Чертежи"
 
 #: views/regular_views.py:77 views/regular_views.py:149
 #, python-format
@@ -856,11 +858,11 @@ msgstr ""
 #: views/regular_views.py:106
 #, python-format
 msgid ""
-"%(corporation)s has been added with %(character)s as sync character. We have"
-" started fetching blueprints for this corporation."
+"%(corporation)s has been added with %(character)s as sync character. We have "
+"started fetching blueprints for this corporation."
 msgstr ""
 "Корпорация %(corporation)s добавлена с персонажем %(character)s для "
-"синхронизации. Мы начали загрузку схем элементов этой корпорации."
+"синхронизации. Мы начали загрузку чертежей этой корпорации."
 
 #: views/regular_views.py:169
 #, python-format
@@ -868,8 +870,7 @@ msgid ""
 "%(character)s has been added. We have started fetching blueprints for this "
 "character."
 msgstr ""
-"Персонаж %(character)s добавлен. Мы начали загрузку схем элементов этого "
-"персонажа."
+"Персонаж %(character)s добавлен. Мы начали загрузку чертежей этого персонажа."
 
 #: views/regular_views.py:204
 msgid "No"
@@ -935,4 +936,4 @@ msgstr "Не удалось отменить запрос для %(blueprint)s."
 #: views/regular_views.py:545
 #, python-format
 msgid "%(owner)s has been removed as a blueprint owner."
-msgstr "%(owner)s был удален как владелец схемы элементов."
+msgstr "%(owner)s был удален как владелец чертежей."
